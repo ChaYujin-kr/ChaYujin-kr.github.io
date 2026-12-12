@@ -652,27 +652,113 @@ const lab = el('text', { x: 0, y: -232, 'text-anchor': 'middle', 'font-size': 15
 lab.textContent = 'open me';
 
 // ---------------------------------------------------------------- 산타와 루돌프
-let santaDeer = [];
 const santa = el('g', { id: 'santa', class: 'clickable', tabindex: 0, role: 'button', 'aria-label': '산타 (누르면 선물이 쏟아져요)' }, skyG);
-const sInner = el('g', {}, santa);
-// 썰매와 루돌프는 참고 그림의 모양만 오려 낸 하얀 종이 실루엣(santa-sleigh.webp). 다른 종이 레이어처럼 그림자를 둔다.
-// 이미지 1670×624를 가로 430으로 줄여 놓는다. 맨 앞 사슴 코는 이미지 안 (1668, 90).
-const SLEIGH = { x: -10, y: -120, w: 430, h: 160.7 };
-const sleighImg = el('image', { href: 'santa-sleigh.webp', x: SLEIGH.x, y: SLEIGH.y, width: SLEIGH.w, height: SLEIGH.h, preserveAspectRatio: 'xMidYMid meet' }, sInner);
-sleighImg.style.filter = 'drop-shadow(0 4px 4px rgba(10, 18, 48, .38))';
+const sInner = el('g', { filter: 'url(#paper)' }, santa);
+// 썰매와 루돌프: 하얀 종이 실루엣을 직접 그린다. 윤곽 안쪽은 옅은 선으로 눌러 디테일을 남긴다.
+let santaDeer = [];
+let NOSE = { x: 0, y: 0 };
+(function drawTeam(g) {
+  const W = '#fbfaf6', E = '#d3d9e7', GOLD = '#e2b85a';
+  const P = (d, a = {}, parent = g) => el('path', Object.assign({ d, fill: W }, a), parent);
+  const S = (d, w, c = W, parent = g, extra = {}) => el('path', Object.assign({ d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, extra), parent);
+  // 클릭 영역
+  el('rect', { x: -24, y: -112, width: 560, height: 170, fill: 'transparent' }, g);
+
+  // ---- 루돌프 넷 (한 줄로 조금씩 높아짐)
+  const DEER = [[200, 8], [290, -4], [380, -16], [470, -28]];
+  const DS = .78;
+  // 끌줄: 썰매 앞에서 사슴 가슴띠로
+  S(`M128 -8 ${DEER.map(([x, y]) => `L${x + 22 * DS} ${y - 14 * DS}`).join(' ')}`, 1.6, GOLD);
+  // 고삐: 산타 손에서 맨 앞 사슴 입까지
+  S(`M98 -22 Q 300 -80 ${DEER[3][0] + 41 * DS} ${DEER[3][1] - 55 * DS}`, 1, GOLD);
+  DEER.forEach(([ox, oy], i) => {
+    const r = el('g', { transform: `translate(${ox} ${oy}) scale(${DS}) rotate(-10)` }, g);
+    const leg = (pts, pivot) => {
+      const lg = el('g', {}, r);
+      const [a, b, c, d] = pts;
+      S(`M${a} L${b}`, 8, W, lg); S(`M${b} L${c}`, 4.2, W, lg); S(`M${c} L${d}`, 3.4, W, lg);
+      el('path', { d: `M${d} l2 -3 l3 4z`, fill: W }, lg);
+      return lg;
+    };
+    // 먼 쪽 다리 (몸 뒤)
+    const farBack = leg(['-30 8', '-46 20', '-62 22', '-67 26']);
+    const farFront = leg(['16 4', '30 14', '22 24', '18 27']);
+    // 몸통·목·머리
+    P('M-46 -6 C -44 -18 -30 -23 -14 -22 C 0 -21 10 -24 18 -28 C 22 -36 26 -46 30 -54 C 32 -58 36 -60 40 -60 C 46 -60 52 -58 58 -55 C 62 -53 64 -50 62 -48 C 58 -46 52 -47 48 -46 C 44 -45 42 -42 40 -38 C 37 -30 36 -22 34 -14 C 32 -4 28 4 20 6 C 8 9 -6 12 -20 11 C -32 10 -42 8 -48 3 C -52 0 -50 -4 -46 -6Z', {}, r);
+    P('M-46 -6 C -52 -10 -56 -13 -59 -11 C -57 -6 -52 -3 -48 -2Z', {}, r);
+    P('M37 -58 C 31 -62 26 -67 23 -67 C 25 -62 30 -57 35 -54Z', {}, r);
+    // 뿔
+    S('M40 -60 C 36 -70 30 -78 21 -85', 3, W, r); S('M35 -70 L 38 -81 M29 -78 L 31 -89 M24 -82 L 19 -91 M40 -62 L 46 -69', 1.9, W, r);
+    S('M45 -59 C 45 -70 43 -80 38 -89', 3, W, r); S('M44 -71 L 51 -78 M42 -80 L 48 -88 M40 -86 L 37 -95', 1.9, W, r);
+    // 가까운 쪽 다리
+    const nearBack = leg(['-38 4', '-54 14', '-72 12', '-78 15']);
+    const nearFront = leg(['24 0', '38 10', '30 22', '26 25']);
+    // 눌린 선: 어깨, 엉덩이, 눈, 입
+    S('M14 -16 C 20 -8 22 0 18 2', 1.2, E, r); S('M-30 -14 C -40 -10 -42 0 -36 5', 1.2, E, r);
+    S('M10 7 C 0 9 -12 10 -22 9', 1, E, r);
+    el('circle', { cx: 47, cy: -53, r: 1.6, fill: '#9aa4bf' }, r);
+    S('M56 -48 L 60 -48', 1, E, r);
+    // 마구: 금색 목걸이와 방울, 등띠
+    S('M23 -32 C 28 -27 33 -21 35 -16', 3, GOLD, r);
+    for (const [bx, by] of [[26, -28], [30, -23], [34, -18]]) el('circle', { cx: bx, cy: by, r: 1.8, fill: '#f2d488' }, r);
+    S('M-2 -20 C 1 -8 1 0 -3 7', 2.4, GOLD, r);
+    santaDeer.push({ front: [farFront, nearFront], back: [farBack, nearBack], p: i * .8 });
+    if (i === DEER.length - 1) {
+      const c = Math.cos(-10 * Math.PI / 180), s2 = Math.sin(-10 * Math.PI / 180), nx = 62.5, ny = -48.5;
+      NOSE = { x: ox + DS * (nx * c - ny * s2), y: oy + DS * (nx * s2 + ny * c) };
+    }
+  });
+
+  // ---- 썰매 날과 받침, 장식 소용돌이
+  S('M18 28 L 13 42 M52 28 L 50 42 M86 27 L 88 42 M110 13 L 123 41', 2.8);
+  S('M-10 38 C -19 38 -19 48 -8 48 L 120 48 C 136 48 146 40 144 30 C 142 22 132 22 134 30 C 135 34 140 34 140 30', 3.4);
+  for (let x = 20; x < 108; x += 18) { S(`M${x} 31 c 6 0 8 7 3 9 c -4 1 -5 -4 -2 -4`, 1.5); S(`M${x + 12} 46 c -6 0 -8 -7 -3 -9 c 4 -1 5 4 2 4`, 1.5); }
+  // ---- 선물 자루와 삐져나온 선물
+  const box = (x, y, s, rot, ribbon) => {
+    const bg = el('g', { transform: `rotate(${rot} ${x} ${y})` }, g);
+    el('rect', { x: x - s / 2, y: y - s / 2, width: s, height: s, rx: 1, fill: W }, bg);
+    S(`M${x} ${y - s / 2} V${y + s / 2} M${x - s / 2} ${y} H${x + s / 2}`, 1.6, ribbon, bg);
+    S(`M${x} ${y - s / 2} q -4 -5 -6 -1 M${x} ${y - s / 2} q 4 -5 6 -1`, 1.3, ribbon, bg);
+  };
+  box(14, -64, 13, -14, GOLD); box(28, -69, 11, 12, '#ef8f9f'); box(36, -58, 9, 24, '#9fb6e6');
+  S('M6 -60 C 4 -72 10 -78 15 -74', 2.6, W); S('M5.5 -66 l2 .8 M6.5 -71 l2 1.4', 1.2, '#ef8f9f');
+  P('M8 -24 C 0 -46 10 -62 24 -60 C 36 -58 42 -44 38 -24Z');
+  S('M14 -56 Q 24 -52 34 -56', 1.4, E); S('M14 -40 C 18 -34 26 -34 30 -40', 1.1, E);
+  // ---- 산타
+  P('M34 -2 C 32 -24 40 -40 54 -42 C 66 -42 74 -32 76 -18 L 78 -2Z');
+  S('M36 -14 H77', 2.2, E);
+  el('rect', { x: 53, y: -17, width: 7, height: 6, rx: 1, fill: 'none', stroke: GOLD, 'stroke-width': 1.4 }, g);
+  S('M56 -40 V-16', 1, E);
+  el('circle', { cx: 58, cy: -50, r: 8.5, fill: W }, g);
+  P('M49 -53 C 50 -66 60 -72 70 -66 C 76 -62 80 -56 86 -58 L 84 -51 C 78 -54 72 -55 68 -53Z');
+  S('M48 -52 Q 58 -57 69 -52', 4.2, W); S('M48 -50 Q 58 -55 69 -50', 1, E);
+  el('circle', { cx: 87, cy: -55, r: 4, fill: W }, g);
+  P('M50 -50 C 47 -38 54 -30 62 -32 C 70 -34 70 -44 67 -50 C 62 -47 55 -47 50 -50Z', { stroke: E, 'stroke-width': 1 });
+  S('M54 -46 Q 58 -44 63 -46', 1, E);
+  el('circle', { cx: 62, cy: -52, r: 1.1, fill: '#9aa4bf' }, g);
+  P('M66 -36 C 76 -34 86 -30 94 -24 L 92 -18 C 84 -22 76 -26 66 -26Z');
+  S('M92 -25 L 90 -17', 2.4, E); el('circle', { cx: 98, cy: -21, r: 4.6, fill: W }, g);
+  // ---- 썰매 몸통: 뒤는 말린 등받이, 앞은 백조 목처럼 말린 장식
+  P('M6 -26 C 0 -34 8 -42 16 -38 C 22 -35 20 -28 14 -28 C 18 -20 20 -10 22 -2 L 92 -2 C 104 -2 110 -10 112 -22 C 114 -34 124 -42 134 -38 C 142 -34 140 -24 132 -24 C 126 -24 124 -30 128 -32 C 124 -18 120 0 110 12 C 100 24 86 28 70 28 L 22 28 C 8 28 0 18 0 4 C 0 -8 2 -18 6 -26Z');
+  S('M10 4 C 10 16 16 22 26 22 L 70 22 C 84 22 96 18 104 8', 1.3, E);
+  S('M40 10 C 46 4 54 14 60 8 C 66 2 74 12 68 16 M78 6 C 84 2 92 8 96 2', 1.3, E);
+  S('M14 -30 C 12 -34 16 -36 17 -33 M131 -27 C 133 -30 129 -33 128 -30', 1.1, E);
+  S('M6 2 C 6 -10 8 -18 11 -24', 1.2, GOLD); S('M24 -2 H92', 1.2, GOLD);
+})(sInner);
 {
   // 루돌프 코: 반짝반짝
-  const nx = SLEIGH.x + 1668 / 1670 * SLEIGH.w, ny = SLEIGH.y + 90 / 624 * SLEIGH.h;
   const nose = el('g', { class: 'nose' }, sInner);
-  el('circle', { cx: nx, cy: ny, r: 12, fill: 'url(#noseGlow)' }, nose);
-  el('circle', { cx: nx, cy: ny, r: 2.6, fill: '#ff4d4d' }, nose);
-  el('circle', { cx: nx - .8, cy: ny - .8, r: .9, fill: '#ffd6d6' }, nose);
-  const tw = el('path', { class: 'nose-star', d: `M${nx} ${ny - 9} L${nx + 1.4} ${ny - 1.4} L${nx + 9} ${ny} L${nx + 1.4} ${ny + 1.4} L${nx} ${ny + 9} L${nx - 1.4} ${ny + 1.4} L${nx - 9} ${ny} L${nx - 1.4} ${ny - 1.4}Z`, fill: '#fff0f0' }, nose);
+  el('circle', { cx: NOSE.x, cy: NOSE.y, r: 11, fill: 'url(#noseGlow)' }, nose);
+  el('circle', { cx: NOSE.x, cy: NOSE.y, r: 2.4, fill: '#ff4d4d' }, nose);
+  el('circle', { cx: NOSE.x - .7, cy: NOSE.y - .7, r: .8, fill: '#ffd6d6' }, nose);
+  const nx = NOSE.x, ny = NOSE.y;
+  el('path', { class: 'nose-star', d: `M${nx} ${ny - 9} L${nx + 1.4} ${ny - 1.4} L${nx + 9} ${ny} L${nx + 1.4} ${ny + 1.4} L${nx} ${ny + 9} L${nx - 1.4} ${ny + 1.4} L${nx - 9} ${ny} L${nx - 1.4} ${ny - 1.4}Z`, fill: '#fff0f0' }, nose);
 }
+
 const bubble = el('g', { opacity: 0 }, santa);
-el('rect', { x: 26, y: -104, width: 110, height: 34, rx: 17, fill: '#fff', filter: 'url(#paperSoft)' }, bubble);
-el('path', { d: 'M52 -71 L42 -54 L70 -71Z', fill: '#fff' }, bubble);
-const bt = el('text', { x: 81, y: -81, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#1b2340', 'font-family': 'Georgia, serif', 'font-style': 'italic' }, bubble);
+el('rect', { x: 30, y: -122, width: 110, height: 34, rx: 17, fill: '#fff', filter: 'url(#paperSoft)' }, bubble);
+el('path', { d: 'M56 -89 L48 -74 L74 -89Z', fill: '#fff' }, bubble);
+const bt = el('text', { x: 85, y: -99, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#1b2340', 'font-family': 'Georgia, serif', 'font-style': 'italic' }, bubble);
 bt.textContent = 'Ho ho ho!';
 
 // 산타 비행. 화면 비율에 따라 보이는 범위(viewBox)와 비행 경로가 바뀐다.
@@ -692,7 +778,7 @@ function layoutScene() {
   const tall = a < 1.3;
   X0 = VB.x - 340; X1 = VB.x + VB.w + 40; LOOP = (X1 - X0) / VX;
   SKY_Y = tall ? Math.min(270, 900 - VB.h * .5) : 275;
-  SANTA_S = tall ? (1.2 + (1.3 - a) * .55) * 1.15 : 1.45;
+  SANTA_S = tall ? (1.2 + (1.3 - a) * .55) * .95 : 1.2;
   const mx = tall ? VB.x + VB.w * .76 : 1300, my = tall ? VB.y + VB.h * .2 : 170;
   document.getElementById('moonPos').setAttribute('transform', `translate(${mx - 1300} ${my - 170})`);
 }
@@ -802,11 +888,11 @@ function frame(now) {
     const hopY = -Math.sin(hop * Math.PI) * 26;
     const wob = Math.sin(t * 7) * 1.6 + Math.cos(s.x / 140) * 3;   // 종이 인형처럼 덜컥덜컥
     for (const d of santaDeer) {
-      const a = Math.sin(t * 7 + d.p) * 13;
-      d.front.setAttribute('transform', `rotate(${a} 18 4)`);
-      d.back.setAttribute('transform', `rotate(${-a} -18 4)`);
+      const a = Math.sin(t * 6.5 + d.p) * 11;
+      d.front.forEach((lg, k) => lg.setAttribute('transform', `rotate(${a * (k ? 1 : .7)} 20 2)`));
+      d.back.forEach((lg, k) => lg.setAttribute('transform', `rotate(${-a * (k ? 1 : .7)} -34 4)`));
     }
-    santa.setAttribute('transform', `translate(${s.x} ${s.y + hopY}) rotate(${wob * .6} 200 -40) scale(${SANTA_S})`);
+    santa.setAttribute('transform', `translate(${s.x} ${s.y + hopY}) rotate(${wob * .6} 260 -20) scale(${SANTA_S})`);
     // 집 위를 지날 때 선물 떨어뜨리기
     for (let i = 0; i < HOUSES.length; i++) {
       const h = HOUSES[i], key = s.loop + ':' + i;
