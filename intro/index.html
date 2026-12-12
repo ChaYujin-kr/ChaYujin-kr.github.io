@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yujin Cha · Merry Christmas</title>
+<meta name="description" content="산타가 루돌프를 타고 집집마다 선물을 나눠 주는 밤. 금빛 선물을 열면 블로그 글이 선물 상자가 되어 레일을 달리는 선물 공장이 펼쳐집니다.">
+<link rel="stylesheet" href="../assets/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+  :root {
+    --paper: #fbfaf6;
+    --paper-2: #f1f2f7;
+    --ink: #1b2340;
+    --gold: #e2b85a;
+    --gold-hi: #f7e1a0;
+    --sky-0: #0c1330;
+    --sky-1: #1c2a55;
+    --sky-2: #46578a;
+    --sky-3: #a9b4d2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    color: var(--paper);
+    background: linear-gradient(180deg, var(--sky-0) 0%, var(--sky-1) 38%, var(--sky-2) 62%, var(--sky-3) 82%, #dfe4f0 100%);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #stars, #scene, #fx { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #stars { pointer-events: none; }
+  #fx { pointer-events: none; }
+  /* 종이 질감: 아주 옅은 노이즈를 곱하기로 얹는다 */
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 30; opacity: .07; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* 상단 문구 */
+  .title {
+    position: fixed; left: clamp(20px, 4vw, 56px); top: clamp(18px, 4vh, 44px); z-index: 10; pointer-events: none;
+    text-shadow: 0 2px 12px rgba(5, 10, 30, .5);
+  }
+  .title .eyebrow { font: italic 500 clamp(14px, 1.4vw, 18px)/1 Georgia, "Times New Roman", serif; letter-spacing: .18em; color: var(--gold-hi); }
+  .title h1 { margin: .35em 0 .2em; font: 700 clamp(30px, 4.2vw, 58px)/1.05 Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
+  .title p { margin: 0; font-size: clamp(13px, 1.1vw, 15px); opacity: .82; letter-spacing: .02em; }
+  .skip {
+    position: fixed; right: clamp(16px, 3vw, 40px); top: clamp(16px, 3.4vh, 40px); z-index: 10;
+    color: var(--paper); text-decoration: none; font-size: 14px; letter-spacing: .02em;
+    padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45);
+    background: rgba(255,255,255,.08); backdrop-filter: blur(6px); transition: background .2s;
+  }
+  .skip:hover { background: rgba(255,255,255,.2); }
+  .hint {
+    position: fixed; left: 50%; bottom: clamp(14px, 3vh, 30px); transform: translateX(-50%); z-index: 10;
+    color: #5a6280; font-size: 13px; letter-spacing: .04em; white-space: nowrap; pointer-events: none;
+    animation: hintIn 1s 2s both;
+  }
+  .hint b { color: #b58a2c; font-weight: 600; }
+  @keyframes hintIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+  /* 장면 */
+  #scene { z-index: 2; }
+  .sway { animation: sway 7s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  .sway.b { animation-duration: 8.5s; animation-delay: -3s; }
+  .sway.c { animation-duration: 6s; animation-delay: -1.5s; }
+  @keyframes sway { 0%, 100% { transform: rotate(-.35deg) translateY(0); } 50% { transform: rotate(.35deg) translateY(-1.5px); } }
+  .clickable { cursor: pointer; }
+  .clickable:focus { outline: none; }
+  .clickable:focus-visible { outline: 2px dashed var(--gold); outline-offset: 6px; }
+  #halo { animation: halo 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes halo { 0%, 100% { opacity: .65; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
+  .twinkle { animation: tw 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes tw { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+  #giftLabel { animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+  .nose { animation: nose 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes nose { 0%, 100% { opacity: .55; transform: scale(.75); } 50% { opacity: 1; transform: scale(1.25); } }
+  .nose-star { animation: noseStar 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes noseStar { 0%, 60%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 75% { opacity: 1; transform: scale(1) rotate(45deg); } }
+  .win { transition: fill .8s ease; }
+  .win.lit { fill: #ffd27a; }
+
+  /* 선물 공장 */
+  #factory {
+    position: fixed; inset: 0; z-index: 20; visibility: hidden;
+    background: radial-gradient(ellipse at 50% 35%, #fffdf6 0%, #f6f1e4 55%, #ebe3cf 100%);
+    clip-path: circle(0px at var(--cx, 50%) var(--cy, 80%));
+    transition: clip-path 1.15s cubic-bezier(.7, 0, .2, 1), visibility 0s 1.15s;
+    color: var(--ink);
+  }
+  #factory.open { visibility: visible; clip-path: circle(150vmax at var(--cx, 50%) var(--cy, 80%)); transition: clip-path 1.15s cubic-bezier(.7, 0, .2, 1); }
+  #factory svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #factory .pop { transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 100%; transition: transform .75s cubic-bezier(.3, 1.55, .5, 1) var(--d, 0s); }
+  #factory.open .pop { transform: scaleY(1); }
+  #factory .fade { opacity: 0; transition: opacity .8s ease var(--d, 0s); }
+  #factory.open .fade { opacity: 1; }
+  .rail-base { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 1.6s cubic-bezier(.5, 0, .2, 1) var(--d, 0s); }
+  #factory.open .rail-base { stroke-dashoffset: 0; }
+  .rail-ties { animation: belt 1.2s linear infinite; }
+  @keyframes belt { to { stroke-dashoffset: -24; } }
+  .rail-hit { cursor: pointer; }
+  .rail-group:hover .rail-base, .rail-group.hot .rail-base { stroke: #fff6dc; }
+  .gear { transform-box: fill-box; transform-origin: 50% 50%; animation: spin 9s linear infinite; }
+  .gear.rev { animation-direction: reverse; animation-duration: 6s; }
+  .gear.fast { animation-duration: 4s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .cloud { opacity: 0; animation: cloud 6.4s ease-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes cloud { 0% { opacity: 0; transform: translate(0, 0) scale(.35); } 12% { opacity: .95; } 100% { opacity: 0; transform: translate(70px, -150px) scale(2); } }
+  .piston { animation: piston 1.1s ease-in-out infinite; }
+  @keyframes piston { 50% { transform: translateY(26px); } }
+  .orb { cursor: pointer; }
+  .orb .core { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: 50% 50%; }
+  .orb:hover .core, .orb.sel .core { transform: scale(1.6); }
+  .sign { cursor: pointer; }
+  .sign:hover rect.board { fill: #fff8e4; }
+  .puff { animation: puff 3.2s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes puff { 0% { opacity: 0; transform: translateY(0) scale(.4); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-70px) scale(1.4); } }
+
+  .f-head { position: absolute; left: clamp(6px, 2vw, 30px); top: clamp(6px, 2vh, 24px); z-index: 2; pointer-events: none; padding: 10px 28px 12px 14px; border-radius: 14px; background: radial-gradient(ellipse at 30% 50%, rgba(253, 250, 241, .96) 55%, rgba(253, 250, 241, 0) 100%); }
+  .f-head .eyebrow { font: italic 500 13px/1 Georgia, serif; letter-spacing: .2em; color: #b58a2c; }
+  .f-head h2 { margin: .4em 0 .25em; font: 700 clamp(22px, 2.6vw, 34px)/1.1 Georgia, serif; }
+  .f-head p { margin: 0; font-size: 14px; color: #6b6656; }
+  .f-btns { position: absolute; right: clamp(14px, 3vw, 40px); top: clamp(14px, 3vh, 34px); z-index: 2; display: flex; gap: 8px; }
+  /* 폴드·세로 폰: 위에서 아래로 내려 보는 긴 화면 */
+  #factory.scroll { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: flex-start; }
+  #factory.scroll .f-head { position: relative; left: auto; top: auto; margin: max(12px, env(safe-area-inset-top)) 14px 0; display: inline-block; }
+  #factory.scroll svg { position: relative; inset: auto; display: block; width: 100%; height: auto; max-width: 1100px; margin: auto; flex: none; }
+  #factory.scroll::after { content: ""; display: block; height: calc(84px + env(safe-area-inset-bottom)); }
+  #factory.scroll .f-btns { position: fixed; top: auto; right: 50%; transform: translateX(50%); bottom: calc(16px + env(safe-area-inset-bottom)); }
+  #factory.scroll .f-btns a, #factory.scroll .f-btns button { box-shadow: 0 3px 0 #e6dcc4, 0 8px 20px rgba(60, 45, 10, .18); }
+  .f-btns a, .f-btns button {
+    font: 500 14px/1 inherit; font-family: inherit; color: var(--ink); text-decoration: none; cursor: pointer;
+    padding: 10px 16px; border-radius: 999px; border: 1px solid #d9cfb6; background: #fffdf7; white-space: nowrap;
+    box-shadow: 0 3px 0 #e6dcc4; transition: transform .15s, box-shadow .15s;
+  }
+  .f-btns a:hover, .f-btns button:hover { transform: translateY(-1px); box-shadow: 0 4px 0 #e6dcc4; }
+  .f-btns .primary { background: #1b2340; color: #fffdf7; border-color: #1b2340; box-shadow: 0 3px 0 #b58a2c; }
+
+  #tip {
+    position: fixed; z-index: 40; width: min(300px, 80vw); padding: 14px 16px 12px; border-radius: 10px;
+    background: #fffdf8; color: var(--ink); box-shadow: 0 10px 30px rgba(60, 45, 10, .18), 0 0 0 1px #eadfc4;
+    border-top: 4px solid var(--c, var(--gold)); pointer-events: none; opacity: 0; transform: translateY(6px);
+    transition: opacity .18s, transform .18s;
+  }
+  #tip.show { opacity: 1; transform: none; }
+  #tip.pinned { pointer-events: auto; }
+  #tip .s { font-size: 11px; letter-spacing: .08em; color: #9a8a62; margin-bottom: 4px; }
+  #tip .t { font-weight: 700; font-size: 15px; line-height: 1.35; }
+  #tip .d { font-size: 13px; line-height: 1.5; color: #5d5a50; margin-top: 6px; }
+  #tip a { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: #a87b1d; text-decoration: none; }
+  #tip .go { margin-top: 8px; font-size: 12px; color: #a87b1d; }
+
+  #flash { position: fixed; inset: 0; z-index: 50; background: #fffdf6; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+  #flash.on { opacity: 1; }
+
+  @media (max-width: 640px) {
+    .hint { font-size: 12px; }
+    .title p { display: none; }
+    .f-head p { display: none; }
+    .skip { font-size: 12px; padding: 7px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-label="크리스마스 밤 마을">
+  <defs>
+    <filter id="paper" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#0a1230" flood-opacity=".32"/>
+    </filter>
+    <filter id="paperSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0a1230" flood-opacity=".22"/>
+    </filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="noseGlow"><stop offset="0" stop-color="#ff5a5a" stop-opacity=".95"/><stop offset=".35" stop-color="#ff5a5a" stop-opacity=".5"/><stop offset="1" stop-color="#ff5a5a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="moonGlow"><stop offset="0" stop-color="#fffbe9" stop-opacity=".55"/><stop offset="1" stop-color="#fffbe9" stop-opacity="0"/></radialGradient>
+    <radialGradient id="haloG"><stop offset="0" stop-color="#ffe7a3" stop-opacity=".95"/><stop offset=".45" stop-color="#f5c862" stop-opacity=".45"/><stop offset="1" stop-color="#f5c862" stop-opacity="0"/></radialGradient>
+    <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".5" stop-color="#e6bd5e"/><stop offset="1" stop-color="#c8963a"/></linearGradient>
+    <linearGradient id="goldLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdeeb9"/><stop offset="1" stop-color="#dcae4f"/></linearGradient>
+    <linearGradient id="beamG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff1c4" stop-opacity=".95"/><stop offset="1" stop-color="#fff1c4" stop-opacity="0"/></linearGradient>
+  </defs>
+
+  <!-- 달 -->
+  <g id="moon" data-depth="0.15"><g id="moonPos">
+    <circle cx="1300" cy="170" r="150" fill="url(#moonGlow)"/>
+    <circle cx="1300" cy="170" r="64" fill="#fbfaf2" filter="url(#paper)"/>
+    <circle cx="1278" cy="152" r="10" fill="#eceadf"/><circle cx="1322" cy="190" r="7" fill="#eceadf"/><circle cx="1312" cy="140" r="5" fill="#eceadf"/>
+  </g></g>
+
+  <g id="far" data-depth="0.3"><g class="sway b"></g></g>
+  <g id="sky" data-depth="0.5"></g>
+  <g id="mid" data-depth="0.6"><g class="sway"></g></g>
+  <g id="front" data-depth="0.9"><g class="sway c"></g></g>
+  <g id="rain" filter="url(#paperSoft)"></g>
+</svg>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="title">
+  <div class="eyebrow">MERRY CHRISTMAS</div>
+  <h1>Yujin Cha</h1>
+  <p>Designing data you can trust · Data &amp; MLOps</p>
+</header>
+<a class="skip" id="skip" href="/">블로그로 바로 가기 →</a>
+<div class="hint"><b>산타</b>를 눌러 보세요 · <b>금빛 선물</b>을 열어 보세요</div>
+
+<section id="factory" aria-label="선물 공장">
+  <div class="f-head">
+    <div class="eyebrow">YUJIN'S GIFT FACTORY</div>
+    <h2>선물 공장</h2>
+    <p>레일 위를 달리는 선물 상자 하나하나가 글이에요. 상자나 레일을 눌러 보세요.</p>
+  </div>
+  <div class="f-btns">
+    <button type="button" id="closeFactory">← 밤하늘로</button>
+    <a class="primary" id="enterBlog" href="/">블로그 들어가기</a>
+  </div>
+  <svg id="fsvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet"></svg>
+</section>
+
+<div id="tip" role="tooltip"></div>
+<div id="flash"></div>
+
+<script>
+(() => {
+'use strict';
+
+// ---------------------------------------------------------------- 데이터
+// 글 목록. 사이트에서는 /assets/data/posts.json을 읽어 새 글을 반영하고, 못 읽으면 아래 목록을 쓴다.
+const FALLBACK = [{"s":"notes","t":"2023년 코드가 2026년에 깨지는 이유","d":"3장 실습 트러블슈팅: 고정해서 깨진 것과 고정 안 해서 깨진 것","u":"/posts/ch3-reproducibility/"},{"s":"mlops-drift","t":"MLOps 실습 시리즈를 시작하며","d":"드리프트 감시와 재학습 판단(6~7장), 탐지·추천 파이프라인(7~11장)까지 17편의 기록","u":"/posts/mlops-drift-00-intro/"},{"s":"mlops-drift","t":"AI와 일하면서 실력 지키기","d":"일하는 시간과 훈련하는 시간을 나눈다. 가설 먼저, 자동완성은 끄고","u":"/posts/mlops-drift-01-learning-with-ai/"},{"s":"mlops-drift","t":"BentoML로 모델 서빙하기","d":"요청 한 건은 14열인데 모델은 102열을 원한다","u":"/posts/mlops-drift-02-bentoml-serving/"},{"s":"mlops-drift","t":"드리프트는 어떻게 판정될까","d":"열 단위 판정과 데이터셋 단위 판정, 그리고 시끄러운 열 하나","u":"/posts/mlops-drift-03-how-drift-is-judged/"},{"s":"mlops-drift","t":"드리프트 경보는 모델 고장이 아니다","d":"예측이 0%가 됐는데 정확도는 99%였다","u":"/posts/mlops-drift-04-drift-is-not-failure/"},{"s":"mlops-drift","t":"경보가 울리면 재학습? 판정 기준부터","d":"판정 기준 하나 바꾼 효과가 재학습의 수십 배였다","u":"/posts/mlops-drift-05-threshold-before-retrain/"},{"s":"mlops-drift","t":"지연 라벨을 위한 서빙 로그 설계","d":"연결할 키가 없으면 평가 자체가 불가능하다","u":"/posts/mlops-drift-06-logging-for-delayed-labels/"},{"s":"mlops-drift","t":"판정 규칙이 6일 내내 틀렸다","d":"지표가 고객층 변화를 성능 저하로 착각했다","u":"/posts/mlops-drift-07-judge-rule-failed/"},{"s":"mlops-drift","t":"KFP 파이프라인 준비하기","d":"MLflow를 클러스터에 설치하고, 컴포넌트끼리 데이터를 주고받는 법","u":"/posts/mlops-drift-08-kfp-pipeline-prep/"},{"s":"mlops-drift","t":"Kubeflow 노트북 설정 세 가지","d":"PodDefault는 넣어주고, 어피니티는 끌어당기고, 톨러레이션은 통과시킨다","u":"/posts/mlops-drift-09-kubeflow-notebook-settings/"},{"s":"mlops-drift","t":"KFP로 판단 파이프라인 돌려보기","d":"경보 뒤 네 갈래 분기. 사람이 판단할 곳은 남겨둔다","u":"/posts/mlops-drift-10-kfp-pipeline-run/"},{"s":"llmops-assistant","t":"LLMOps 구축기 0. 블로그에 AI 비서를 달았다","d":"무엇을 만들었고, 왜 이렇게 만들었는지. 시리즈 지도","u":"/posts/llmops-00-overview/"},{"s":"llmops-assistant","t":"LLMOps 구축기 1. 코드보다 보안 원칙을 먼저 썼다","d":"공개 입력창 + LLM의 위협 세 가지와, 단계마다 점검한 네 가지","u":"/posts/llmops-01-security-principles/"},{"s":"llmops-assistant","t":"LLMOps 구축기 2. 공개 2주가 지난 버전만 쓴다","d":"lockfile·해시·대기 기간·스캐너로 의존성을 묶어 둔 방법과, 그래도 걸린 것들","u":"/posts/llmops-02-supply-chain/"},{"s":"llmops-assistant","t":"LLMOps 구축기 3. 블로그 전문을 매번 넣고, 링크는 코드가 만든다","d":"얇은 어댑터, 단락 id 코퍼스, 그리고 RAG 대신 전문을 넣은 이유","u":"/posts/llmops-03-adapter-corpus/"},{"s":"llmops-assistant","t":"LLMOps 구축기 4. 한국어에서 개인정보 가림이 샜다","d":"입력 가림과 출력 가드를 만들고, 두 언어로 옮기다 구멍을 찾은 이야기","u":"/posts/llmops-04-guardrails/"},{"s":"llmops-assistant","t":"LLMOps 구축기 5. 점수는 실행마다 9%p 흔들린다","d":"정답 세트로 OpenAI와 Gemini를 비교하고, 한 번 돌린 점수를 믿지 않게 된 과정","u":"/posts/llmops-05-evaluation/"},{"s":"llmops-assistant","t":"LLMOps 구축기 6. Worker를 권한별로 셋으로 나눴다","d":"Cloudflare에 게이트웨이를 올리며 한 설정과, 설정에서 막힌 곳들","u":"/posts/llmops-06-gateway/"},{"s":"llmops-assistant","t":"LLMOps 구축기 7. 하루 상한은 숫자로 계산했어야 했다","d":"운영 대시보드를 잠그는 법과, 크레딧이 바닥나 서비스가 멈춘 날","u":"/posts/llmops-07-operations-cost/"},{"s":"llmops-assistant","t":"LLMOps 구축기 8. 검사 도구도 검사해야 한다 (그리고 회고)","d":"품질 회귀 감시를 일부러 속여 본 결과와, 프로젝트 전체 회고","u":"/posts/llmops-08-regression-retro/"},{"s":"llmops-assistant","t":"LLMOps 구축기 9. [유지보수] 글이 늘자 전문 넣기를 그만뒀다","d":"캐시가 식으면 질문당 1센트. 블록 DB를 블로그 빌드가 만들게 하고, 검색한 블록만 넣었다","u":"/posts/llmops-09-block-retrieval/"},{"s":"llmops-assistant","t":"LLMOps 구축기 10. [유지보수] 짧게 쓰라니 더 오래 생각했다","d":"출력 토큰을 줄이려고 답 길이를 제한했더니 추론 토큰이 늘었다. 그리고 검증 비용에 대한 결정","u":"/posts/llmops-10-output-tokens/"},{"s":"llmops-assistant","t":"LLMOps 구축기 11. [유지보수] 대화를 기억하게 하되, 기록은 믿지 않는다","d":"후속 질문을 이해하도록 이전 대화를 넣으면서, 위조된 기록과 캐시 순서를 다룬 방법","u":"/posts/llmops-11-conversation/"},{"s":"llmops-assistant","t":"LLMOps 구축기 12. [유지보수] 블로그가 원본 파일로 보였다","d":"배포가 두 개 경쟁하던 문제와, 고친 코드가 화면에 안 나오던 브라우저 캐시 문제","u":"/posts/llmops-12-deploy-race/"},{"s":"llmops-assistant","t":"LLMOps 구축기 부록. 용어집","d":"시리즈에 나온 용어를 한 줄씩. 괄호 안은 처음 나온 편","u":"/posts/llmops-99-glossary/"},{"s":"mlops-drift","t":"7~11장 실습을 한 번에 돌려 봤다","d":"객체 탐지와 영화 추천, 파이프라인 두 벌을 노트북 한 대에서. 13번 실행해 5번 성공한 기록","u":"/posts/mlops-lab-00-overview/"},{"s":"mlops-drift","t":"7장. 컴포넌트와 아티팩트부터 다시","d":"KFP에서 단계 사이에 값을 넘기는 두 가지 방법, 그리고 책 코드에 숨어 있던 이미지·라벨 어긋남","u":"/posts/mlops-lab-01-kfp-data-passing/"},{"s":"mlops-drift","t":"8장. 학습 파이프라인이 네 번 죽었다","d":"없어진 패키지, 이름이 겹친 폴더, 메모리 부족. 그리고 라벨 어긋남은 학습이 아니라 평가를 망가뜨렸다","u":"/posts/mlops-lab-02-yolo-training-pipeline/"},{"s":"mlops-drift","t":"9장. 탐지 모델을 BentoML로 서빙","d":"메서드 이름 하나로 500, 첫 요청 34초. 서빙 코드도 라이브러리 버전에 묶여 있다","u":"/posts/mlops-lab-03-yolo-bentoml-serving/"},{"s":"mlops-drift","t":"10장. 추천 파이프라인, 두 번째 실행에서 깨지는 코드","d":"여섯 번 돌려 두 번 성공. 처음에만 되는 코드와, 기본값에 기대는 코드","u":"/posts/mlops-lab-04-recommender-pipeline/"},{"s":"mlops-drift","t":"11장. 추천 서빙, 드리프트, 설명 가능성","d":"추천 500개 중 실제 영화는 29개. 드리프트 점수는 데이터가 아니라 난수 시드를 재고 있었다","u":"/posts/mlops-lab-05-serving-drift-explain/"}];
+const SERIES = {
+  'mlops-drift':      { name: 'MLOps 실습 시리즈', color: '#e2b85a', hi: '#fff1c2', lo: '#b8862a', href: '/series/#mlops-drift' },
+  'llmops-assistant': { name: 'LLMOps 구축기',     color: '#86a9e8', hi: '#e6efff', lo: '#4d6fb3', href: '/series/#llmops-assistant' },
+  'notes':            { name: '실습 노트',         color: '#eba3b4', hi: '#ffe8ee', lo: '#c06a80', href: null },
+};
+const ONSITE = /(^|\.)github\.io$/.test(location.hostname);
+// 사이트 밖(로컬 미리보기 등)에서 열면 링크는 실제 블로그 주소로 간다.
+const href = (u) => (ONSITE ? '' : 'https://chayujin-kr.github.io') + u;
+document.getElementById('skip').href = href('/');
+document.getElementById('enterBlog').href = href('/');
+
+let POSTS = FALLBACK.slice();
+if (ONSITE) {
+  fetch('/assets/data/posts.json').then(r => r.json()).then(list => {
+    const desc = Object.fromEntries(FALLBACK.map(p => [p.u, p.d]));
+    POSTS = list.slice().reverse().map(p => ({ s: p.series || 'notes', t: p.title, d: desc[p.url] || '', u: p.url }));
+    if (factoryBuilt) buildOrbs();
+  }).catch(() => {});
+}
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canHover = matchMedia('(hover: hover)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const rand = (a, b) => a + Math.random() * (b - a);
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const tween = (ms, fn, ease = easeInOut) => new Promise(res => {
+  const t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / ms);
+    fn(ease(p), p);
+    p < 1 ? requestAnimationFrame(step) : res();
+  };
+  requestAnimationFrame(step);
+});
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------------------------------------------------------------- 별·눈 (캔버스)
+const sc = document.getElementById('stars'), sx = sc.getContext('2d');
+const fc = document.getElementById('fx'), fx = fc.getContext('2d');
+let W = 0, H = 0, DPR = 1, stars = [], flakes = [], shooting = null, sparks = [];
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  for (const c of [sc, fc]) { c.width = W * DPR; c.height = H * DPR; }
+  sx.setTransform(DPR, 0, 0, DPR, 0, 0); fx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const n = Math.round(W * H / 4200);
+  stars = Array.from({ length: n }, () => ({
+    x: Math.random() * W, y: Math.pow(Math.random(), 1.6) * H * .72, r: rand(.4, 1.5),
+    p: rand(0, Math.PI * 2), s: rand(.6, 2.4), gold: Math.random() < .12, cross: Math.random() < .06,
+  }));
+  flakes = Array.from({ length: reduce ? 0 : Math.round(W / 14) }, () => newFlake(true));
+}
+function newFlake(any) {
+  return { x: Math.random() * W, y: any ? Math.random() * H : -10, r: rand(.8, 2.6), v: rand(14, 40), w: rand(.3, 1.2), p: rand(0, 6.28) };
+}
+addEventListener('resize', resize); resize();
+
+function drawSky(t, dt) {
+  sx.clearRect(0, 0, W, H);
+  for (const s of stars) {
+    const a = .35 + .65 * Math.pow((Math.sin(t * s.s + s.p) + 1) / 2, 2);
+    sx.globalAlpha = a;
+    sx.fillStyle = s.gold ? '#ffe3a0' : '#ffffff';
+    sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 6.283); sx.fill();
+    if (s.cross && a > .7) {
+      sx.strokeStyle = sx.fillStyle; sx.lineWidth = .7; sx.globalAlpha = (a - .7) * 3;
+      const L = s.r * 6;
+      sx.beginPath(); sx.moveTo(s.x - L, s.y); sx.lineTo(s.x + L, s.y); sx.moveTo(s.x, s.y - L); sx.lineTo(s.x, s.y + L); sx.stroke();
+    }
+  }
+  // 별똥별
+  if (!shooting && Math.random() < dt * .08 && !reduce) shooting = { x: rand(W * .1, W * .7), y: rand(20, H * .3), vx: rand(500, 800), vy: rand(150, 260), life: 1 };
+  if (shooting) {
+    const s = shooting; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt * 1.2;
+    const g = sx.createLinearGradient(s.x, s.y, s.x - s.vx * .18, s.y - s.vy * .18);
+    g.addColorStop(0, 'rgba(255,255,255,' + Math.max(0, s.life) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    sx.globalAlpha = 1; sx.strokeStyle = g; sx.lineWidth = 1.6;
+    sx.beginPath(); sx.moveTo(s.x, s.y); sx.lineTo(s.x - s.vx * .18, s.y - s.vy * .18); sx.stroke();
+    if (s.life <= 0) shooting = null;
+  }
+  sx.globalAlpha = 1;
+}
+function drawFx(t, dt) {
+  fx.clearRect(0, 0, W, H);
+  fx.fillStyle = '#fff';
+  for (const f of flakes) {
+    f.y += f.v * dt; f.x += Math.sin(t * f.w + f.p) * 12 * dt;
+    if (f.y > H + 10) Object.assign(f, newFlake(false));
+    fx.globalAlpha = .75; fx.beginPath(); fx.arc(f.x, f.y, f.r, 0, 6.283); fx.fill();
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 260 * dt; s.vx *= .985; s.life -= dt / s.ttl;
+    if (s.life <= 0) { sparks.splice(i, 1); continue; }
+    fx.globalAlpha = Math.min(1, s.life * 1.5);
+    fx.fillStyle = s.c;
+    const r = s.r * (.5 + s.life * .5);
+    fx.beginPath(); fx.moveTo(s.x, s.y - r * 2); fx.lineTo(s.x + r * .5, s.y - r * .5); fx.lineTo(s.x + r * 2, s.y); fx.lineTo(s.x + r * .5, s.y + r * .5);
+    fx.lineTo(s.x, s.y + r * 2); fx.lineTo(s.x - r * .5, s.y + r * .5); fx.lineTo(s.x - r * 2, s.y); fx.lineTo(s.x - r * .5, s.y - r * .5); fx.closePath(); fx.fill();
+  }
+  fx.globalAlpha = 1;
+}
+function burst(x, y, n, colors = ['#ffe3a0', '#fff6d8', '#f2c25c'], speed = 340) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), v = rand(.25, 1) * speed;
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * .4, r: rand(1.5, 4), life: 1, ttl: rand(.7, 1.5), c: colors[i % colors.length] });
+  }
+}
+
+// ---------------------------------------------------------------- 장면 (종이 레이어)
+const scene = document.getElementById('scene');
+const farG = document.querySelector('#far .sway');
+const midG = document.querySelector('#mid .sway');
+const frontG = document.querySelector('#front .sway');
+const skyG = document.getElementById('sky');
+const rainG = document.getElementById('rain');
+
+const P = { far: '#e3e7f2', mid: '#f1f3f9', front: '#fdfdfb' };
+const farPath = el('path', { d: 'M-60 650 Q 160 560 400 615 T 860 595 T 1320 605 T 1700 575 V950 H-60Z', fill: P.far, filter: 'url(#paper)' }, farG);
+const midPath = el('path', { d: 'M-60 712 Q 280 640 600 690 T 1220 676 T 1700 696 V950 H-60Z', fill: P.mid, filter: 'url(#paper)' }, midG);
+
+// ---- 나무: 모양 여러 가지
+function tree(parent, x, base, s, fill, filt = 'url(#paperSoft)', kind = 'pine') {
+  const g = el('g', { transform: `translate(${x} ${base}) scale(${s})`, filter: filt }, parent);
+  const trim = '#e3e6ef';
+  if (kind === 'pine') {
+    el('rect', { x: -4, y: -12, width: 8, height: 14, fill }, g);
+    el('path', { d: 'M0 -110 L26 -64 L14 -64 L36 -30 L20 -30 L44 -6 L-44 -6 L-20 -30 L-36 -30 L-14 -64 L-26 -64Z', fill }, g);
+  } else if (kind === 'xmas') {
+    // 별을 단 크리스마스트리, 금색 꼬마전구
+    el('rect', { x: -5, y: -14, width: 10, height: 16, fill }, g);
+    el('path', { d: 'M0 -118 Q 8 -96 30 -78 Q 16 -76 12 -74 Q 26 -56 42 -44 Q 24 -42 18 -40 Q 34 -22 50 -8 L-50 -8 Q -34 -22 -18 -40 Q -24 -42 -42 -44 Q -26 -56 -12 -74 Q -16 -76 -30 -78 Q -8 -96 0 -118Z', fill }, g);
+    el('path', { d: 'M-22 -70 Q 0 -60 20 -76 M-34 -36 Q 0 -24 32 -44 M-44 -14 Q 0 -2 44 -18', stroke: trim, 'stroke-width': 1.6, fill: 'none' }, g);
+    for (const [bx, by] of [[-12, -66], [8, -68], [-22, -34], [2, -30], [24, -38], [-30, -12], [-6, -8], [20, -12], [38, -16]])
+      el('circle', { cx: bx, cy: by, r: 2.4, fill: '#f2c25c' }, g);
+    el('path', { d: 'M0 -132 l3.5 8 8.5 .8 -6.4 5.6 1.9 8.4 -7.5 -4.4 -7.5 4.4 1.9 -8.4 -6.4 -5.6 8.5 -.8Z', fill: '#f2c25c', filter: 'url(#glow)' }, g);
+  } else if (kind === 'round') {
+    el('rect', { x: -4, y: -40, width: 8, height: 42, fill }, g);
+    el('circle', { cx: 0, cy: -66, r: 32, fill }, g);
+    el('path', { d: 'M-30 -56 q 7.5 9 15 0 q 7.5 9 15 0 q 7.5 9 15 0 q 7.5 9 15 0', stroke: trim, 'stroke-width': 1.8, fill: 'none' }, g);
+  } else if (kind === 'cypress') {
+    el('path', { d: 'M0 -126 C 16 -100 20 -40 14 -6 L-14 -6 C -20 -40 -16 -100 0 -126Z', fill }, g);
+    el('path', { d: 'M-12 -40 Q 0 -32 12 -40 M-14 -70 Q 0 -62 14 -70 M-10 -98 Q 0 -92 10 -98', stroke: trim, 'stroke-width': 1.6, fill: 'none' }, g);
+  } else if (kind === 'bush') {
+    for (const [bx, by, r] of [[-22, -14, 16], [0, -22, 22], [22, -14, 16]]) el('circle', { cx: bx, cy: by, r, fill }, g);
+    el('rect', { x: -38, y: -14, width: 76, height: 14, fill }, g);
+  }
+  return g;
+}
+function yOn(path, x) {
+  // 경로 위에서 x에 해당하는 y. 이진 탐색.
+  const L = path.getTotalLength();
+  let lo = 0, hi = L;
+  for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; path.getPointAtLength(m).x < x ? lo = m : hi = m; }
+  return path.getPointAtLength(lo).y;
+}
+
+// ---- 먼 언덕: 관람차, 먼 탑들, 작은 나무
+const wheel = { cx: 1150, cy: 0, r: 92, cars: [] };
+(function farSkyline() {
+  const F = '#eef0f7', T = '#dfe3ee';
+  // 먼 건물 실루엣
+  for (const [x, w, h, roof] of [[330, 46, 120, 'spire'], [380, 60, 80, 'step'], [460, 40, 140, 'dome'], [980, 54, 96, 'step'], [1030, 36, 150, 'spire'], [1490, 50, 110, 'dome']]) {
+    const base = yOn(farPath, x) + 10, top = base - h;
+    const g = el('g', { filter: 'url(#paperSoft)' }, farG);
+    el('rect', { x: x - w / 2, y: top, width: w, height: h, fill: F }, g);
+    if (roof === 'spire') el('path', { d: `M${x - w / 2 - 4} ${top} L${x} ${top - w * 1.6} L${x + w / 2 + 4} ${top}Z`, fill: F }, g);
+    if (roof === 'dome') el('path', { d: `M${x - w / 2} ${top} C ${x - w / 2} ${top - w * .5} ${x - 4} ${top - w * .6} ${x} ${top - w * 1.05} C ${x + 4} ${top - w * .6} ${x + w / 2} ${top - w * .5} ${x + w / 2} ${top}Z`, fill: F }, g);
+    if (roof === 'step') {
+      const s = w / 6, sh = 10; let d = `M${x - w / 2} ${top}`;
+      for (let i = 0; i < 3; i++) d += ` V${top - sh * (i + 1)} H${x - w / 2 + s * (i + 1)}`;
+      for (let i = 2; i >= 0; i--) d += ` V${top - sh * (i + 1)} H${x + w / 2 - s * i}`;
+      el('path', { d: d + ` V${top}Z`, fill: F }, g);
+    }
+    for (let r = 0; r < Math.floor(h / 34); r++) for (const dx of w > 44 ? [-w / 4, w / 4] : [0])
+      el('rect', { x: x + dx - 3.5, y: top + 14 + r * 30, width: 7, height: 10, rx: 1, fill: Math.random() < .35 ? '#f6d68c' : T }, g);
+  }
+  // 관람차
+  const base = yOn(farPath, wheel.cx) + 10;
+  wheel.cy = base - wheel.r - 26;
+  const g = el('g', { filter: 'url(#paperSoft)' }, farG);
+  el('path', { d: `M${wheel.cx - 50} ${base} L${wheel.cx} ${wheel.cy} L${wheel.cx + 50} ${base} M${wheel.cx - 40} ${base - 30} H${wheel.cx + 40}`, stroke: F, 'stroke-width': 7, fill: 'none', 'stroke-linejoin': 'round' }, g);
+  wheel.rot = el('g', {}, g);
+  el('circle', { cx: wheel.cx, cy: wheel.cy, r: wheel.r, fill: 'none', stroke: F, 'stroke-width': 5 }, wheel.rot);
+  el('circle', { cx: wheel.cx, cy: wheel.cy, r: wheel.r * .72, fill: 'none', stroke: F, 'stroke-width': 2 }, wheel.rot);
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2;
+    el('path', { d: `M${wheel.cx} ${wheel.cy} L${wheel.cx + Math.cos(a) * wheel.r} ${wheel.cy + Math.sin(a) * wheel.r}`, stroke: F, 'stroke-width': 1.6 }, wheel.rot);
+    el('circle', { cx: wheel.cx + Math.cos(a) * wheel.r, cy: wheel.cy + Math.sin(a) * wheel.r, r: 2, fill: '#f6d68c' }, wheel.rot);
+  }
+  el('circle', { cx: wheel.cx, cy: wheel.cy, r: 9, fill: F }, g);
+  for (let i = 0; i < 8; i++) {
+    const c = el('g', {}, g);
+    el('path', { d: 'M0 0 V6', stroke: F, 'stroke-width': 1.5 }, c);
+    el('path', { d: 'M-9 6 H9 V16 Q 9 22 0 22 Q -9 22 -9 16Z', fill: F }, c);
+    el('rect', { x: -5, y: 9, width: 10, height: 5, rx: 1, fill: i % 2 ? '#f6d68c' : T }, c);
+    wheel.cars.push(c);
+  }
+})();
+function wheelFrame(t) {
+  const a0 = t * .12;
+  wheel.rot.setAttribute('transform', `rotate(${a0 * 180 / Math.PI} ${wheel.cx} ${wheel.cy})`);
+  wheel.cars.forEach((c, i) => {
+    const a = a0 + i / 8 * Math.PI * 2;
+    c.setAttribute('transform', `translate(${wheel.cx + Math.cos(a) * wheel.r} ${wheel.cy + Math.sin(a) * wheel.r})`);
+  });
+}
+for (const [x, s, k] of [[60, .55, 'pine'], [110, .4, 'cypress'], [250, .45, 'round'], [720, .5, 'pine'], [770, .38, 'cypress'], [900, .42, 'round'], [1290, .5, 'pine'], [1420, .36, 'cypress'], [1560, .48, 'pine']])
+  tree(farG, x, yOn(farPath, x) + 6, s, P.far, 'url(#paperSoft)', k);
+
+// ---- 마을: 진저브레드 하우스처럼 모양이 제각각인 종이 건물
+// 굴뚝이 있는 집은 산타가 선물을 넣고(HOUSES), 선물을 받으면 창문이 켜진다.
+const B = '#fbfbf8', B2 = '#ffffff', TRIM = '#e2e5ee', WIN = '#2b3459';
+const HOUSES = [];
+function win(g, h, x, y, w, ht, arch, lit) {
+  const e = arch
+    ? el('path', { class: 'win' + (lit ? ' lit' : ''), d: `M${x} ${y + ht} V${y + w / 2} a${w / 2} ${w / 2} 0 0 1 ${w} 0 V${y + ht}Z`, fill: WIN }, g)
+    : el('rect', { class: 'win' + (lit ? ' lit' : ''), x, y, width: w, height: ht, rx: 1.2, fill: WIN }, g);
+  el('path', { d: `M${x + w / 2} ${y + (arch ? 1 : 0)} V${y + ht} M${x} ${y + ht * .58} H${x + w}`, stroke: B, 'stroke-width': 1.3 }, g);
+  h.wins.push(e);
+}
+function grid(g, h, x, top, w, bottom, cols, rows, o = {}) {
+  const ww = o.ww || Math.min(13, w / cols * .46), rowH = (bottom - top) / rows, gx = w / cols;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+    win(g, h, x - w / 2 + gx * (c + .5) - ww / 2, top + rowH * r + rowH * .22, ww, Math.min(rowH * .58, ww * 1.5), o.arch, o.lit && Math.random() < .5);
+}
+function icing(g, x1, x2, y, amp = .55) {
+  const n = Math.max(3, Math.round((x2 - x1) / 9)), s = (x2 - x1) / n;
+  let d = `M${x1} ${y}`;
+  for (let i = 0; i < n; i++) d += ` q${s / 2} ${s * amp} ${s} 0`;
+  el('path', { d, fill: 'none', stroke: TRIM, 'stroke-width': 1.6 }, g);
+}
+function chimney(g, h, x, top, bottom) {
+  el('rect', { x: x - 8, y: top, width: 16, height: bottom - top, fill: B }, g);
+  el('rect', { x: x - 11, y: top - 6, width: 22, height: 8, fill: B2 }, g);
+  h.chimney = { x, y: top - 6 };
+}
+function door(g, x, base, w = 18, ht = 30) {
+  el('path', { d: `M${x - w / 2} ${base + 12} V${base - ht + w / 2} a${w / 2} ${w / 2} 0 0 1 ${w} 0 V${base + 12}Z`, fill: '#e6e9f2' }, g);
+}
+function star(g, x, y, r) {
+  el('path', { d: `M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3}Z`, fill: '#f2c25c' }, g);
+}
+const BUILD = {
+  cottage(g, h, x, base, w, ht) {
+    const top = base - ht, apex = top - ht * .62, cx = x + w * .24;
+    const roofAt = top - (ht * .62) * (1 - (cx - x) / (w / 2 + 12));
+    chimney(g, h, cx, apex + 4, roofAt + 6);
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('path', { d: `M${x - w / 2 - 12} ${top + 2} L${x} ${apex} L${x + w / 2 + 12} ${top + 2}Z`, fill: B2 }, g);
+    icing(g, x - w / 2 - 8, x + w / 2 + 8, top + 3);
+    el('circle', { cx: x, cy: top - ht * .26, r: 6, fill: WIN, class: 'win' }, g);
+    grid(g, h, x, top, w, base - 4, 2, 1, { ww: 15 });
+    door(g, x, base);
+  },
+  stepped(g, h, x, base, w, ht) {
+    const top = base - ht, n = 4, s = (w / 2 - 8) / n, gh = w * .72, sh = gh / (n + 1);
+    chimney(g, h, x - w * .34, top - gh * .62, top + 10);
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    let d = `M${x - w / 2} ${top}`;
+    for (let i = 0; i < n; i++) d += ` V${top - sh * (i + 1)} H${x - w / 2 + s * (i + 1)}`;
+    d += ` V${top - sh * (n + 1)} H${x + 8 - s * 0} `;
+    d += `H${x + w / 2 - s * n} `;
+    for (let i = n - 1; i >= 0; i--) d += ` V${top - sh * (i + 1)} H${x + w / 2 - s * i}`;
+    el('path', { d: d + ` V${top}Z`, fill: B2 }, g);
+    el('circle', { cx: x, cy: top - gh * .45, r: 7, fill: WIN, class: 'win' }, g);
+    el('path', { d: `M${x - w / 2} ${top + 4} H${x + w / 2}`, stroke: TRIM, 'stroke-width': 2 }, g);
+    grid(g, h, x, top + 6, w, base - 30, 3, 2);
+    door(g, x, base, 16, 26);
+  },
+  bell(g, h, x, base, w, ht) {
+    const top = base - ht, gh = w * .95;
+    chimney(g, h, x + w * .4, top - gh * .5, top + 10);
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('path', { d: `M${x - w / 2} ${top + 1} C ${x - w / 2} ${top - gh * .38} ${x - w * .22} ${top - gh * .28} ${x - w * .22} ${top - gh * .66} L${x - w * .22} ${top - gh * .78} Q ${x} ${top - gh * 1.12} ${x + w * .22} ${top - gh * .78} L${x + w * .22} ${top - gh * .66} C ${x + w * .22} ${top - gh * .28} ${x + w / 2} ${top - gh * .38} ${x + w / 2} ${top + 1}Z`, fill: B2 }, g);
+    el('path', { d: `M${x - w / 2 + 6} ${top - 2} C ${x - w / 2 + 6} ${top - gh * .3} ${x - w * .16} ${top - gh * .24} ${x - w * .16} ${top - gh * .62} M${x + w / 2 - 6} ${top - 2} C ${x + w / 2 - 6} ${top - gh * .3} ${x + w * .16} ${top - gh * .24} ${x + w * .16} ${top - gh * .62}`, stroke: TRIM, 'stroke-width': 1.5, fill: 'none' }, g);
+    win(g, h, x - 6, top - gh * .6, 12, 16, true);
+    grid(g, h, x, top + 4, w, base - 30, 2, 2, { arch: true });
+    door(g, x, base, 16, 26);
+  },
+  townhouse(g, h, x, base, w, ht) {
+    const top = base - ht;
+    chimney(g, h, x - w * .3, top - 62, top + 4);
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('path', { d: `M${x - w / 2 - 6} ${top + 2} L${x - w / 2 + 10} ${top - 36} H${x + w / 2 - 10} L${x + w / 2 + 6} ${top + 2}Z`, fill: B2 }, g);
+    for (const dx of [-w * .2, w * .2]) {
+      el('path', { d: `M${x + dx - 11} ${top - 6} V${top - 24} L${x + dx} ${top - 38} L${x + dx + 11} ${top - 24} V${top - 6}Z`, fill: B }, g);
+      win(g, h, x + dx - 5, top - 24, 10, 14);
+    }
+    icing(g, x - w / 2 - 4, x + w / 2 + 4, top + 3);
+    grid(g, h, x, top + 6, w, base - 34, 3, 3);
+    el('path', { d: `M${x - w / 2 + 6} ${top + (ht - 34) * .68} H${x + w / 2 - 6}`, stroke: TRIM, 'stroke-width': 2.4 }, g);
+    door(g, x, base, 18, 28);
+  },
+  clock(g, h, x, base, w, ht) {
+    const top = base - ht, ct = top + w * .2;
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('rect', { x: x - w / 2 - 5, y: top - 6, width: w + 10, height: 8, fill: B2 }, g);
+    el('path', { d: `M${x - w / 2 - 4} ${top - 6} L${x} ${top - w * 1.5} L${x + w / 2 + 4} ${top - 6}Z`, fill: B2 }, g);
+    el('path', { d: `M${x} ${top - w * 1.5} V${top - w * 1.5 - 16}`, stroke: B2, 'stroke-width': 2.4 }, g);
+    star(g, x, top - w * 1.5 - 20, 6);
+    const cy = ct + w * .38, R = w * .34;
+    el('circle', { cx: x, cy, r: R, fill: '#fffdf4', stroke: '#e2b85a', 'stroke-width': 2 }, g);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; el('circle', { cx: x + Math.cos(a) * R * .78, cy: cy + Math.sin(a) * R * .78, r: 1.1, fill: '#b58a2c' }, g); }
+    el('path', { d: `M${x} ${cy} V${cy - R * .45}`, stroke: '#1b2340', 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+    const mh = el('path', { d: `M${x} ${cy} V${cy - R * .7}`, stroke: '#1b2340', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, g);
+    el('animateTransform', { attributeName: 'transform', type: 'rotate', from: `0 ${x} ${cy}`, to: `360 ${x} ${cy}`, dur: '30s', repeatCount: 'indefinite' }, mh);
+    icing(g, x - w / 2, x + w / 2, cy + R + 8, .45);
+    grid(g, h, x, cy + R + 14, w, base - 30, 1, 3, { arch: true, lit: true });
+    door(g, x, base, 16, 26);
+  },
+  church(g, h, x, base, w, ht) {
+    const top = base - ht, tw = w * .34, tx = x - w / 2 + tw / 2;
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('path', { d: `M${x - w / 2 + tw - 4} ${top + 2} L${x + tw / 2} ${top - ht * .55} L${x + w / 2 + 8} ${top + 2}Z`, fill: B2 }, g);
+    icing(g, x - w / 2 + tw, x + w / 2 + 4, top + 3);
+    const tt = top - ht * .7;
+    el('rect', { x: tx - tw / 2, y: tt, width: tw, height: base - tt + 12, fill: B2 }, g);
+    el('path', { d: `M${tx - tw / 2 - 4} ${tt} L${tx} ${tt - tw * 2.2} L${tx + tw / 2 + 4} ${tt}Z`, fill: B2 }, g);
+    el('path', { d: `M${tx} ${tt - tw * 2.2} V${tt - tw * 2.2 - 14} M${tx - 5} ${tt - tw * 2.2 - 9} H${tx + 5}`, stroke: '#e2b85a', 'stroke-width': 2 }, g);
+    win(g, h, tx - 6, tt + 10, 12, 22, true, true);
+    el('circle', { cx: x + tw / 2, cy: top - ht * .2, r: 10, fill: '#ffd27a', opacity: .9, class: 'win lit' }, g);
+    el('path', { d: `M${x + tw / 2 - 10} ${top - ht * .2} H${x + tw / 2 + 10} M${x + tw / 2} ${top - ht * .2 - 10} V${top - ht * .2 + 10}`, stroke: B, 'stroke-width': 1.4 }, g);
+    grid(g, h, x + tw / 2, top + 8, w - tw, base - 4, 3, 1, { arch: true, lit: true, ww: 11 });
+    door(g, tx, base, 16, 28);
+  },
+  dome(g, h, x, base, w, ht) {
+    const top = base - ht;
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('rect', { x: x - w / 2 - 4, y: top - 8, width: w + 8, height: 10, fill: B2 }, g);
+    el('path', { d: `M${x - w / 2} ${top - 8} C ${x - w / 2} ${top - 8 - w * .55} ${x - 6} ${top - 8 - w * .62} ${x} ${top - 8 - w * 1.1} C ${x + 6} ${top - 8 - w * .62} ${x + w / 2} ${top - 8 - w * .55} ${x + w / 2} ${top - 8}Z`, fill: B2 }, g);
+    el('path', { d: `M${x - w * .3} ${top - 10} C ${x - w * .3} ${top - w * .5} ${x - 3} ${top - w * .6} ${x} ${top - 8 - w * 1.05} M${x + w * .3} ${top - 10} C ${x + w * .3} ${top - w * .5} ${x + 3} ${top - w * .6} ${x} ${top - 8 - w * 1.05}`, stroke: TRIM, 'stroke-width': 1.4, fill: 'none' }, g);
+    star(g, x, top - 8 - w * 1.1 - 8, 6);
+    icing(g, x - w / 2, x + w / 2, top + 4);
+    grid(g, h, x, top + 8, w, base - 30, 2, 3, { arch: true, lit: true });
+    door(g, x, base, 16, 26);
+  },
+  hall(g, h, x, base, w, ht) {
+    const top = base - ht;
+    chimney(g, h, x + w * .14, top - ht * .52, top + 6);
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('path', { d: `M${x - w / 2 - 6} ${top + 2} L${x - w / 2 + 18} ${top - ht * .34} H${x + w / 2 - 18} L${x + w / 2 + 6} ${top + 2}Z`, fill: B2 }, g);
+    icing(g, x - w / 2 + 18, x + w / 2 - 18, top - ht * .34, -.6);
+    for (const sx of [-1, 1]) {
+      const tx = x + sx * (w / 2 - 6);
+      el('rect', { x: tx - 12, y: top - 30, width: 24, height: ht + 42, fill: B2 }, g);
+      el('path', { d: `M${tx - 15} ${top - 30} L${tx} ${top - 72} L${tx + 15} ${top - 30}Z`, fill: B2 }, g);
+      star(g, tx, top - 78, 4.5);
+      win(g, h, tx - 5, top - 18, 10, 16, true);
+    }
+    win(g, h, x - 16, top + 10, 32, 40, true);
+    grid(g, h, x, top + ht * .66, w - 50, base - 4, 4, 1, { ww: 9 });
+    door(g, x, base, 22, 30);
+  },
+};
+const VILLAGE = [
+  ['stepped', 64, 92, 112], ['cottage', 172, 100, 76], ['clock', 268, 58, 200], ['townhouse', 360, 92, 134],
+  ['bell', 466, 84, 104], ['cottage', 572, 86, 66], ['church', 1012, 118, 98], ['stepped', 1120, 86, 124],
+  ['dome', 1212, 64, 160], ['hall', 1320, 136, 92], ['townhouse', 1440, 90, 120], ['bell', 1546, 80, 100],
+];
+for (const [kind, x, w, ht] of VILLAGE) {
+  const base = yOn(midPath, x) + 8;
+  const g = el('g', { filter: 'url(#paper)' }, midG);
+  const h = { x, wins: [], chimney: null };
+  BUILD[kind](g, h, x, base, w, ht);
+  if (h.chimney) { h.smoke = el('g', {}, skyG); HOUSES.push(h); }
+}
+for (const [x, s, k] of [[18, .62, 'cypress'], [118, .5, 'bush'], [318, .55, 'round'], [520, .5, 'cypress'], [640, .7, 'xmas'], [700, .48, 'pine'], [905, .5, 'bush'], [950, .66, 'pine'], [1168, .5, 'cypress'], [1262, .5, 'round'], [1385, .44, 'bush'], [1494, .56, 'cypress'], [1590, .6, 'pine']])
+  tree(midG, x, yOn(midPath, x) + 12, s, '#f7f8fb', 'url(#paper)', k);
+
+// 앞 언덕과 나무, 가로등
+const frontPath = el('path', { d: 'M-60 812 Q 380 752 800 786 T 1700 772 V950 H-60Z', fill: P.front, filter: 'url(#paper)' }, frontG);
+for (const [x, s, k] of [[60, 1.15, 'xmas'], [170, .8, 'round'], [250, .6, 'bush'], [640, .55, 'pine'], [975, .6, 'cypress'], [1340, .6, 'bush'], [1430, .9, 'pine'], [1540, 1.2, 'xmas']])
+  tree(frontG, x, yOn(frontPath, x) + 14, s, '#ffffff', 'url(#paper)', k);
+for (const x of [430, 1180]) {
+  const base = yOn(frontPath, x) + 10;
+  const g = el('g', { filter: 'url(#paperSoft)' }, frontG);
+  el('circle', { cx: x, cy: base - 96, r: 26, fill: '#ffd98a', opacity: .28, filter: 'url(#glow)' }, g);
+  el('path', { d: `M${x} ${base} V${base - 84} M${x - 8} ${base} H${x + 8}`, stroke: '#ffffff', 'stroke-width': 4 }, g);
+  el('path', { d: `M${x - 9} ${base - 84} H${x + 9} L${x + 7} ${base - 106} H${x - 7}Z`, fill: '#ffe2a0' }, g);
+  el('path', { d: `M${x - 11} ${base - 106} H${x + 11} L${x} ${base - 116}Z`, fill: '#ffffff' }, g);
+}
+
+// ---------------------------------------------------------------- 금빛 선물
+const giftBaseY = yOn(frontPath, 800) + 6;
+const gift = el('g', { id: 'goldGift', class: 'clickable', tabindex: 0, role: 'button', 'aria-label': '금빛 선물 열기', transform: `translate(800 ${giftBaseY})` }, frontG);
+el('ellipse', { cx: 0, cy: 4, rx: 86, ry: 10, fill: '#0a1230', opacity: .12 }, gift);
+el('circle', { id: 'halo', cx: 0, cy: -70, r: 150, fill: 'url(#haloG)' }, gift);
+const beam = el('path', { d: 'M-56 -96 L-260 -900 L260 -900 L56 -96Z', fill: 'url(#beamG)', opacity: 0 }, gift);
+const boxL = el('g', { filter: 'url(#paper)' }, gift);
+el('rect', { x: -60, y: -96, width: 60, height: 96, fill: 'url(#goldG)' }, boxL);
+el('rect', { x: -9, y: -96, width: 9, height: 96, fill: '#fff6dc' }, boxL);
+const boxR = el('g', { filter: 'url(#paper)' }, gift);
+el('rect', { x: 0, y: -96, width: 60, height: 96, fill: 'url(#goldG)' }, boxR);
+el('rect', { x: 0, y: -96, width: 9, height: 96, fill: '#fff6dc' }, boxR);
+el('rect', { x: 0, y: -96, width: 60, height: 96, fill: '#000', opacity: .06 }, boxR);
+const inner = el('rect', { x: -56, y: -96, width: 112, height: 6, fill: '#fff4cf', opacity: 0 }, gift);
+const lid = el('g', { filter: 'url(#paper)' }, gift);
+el('rect', { x: -68, y: -124, width: 136, height: 30, rx: 2, fill: 'url(#goldLid)' }, lid);
+el('rect', { x: -9, y: -124, width: 18, height: 30, fill: '#fff6dc' }, lid);
+el('path', { d: 'M0 -124 C -18 -160 -58 -150 -40 -132 C -30 -124 -12 -124 0 -124Z', fill: '#fff6dc' }, lid);
+el('path', { d: 'M0 -124 C 18 -160 58 -150 40 -132 C 30 -124 12 -124 0 -124Z', fill: '#fff6dc' }, lid);
+el('circle', { cx: 0, cy: -126, r: 7, fill: '#f7e2a6' }, lid);
+for (const [x, y, s, d] of [[-92, -150, 1, 0], [96, -110, .8, .6], [70, -190, .6, 1.1], [-70, -70, .55, 1.5], [0, -215, .7, .3]]) {
+  const sp = el('path', { class: 'twinkle', d: `M${x} ${y - 10 * s} L${x + 2.5 * s} ${y - 2.5 * s} L${x + 10 * s} ${y} L${x + 2.5 * s} ${y + 2.5 * s} L${x} ${y + 10 * s} L${x - 2.5 * s} ${y + 2.5 * s} L${x - 10 * s} ${y} L${x - 2.5 * s} ${y - 2.5 * s}Z`, fill: '#fff3c8' }, gift);
+  sp.style.animationDelay = d + 's';
+}
+const giftLabel = el('g', { id: 'giftLabel' }, gift);
+const lab = el('text', { x: 0, y: -232, 'text-anchor': 'middle', 'font-size': 15, fill: '#fff4d2', 'font-family': 'Georgia, serif', 'font-style': 'italic', 'letter-spacing': '2' }, giftLabel);
+lab.textContent = 'open me';
+
+// ---------------------------------------------------------------- 산타와 루돌프
+const santa = el('g', { id: 'santa', class: 'clickable', tabindex: 0, role: 'button', 'aria-label': '산타 (누르면 선물이 쏟아져요)' }, skyG);
+const sInner = el('g', { filter: 'url(#paper)' }, santa);
+// 썰매와 루돌프: 하얀 종이 실루엣을 직접 그린다. 윤곽 안쪽은 옅은 선으로 눌러 디테일을 남긴다.
+let santaDeer = [];
+let NOSE = { x: 0, y: 0 };
+(function drawTeam(g) {
+  const W = '#fbfaf6', E = '#d3d9e7', GOLD = '#e2b85a';
+  const P = (d, a = {}, parent = g) => el('path', Object.assign({ d, fill: W }, a), parent);
+  const S = (d, w, c = W, parent = g, extra = {}) => el('path', Object.assign({ d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, extra), parent);
+  // 클릭 영역
+  el('rect', { x: -24, y: -112, width: 560, height: 170, fill: 'transparent' }, g);
+
+  // ---- 루돌프 넷 (한 줄로 조금씩 높아짐)
+  const DEER = [[200, 8], [290, -4], [380, -16], [470, -28]];
+  const DS = .78;
+  // 끌줄: 썰매 앞에서 사슴 가슴띠로
+  S(`M128 -8 ${DEER.map(([x, y]) => `L${x + 22 * DS} ${y - 14 * DS}`).join(' ')}`, 1.6, GOLD);
+  // 고삐: 산타 손에서 맨 앞 사슴 입까지
+  S(`M98 -22 Q 300 -80 ${DEER[3][0] + 41 * DS} ${DEER[3][1] - 55 * DS}`, 1, GOLD);
+  DEER.forEach(([ox, oy], i) => {
+    const r = el('g', { transform: `translate(${ox} ${oy}) scale(${DS}) rotate(-10)` }, g);
+    const leg = (pts, pivot) => {
+      const lg = el('g', {}, r);
+      const [a, b, c, d] = pts;
+      S(`M${a} L${b}`, 8, W, lg); S(`M${b} L${c}`, 4.2, W, lg); S(`M${c} L${d}`, 3.4, W, lg);
+      el('path', { d: `M${d} l2 -3 l3 4z`, fill: W }, lg);
+      return lg;
+    };
+    // 먼 쪽 다리 (몸 뒤)
+    const farBack = leg(['-30 8', '-46 20', '-62 22', '-67 26']);
+    const farFront = leg(['16 4', '30 14', '22 24', '18 27']);
+    // 몸통·목·머리
+    P('M-46 -6 C -44 -18 -30 -23 -14 -22 C 0 -21 10 -24 18 -28 C 22 -36 26 -46 30 -54 C 32 -58 36 -60 40 -60 C 46 -60 52 -58 58 -55 C 62 -53 64 -50 62 -48 C 58 -46 52 -47 48 -46 C 44 -45 42 -42 40 -38 C 37 -30 36 -22 34 -14 C 32 -4 28 4 20 6 C 8 9 -6 12 -20 11 C -32 10 -42 8 -48 3 C -52 0 -50 -4 -46 -6Z', {}, r);
+    P('M-46 -6 C -52 -10 -56 -13 -59 -11 C -57 -6 -52 -3 -48 -2Z', {}, r);
+    P('M37 -58 C 31 -62 26 -67 23 -67 C 25 -62 30 -57 35 -54Z', {}, r);
+    // 뿔
+    S('M40 -60 C 36 -70 30 -78 21 -85', 3, W, r); S('M35 -70 L 38 -81 M29 -78 L 31 -89 M24 -82 L 19 -91 M40 -62 L 46 -69', 1.9, W, r);
+    S('M45 -59 C 45 -70 43 -80 38 -89', 3, W, r); S('M44 -71 L 51 -78 M42 -80 L 48 -88 M40 -86 L 37 -95', 1.9, W, r);
+    // 가까운 쪽 다리
+    const nearBack = leg(['-38 4', '-54 14', '-72 12', '-78 15']);
+    const nearFront = leg(['24 0', '38 10', '30 22', '26 25']);
+    // 눌린 선: 어깨, 엉덩이, 눈, 입
+    S('M14 -16 C 20 -8 22 0 18 2', 1.2, E, r); S('M-30 -14 C -40 -10 -42 0 -36 5', 1.2, E, r);
+    S('M10 7 C 0 9 -12 10 -22 9', 1, E, r);
+    el('circle', { cx: 47, cy: -53, r: 1.6, fill: '#9aa4bf' }, r);
+    S('M56 -48 L 60 -48', 1, E, r);
+    // 마구: 금색 목걸이와 방울, 등띠
+    S('M23 -32 C 28 -27 33 -21 35 -16', 3, GOLD, r);
+    for (const [bx, by] of [[26, -28], [30, -23], [34, -18]]) el('circle', { cx: bx, cy: by, r: 1.8, fill: '#f2d488' }, r);
+    S('M-2 -20 C 1 -8 1 0 -3 7', 2.4, GOLD, r);
+    santaDeer.push({ front: [farFront, nearFront], back: [farBack, nearBack], p: i * .8 });
+    if (i === DEER.length - 1) {
+      const c = Math.cos(-10 * Math.PI / 180), s2 = Math.sin(-10 * Math.PI / 180), nx = 62.5, ny = -48.5;
+      NOSE = { x: ox + DS * (nx * c - ny * s2), y: oy + DS * (nx * s2 + ny * c) };
+    }
+  });
+
+  // ---- 썰매 날과 받침, 장식 소용돌이
+  S('M18 28 L 13 42 M52 28 L 50 42 M86 27 L 88 42 M110 13 L 123 41', 2.8);
+  S('M-10 38 C -19 38 -19 48 -8 48 L 120 48 C 136 48 146 40 144 30 C 142 22 132 22 134 30 C 135 34 140 34 140 30', 3.4);
+  for (let x = 20; x < 108; x += 18) { S(`M${x} 31 c 6 0 8 7 3 9 c -4 1 -5 -4 -2 -4`, 1.5); S(`M${x + 12} 46 c -6 0 -8 -7 -3 -9 c 4 -1 5 4 2 4`, 1.5); }
+  // ---- 선물 자루와 삐져나온 선물
+  const box = (x, y, s, rot, ribbon) => {
+    const bg = el('g', { transform: `rotate(${rot} ${x} ${y})` }, g);
+    el('rect', { x: x - s / 2, y: y - s / 2, width: s, height: s, rx: 1, fill: W }, bg);
+    S(`M${x} ${y - s / 2} V${y + s / 2} M${x - s / 2} ${y} H${x + s / 2}`, 1.6, ribbon, bg);
+    S(`M${x} ${y - s / 2} q -4 -5 -6 -1 M${x} ${y - s / 2} q 4 -5 6 -1`, 1.3, ribbon, bg);
+  };
+  // 자루는 썰매 안 뒤쪽에 들어 있다: 아래는 썰매 몸통에, 왼쪽은 등받이에, 오른쪽은 산타에 가린다
+  box(23, -56, 13, -14, GOLD); box(36, -61, 11, 12, '#ef8f9f'); box(45, -51, 9, 24, '#9fb6e6');
+  S('M15 -50 C 13 -62 19 -68 24 -64', 2.6, W); S('M14.5 -56 l2 .8 M15.5 -61 l2 1.4', 1.2, '#ef8f9f');
+  P('M12 10 C 6 -20 14 -50 30 -50 C 46 -50 52 -22 48 10Z', { stroke: E, 'stroke-width': 1.3 });
+  S('M19 -45 Q 30 -40 41 -45', 1.4, E); S('M20 -26 C 25 -19 34 -19 39 -26', 1.1, E);
+  // ---- 산타
+  P('M34 -2 C 32 -24 40 -40 54 -42 C 66 -42 74 -32 76 -18 L 78 -2Z');
+  S('M36 -14 H77', 2.2, E);
+  el('rect', { x: 53, y: -17, width: 7, height: 6, rx: 1, fill: 'none', stroke: GOLD, 'stroke-width': 1.4 }, g);
+  S('M56 -40 V-16', 1, E);
+  el('circle', { cx: 58, cy: -50, r: 8.5, fill: W }, g);
+  P('M49 -53 C 50 -66 60 -72 70 -66 C 76 -62 80 -56 86 -58 L 84 -51 C 78 -54 72 -55 68 -53Z');
+  S('M48 -52 Q 58 -57 69 -52', 4.2, W); S('M48 -50 Q 58 -55 69 -50', 1, E);
+  el('circle', { cx: 87, cy: -55, r: 4, fill: W }, g);
+  P('M50 -50 C 47 -38 54 -30 62 -32 C 70 -34 70 -44 67 -50 C 62 -47 55 -47 50 -50Z', { stroke: E, 'stroke-width': 1 });
+  S('M54 -46 Q 58 -44 63 -46', 1, E);
+  el('circle', { cx: 62, cy: -52, r: 1.1, fill: '#9aa4bf' }, g);
+  P('M66 -36 C 76 -34 86 -30 94 -24 L 92 -18 C 84 -22 76 -26 66 -26Z');
+  S('M92 -25 L 90 -17', 2.4, E); el('circle', { cx: 98, cy: -21, r: 4.6, fill: W }, g);
+  // ---- 썰매 몸통: 뒤는 말린 등받이, 앞은 백조 목처럼 말린 장식
+  P('M6 -26 C 0 -34 8 -42 16 -38 C 22 -35 20 -28 14 -28 C 18 -20 20 -10 22 -2 L 92 -2 C 104 -2 110 -10 112 -22 C 114 -34 124 -42 134 -38 C 142 -34 140 -24 132 -24 C 126 -24 124 -30 128 -32 C 124 -18 120 0 110 12 C 100 24 86 28 70 28 L 22 28 C 8 28 0 18 0 4 C 0 -8 2 -18 6 -26Z');
+  S('M10 4 C 10 16 16 22 26 22 L 70 22 C 84 22 96 18 104 8', 1.3, E);
+  S('M40 10 C 46 4 54 14 60 8 C 66 2 74 12 68 16 M78 6 C 84 2 92 8 96 2', 1.3, E);
+  S('M14 -30 C 12 -34 16 -36 17 -33 M131 -27 C 133 -30 129 -33 128 -30', 1.1, E);
+  S('M6 2 C 6 -10 8 -18 11 -24', 1.2, GOLD); S('M17 -2 H92', 1.2, GOLD);
+})(sInner);
+{
+  // 루돌프 코: 반짝반짝
+  const nose = el('g', { class: 'nose' }, sInner);
+  el('circle', { cx: NOSE.x, cy: NOSE.y, r: 11, fill: 'url(#noseGlow)' }, nose);
+  el('circle', { cx: NOSE.x, cy: NOSE.y, r: 2.4, fill: '#ff4d4d' }, nose);
+  el('circle', { cx: NOSE.x - .7, cy: NOSE.y - .7, r: .8, fill: '#ffd6d6' }, nose);
+  const nx = NOSE.x, ny = NOSE.y;
+  el('path', { class: 'nose-star', d: `M${nx} ${ny - 9} L${nx + 1.4} ${ny - 1.4} L${nx + 9} ${ny} L${nx + 1.4} ${ny + 1.4} L${nx} ${ny + 9} L${nx - 1.4} ${ny + 1.4} L${nx - 9} ${ny} L${nx - 1.4} ${ny - 1.4}Z`, fill: '#fff0f0' }, nose);
+}
+
+const bubble = el('g', { opacity: 0 }, santa);
+el('rect', { x: 30, y: -122, width: 110, height: 34, rx: 17, fill: '#fff', filter: 'url(#paperSoft)' }, bubble);
+el('path', { d: 'M56 -89 L48 -74 L74 -89Z', fill: '#fff' }, bubble);
+const bt = el('text', { x: 85, y: -99, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#1b2340', 'font-family': 'Georgia, serif', 'font-style': 'italic' }, bubble);
+bt.textContent = 'Ho ho ho!';
+
+// 산타 비행. 화면 비율에 따라 보이는 범위(viewBox)와 비행 경로가 바뀐다.
+const VX = 85;                   // 초당 이동 거리
+let X0 = -320, X1 = 1900, LOOP = (X1 - X0) / VX, SKY_Y = 250, SANTA_S = 1.2;
+const VB = { x: 0, y: 0, w: 1600, h: 900 };
+function layoutScene() {
+  const a = innerWidth / innerHeight;
+  if (a >= 1.3) Object.assign(VB, { x: 0, y: 0, w: 1600, h: 900 });
+  else {
+    // 세로 화면: 마을 가운데를 잘라 보여 주고 하늘을 위로 길게 늘린다
+    const w = Math.max(640, Math.min(1600, 760 + (a - .45) / .85 * 640));
+    const h = w / a;
+    Object.assign(VB, { x: 800 - w / 2, y: 900 - h, w, h });
+  }
+  scene.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
+  const tall = a < 1.3;
+  X0 = VB.x - 340; X1 = VB.x + VB.w + 40; LOOP = (X1 - X0) / VX;
+  SKY_Y = tall ? Math.min(270, 900 - VB.h * .5) : 275;
+  SANTA_S = tall ? (1.2 + (1.3 - a) * .55) * .95 : 1.2;
+  const mx = tall ? VB.x + VB.w * .76 : 1300, my = tall ? VB.y + VB.h * .2 : 170;
+  document.getElementById('moonPos').setAttribute('transform', `translate(${mx - 1300} ${my - 170})`);
+}
+layoutScene();
+addEventListener('resize', () => {
+  layoutScene();
+  if (factoryOpen && factoryBuilt !== pickLayout().key) buildFactory();
+});
+let santaT = 4, santaPos = { x: 0, y: 0 }, hop = 0;
+const dropped = new Set();
+function santaAt(t) {
+  const u = (t % LOOP) / LOOP;
+  const x = X0 + (X1 - X0) * u;
+  const y = SKY_Y + Math.sin(u * Math.PI * 4) * 42 + Math.sin(u * Math.PI * 9) * 10;
+  return { x, y, loop: Math.floor(t / LOOP) };
+}
+
+// 굴뚝으로 떨어지는 선물
+const deliveries = [];
+function giftShape(parent, size, palette) {
+  const g = el('g', {}, parent);
+  const s = size / 2;
+  el('rect', { x: -s, y: -s, width: size, height: size, rx: 1.5, fill: palette[0] }, g);
+  el('rect', { x: -s * .18, y: -s, width: s * .36, height: size, fill: palette[1] }, g);
+  el('rect', { x: -s, y: -s * .18, width: size, height: s * .36, fill: palette[1] }, g);
+  el('path', { d: `M0 ${-s} q ${-s * .7} ${-s * .7} ${-s * .55} 0 M0 ${-s} q ${s * .7} ${-s * .7} ${s * .55} 0`, stroke: palette[1], 'stroke-width': Math.max(1.5, s * .2), fill: 'none', 'stroke-linecap': 'round' }, g);
+  return g;
+}
+const PALETTES = [['#ffffff', '#e2b85a'], ['#ffffff', '#e2b85a'], ['#fbf3dc', '#d9a43f'], ['#ffffff', '#c9d3ea'], ['#f7e1a0', '#ffffff'], ['#ffffff', '#ef8f9f']];
+
+function deliver(h, from) {
+  const T = 1.05;
+  const g = giftShape(skyG, 16, ['#ffffff', '#e2b85a']);
+  g.setAttribute('filter', 'url(#paperSoft)');
+  deliveries.push({ g, h, x0: from.x, y0: from.y, x1: h.chimney.x, y1: h.chimney.y + 4, t: 0, T, rot: rand(-1, 1) * 200 });
+}
+function landDelivery(d) {
+  d.g.remove();
+  const h = d.h;
+  h.wins.forEach((w, i) => setTimeout(() => w.classList.add('lit'), 200 + i * 220));
+  // 굴뚝 연기
+  for (let i = 0; i < 3; i++) {
+    const c = el('circle', { class: 'puff', cx: h.chimney.x + rand(-4, 4), cy: h.chimney.y - 6, r: rand(6, 10), fill: '#ffffff', opacity: 0 }, h.smoke);
+    c.style.animationDelay = (i * .35) + 's'; c.style.animationIterationCount = 1;
+    setTimeout(() => c.remove(), 4200);
+  }
+  const p = svgToScreen(h.chimney.x, h.chimney.y);
+  burst(p.x, p.y, 10, ['#ffe3a0', '#ffffff'], 160);
+}
+
+// 산타를 누르면 쏟아지는 선물
+const falling = [];
+function giftRain() {
+  const p = santaPos;
+  hop = 1;
+  tween(1400, (e, raw) => bubble.setAttribute('opacity', raw < .15 ? raw / .15 : raw > .8 ? (1 - raw) / .2 : 1), x => x);
+  const n = reduce ? 10 : 34;
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const size = rand(16, 32);
+      const g = giftShape(rainG, size, PALETTES[(Math.random() * PALETTES.length) | 0]);
+      falling.push({ g, x: santaPos.x + 40 + rand(-20, 20), y: santaPos.y + 30, vx: VX * .6 + rand(-260, 260), vy: rand(-380, -60), r: rand(0, 360), vr: rand(-360, 360), size, rest: 0, bounced: 0 });
+      if (falling.length > 160) { const old = falling.shift(); old.g.remove(); }
+    }, i * 28);
+  }
+  const sp = svgToScreen(p.x + 60, p.y + 10);
+  burst(sp.x, sp.y, 24, ['#ffe3a0', '#ffffff', '#f2c25c'], 260);
+}
+santa.addEventListener('click', giftRain);
+santa.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); giftRain(); } });
+
+// SVG 좌표 → 화면 좌표
+function svgToScreen(x, y) {
+  const m = scene.getScreenCTM();
+  return { x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f };
+}
+const groundCache = new Map();
+function groundY(x) {
+  const k = Math.round(x / 10) * 10;
+  if (!groundCache.has(k)) groundCache.set(k, yOn(frontPath, Math.max(-50, Math.min(1690, k))));
+  return groundCache.get(k);
+}
+
+// 시차 (마우스를 따라 레이어가 조금씩)
+let mx = 0, my = 0, pmx = 0, pmy = 0;
+addEventListener('pointermove', e => { mx = (e.clientX / W - .5); my = (e.clientY / H - .5); });
+const layers = [...scene.querySelectorAll('[data-depth]')];
+
+// ---------------------------------------------------------------- 메인 루프
+let last = performance.now(), sceneActive = true;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const t = now / 1000;
+  drawSky(t, dt);
+  if (sceneActive) {
+    drawFx(t, dt);
+    // 시차
+    pmx += (mx - pmx) * .05; pmy += (my - pmy) * .05;
+    for (const l of layers) { const d = +l.dataset.depth; l.setAttribute('transform', `translate(${-pmx * 30 * d} ${-pmy * 12 * d})`); }
+
+    wheelFrame(t);
+    // 산타
+    santaT += dt;
+    const s = santaAt(santaT);
+    santaPos = s;
+    hop = Math.max(0, hop - dt * 2.2);
+    const hopY = -Math.sin(hop * Math.PI) * 26;
+    const wob = Math.sin(t * 7) * 1.6 + Math.cos(s.x / 140) * 3;   // 종이 인형처럼 덜컥덜컥
+    for (const d of santaDeer) {
+      const a = Math.sin(t * 6.5 + d.p) * 11;
+      d.front.forEach((lg, k) => lg.setAttribute('transform', `rotate(${a * (k ? 1 : .7)} 20 2)`));
+      d.back.forEach((lg, k) => lg.setAttribute('transform', `rotate(${-a * (k ? 1 : .7)} -34 4)`));
+    }
+    santa.setAttribute('transform', `translate(${s.x} ${s.y + hopY}) rotate(${wob * .6} 260 -20) scale(${SANTA_S})`);
+    // 집 위를 지날 때 선물 떨어뜨리기
+    for (let i = 0; i < HOUSES.length; i++) {
+      const h = HOUSES[i], key = s.loop + ':' + i;
+      const sleighX = s.x + 30;
+      if (!dropped.has(key) && sleighX >= h.chimney.x - VX * 1.05 + 10 && sleighX < h.chimney.x) {
+        dropped.add(key); deliver(h, { x: sleighX, y: s.y + 40 });
+      }
+    }
+    for (let i = deliveries.length - 1; i >= 0; i--) {
+      const d = deliveries[i]; d.t += dt;
+      const p = Math.min(1, d.t / d.T);
+      const x = d.x0 + (d.x1 - d.x0) * p, y = d.y0 + (d.y1 - d.y0) * p * p;
+      const sc = p > .85 ? 1 - (p - .85) / .15 * .7 : 1;
+      d.g.setAttribute('transform', `translate(${x} ${y}) rotate(${d.rot * p}) scale(${sc})`);
+      if (p >= 1) { landDelivery(d); deliveries.splice(i, 1); }
+    }
+    // 쏟아진 선물: 중력, 바닥 튕김, 잠시 쌓였다가 사라짐
+    for (let i = falling.length - 1; i >= 0; i--) {
+      const f = falling[i];
+      if (f.rest > 0) {
+        f.rest += dt;
+        if (f.rest > 6) { const o = Math.max(0, 1 - (f.rest - 6) / 1.2); f.g.setAttribute('opacity', o); if (o <= 0) { f.g.remove(); falling.splice(i, 1); continue; } }
+      } else {
+        f.vy += 900 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.r += f.vr * dt;
+        const gy = groundY(f.x) + 6 - f.size / 2;
+        if (f.y >= gy) {
+          f.y = gy;
+          if (f.bounced < 2 && f.vy > 140) { f.vy *= -.38; f.vx *= .6; f.vr *= .5; f.bounced++; }
+          else { f.rest = .001; f.r = Math.round(f.r / 90) * 90 + rand(-8, 8); }
+        }
+      }
+      f.g.setAttribute('transform', `translate(${f.x} ${f.y}) rotate(${f.r})`);
+    }
+  }
+  if (factoryOpen) factoryFrame(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------------------------------------------------------------- 선물 열기 → 선물 공장
+const factory = document.getElementById('factory');
+const fsvg = document.getElementById('fsvg');
+let factoryOpen = false, factoryBuilt = false, opening = false;
+
+async function openGift() {
+  if (opening || factoryOpen) return;
+  opening = true;
+  const T = `translate(800 ${giftBaseY})`;
+  // 1. 들썩들썩
+  await tween(650, (e, p) => gift.setAttribute('transform', `${T} rotate(${Math.sin(p * 38) * 5 * (1 - p * .6)} 0 -40) scale(${1 + Math.sin(p * Math.PI) * .06})`), x => x);
+  gift.setAttribute('transform', T);
+  // 2. 뚜껑이 휙
+  const gp = svgToScreen(800, giftBaseY - 110);
+  burst(gp.x, gp.y, reduce ? 20 : 70, ['#ffe3a0', '#fff6d8', '#f2c25c', '#ffffff'], 420);
+  inner.setAttribute('opacity', 1);
+  tween(500, e => beam.setAttribute('opacity', e * .95));
+  await tween(700, e => {
+    lid.setAttribute('transform', `translate(${150 * e} ${-330 * e + 120 * e * e}) rotate(${50 * e} 0 -110)`);
+    lid.setAttribute('opacity', 1 - Math.max(0, (e - .7) / .3));
+  }, easeOut);
+  // 3. 상자 옆면이 바깥으로 펼쳐짐
+  await tween(560, e => {
+    boxL.setAttribute('transform', `rotate(${-88 * e} -60 0)`);
+    boxR.setAttribute('transform', `rotate(${88 * e} 60 0)`);
+  }, easeOut);
+  // 4. 상자 속에서 선물 공장이 펼쳐짐
+  const r = gift.getBoundingClientRect();
+  factory.style.setProperty('--cx', (r.left + r.width / 2) + 'px');
+  factory.style.setProperty('--cy', (r.bottom - 40) + 'px');
+  if (factoryBuilt !== pickLayout().key) buildFactory();
+  void factory.offsetWidth;
+  factory.classList.add('open');
+  factoryOpen = true;
+  setTimeout(() => { sceneActive = false; }, 1200);
+  opening = false;
+}
+gift.addEventListener('click', openGift);
+gift.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGift(); } });
+
+function closeFactory() {
+  hideTip();
+  sceneActive = true;
+  factory.classList.remove('open');
+  setTimeout(() => {
+    factoryOpen = false;
+    lid.removeAttribute('transform'); lid.setAttribute('opacity', 1);
+    boxL.removeAttribute('transform'); boxR.removeAttribute('transform');
+    beam.setAttribute('opacity', 0); inner.setAttribute('opacity', 0);
+  }, 1150);
+}
+document.getElementById('closeFactory').addEventListener('click', closeFactory);
+addEventListener('keydown', e => { if (e.key === 'Escape' && factoryOpen) closeFactory(); });
+
+// ---------------------------------------------------------------- 공장 그리기
+const FLOOR = 812;
+const RAILS = [
+  { key: 'mlops-drift', start: [196, 690], d: 'M196 690 C 262 690 282 560 342 522 C 404 482 432 604 474 604 C 548 604 566 380 504 330 C 444 282 380 384 452 424 C 528 466 592 300 640 410 C 672 494 664 640 700 640', speed: 46, sign: [250, 248] },
+  { key: 'llmops-assistant', start: [1404, 690], d: 'M1404 690 C 1336 690 1330 520 1270 502 C 1200 482 1218 642 1150 642 C 1080 642 1096 300 1178 282 C 1258 264 1250 402 1170 402 C 1062 402 1066 250 1004 262 C 944 274 962 640 900 640', speed: 46, sign: [1350, 248] },
+  { key: 'notes', start: [196, 772], d: 'M196 772 C 306 772 330 738 430 738 S 584 772 700 772', speed: 30, sign: [440, 700] },
+];
+// 화면 비율마다 공장 배치를 따로 둔다. 부품(탑·기계·창·크레인)은 원래 좌표로 그리고 옮기기만 한다.
+// wide: PC·가로 태블릿 / fold: 폴드 펼친 화면·세로 태블릿(거의 정사각형) / tall: 세로로 긴 폰·폴드 접은 화면
+function mirrorPath(d, W) {
+  let i = 0;
+  return d.replace(/-?\d+(\.\d+)?/g, n => (i++ % 2 === 0 ? String(W - +n) : n));
+}
+const FOLD_A = 'M196 1038 C 262 1038 300 960 286 890 C 272 820 130 830 112 750 C 94 670 210 610 296 650 C 372 686 372 560 296 548 C 222 536 230 626 300 610 C 372 594 380 470 300 430 C 220 390 110 430 96 350 C 82 270 200 230 284 268 C 366 306 394 420 372 540 C 352 660 400 800 372 900 C 356 960 404 988 450 988';
+const LAYOUTS = {
+  wide: {
+    key: 'wide', w: 1600, h: 900, floor: 812, scroll: false,
+    pilasters: [140, 520, 1080, 1460], windows: [[330, 0], [1270, 0]], shelves: [0, 0], crane: [0, 0, 210],
+    tower: [0, 0], machines: [['mlops-drift', 110, 0, 0], ['llmops-assistant', 1490, 0, 0]],
+    pipes: [[196, 700], [900, 1404]], platforms: [],
+    rails: {
+      'mlops-drift': { d: RAILS[0].d, sign: [250, 248] },
+      'llmops-assistant': { d: RAILS[1].d, sign: [1350, 248] },
+      'notes': { d: RAILS[2].d, sign: [440, 700] },
+    },
+  },
+  fold: {
+    key: 'fold', w: 1100, h: 1250, floor: 1160, scroll: true,
+    pilasters: [30, 550, 1070], windows: [[290, 100], [810, 100]], shelves: null, crane: [-400, 60, 200],
+    tower: [-250, 348], machines: [['mlops-drift', 110, 0, 348], ['llmops-assistant', 1490, -500, 348]],
+    pipes: [[196, 450], [650, 904]], platforms: [],
+    rails: {
+      'mlops-drift': { d: FOLD_A, sign: [200, 176] },
+      'llmops-assistant': { d: mirrorPath(FOLD_A, 1100), sign: [900, 176] },
+      'notes': { d: 'M196 1120 C 290 1120 300 1088 350 1088 S 420 1120 450 1120', sign: [322, 1046] },
+    },
+  },
+  tall: {
+    key: 'tall', w: 800, h: 1700, floor: 1650, scroll: true,
+    pilasters: [24, 776], windows: [[400, 0]], shelves: null, crane: [-760, 0, 170],
+    tower: [-400, 838], machines: [['mlops-drift', 110, 0, -252], ['llmops-assistant', 1490, -800, 188]],
+    pipes: [[0, 300], [500, 800]], platforms: [[0, 236, 560], [566, 800, 1000]],
+    rails: {
+      'mlops-drift': { d: 'M196 438 C 290 438 300 330 390 330 C 490 330 510 470 600 470 C 690 470 720 360 650 330 C 580 300 560 410 640 420 C 720 430 700 530 560 560 C 430 590 320 600 250 690 C 170 780 110 860 160 940 C 210 1020 280 1000 270 1080 C 260 1160 130 1200 120 1290 C 110 1380 200 1400 230 1440 C 250 1470 270 1478 300 1478', sign: [116, 636] },
+      'llmops-assistant': { d: 'M604 878 C 540 878 520 960 560 1040 C 600 1120 760 1080 760 1170 C 760 1260 640 1250 620 1200 C 600 1150 700 1140 700 1210 C 700 1290 560 1300 560 1370 C 560 1430 640 1440 600 1470 C 580 1480 540 1478 500 1478', sign: [682, 1588] },
+      'notes': { d: 'M-30 1610 C 80 1610 120 1580 180 1580 S 260 1610 300 1610', sign: [128, 1530] },
+    },
+  },
+};
+function pickLayout() {
+  const a = innerWidth / innerHeight;
+  return LAYOUTS[a >= 1.15 ? 'wide' : a >= .62 ? 'fold' : 'tall'];
+}
+let LAYOUT = LAYOUTS.wide;
+function legFloor(x, y) {
+  let f = LAYOUT.floor;
+  for (const [a, b, py] of LAYOUT.platforms) if (x >= a && x <= b && py > y + 10 && py < f) f = py;
+  return f;
+}
+let orbs = [];
+const fx2 = { trolley: null, hook: null, needles: [], t: 0 };
+
+function buildFactory() {
+  const L = LAYOUT = pickLayout();
+  factoryBuilt = L.key;
+  orbs = []; fx2.needles = []; fx2.trolley = null;
+  fsvg.innerHTML = '';
+  fsvg.setAttribute('viewBox', `0 0 ${L.w} ${L.h}`);
+  factory.classList.toggle('scroll', L.scroll);
+  for (const r of RAILS) { r.d = L.rails[r.key].d; r.sign = L.rails[r.key].sign; }
+  const LF = L.floor;
+  const g = fsvg;
+  el('defs', {}, g).innerHTML = `
+    <filter id="fp" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#6b5420" flood-opacity=".22"/></filter>
+    <filter id="fps" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#6b5420" flood-opacity=".2"/></filter>
+    <filter id="og" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="5"/></filter>
+    <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1838"/><stop offset="1" stop-color="#3b4b7d"/></linearGradient>
+    <pattern id="brick" width="48" height="24" patternUnits="userSpaceOnUse"><rect width="48" height="24" fill="#f8f2e4"/><path d="M0 .5 H48 M0 12.5 H48 M.5 0 V12 M24.5 12 V24" stroke="#ebe0c7" stroke-width="1" fill="none"/></pattern>
+    <linearGradient id="fgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e2a0"/><stop offset="1" stop-color="#cf9e40"/></linearGradient>
+    ${Object.entries(SERIES).map(([k, s]) => `<radialGradient id="orb-${k}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="${s.hi}"/><stop offset=".55" stop-color="${s.color}"/><stop offset="1" stop-color="${s.lo}"/></radialGradient>`).join('')}
+  `;
+  // ---- 벽: 벽돌 무늬, 처마 장식, 벽기둥
+  const IRON = '#d4a64a';
+  const wall = el('g', { class: 'fade', style: '--d:.2s' }, g);
+  el('rect', { x: -400, y: 104, width: 2400, height: LF - 104, fill: 'url(#brick)' }, wall);
+  el('rect', { x: -400, y: 88, width: 2400, height: 16, fill: '#fffdf6', filter: 'url(#fps)' }, wall);
+  for (let x = -400; x < 2000; x += 22) el('rect', { x, y: 104, width: 11, height: 8, fill: '#f3ead6' }, wall);
+  el('path', { d: 'M-400 116 H2000', stroke: IRON, 'stroke-width': 1, opacity: .45 }, wall);
+  for (const x of L.pilasters) {
+    el('rect', { x: x - 14, y: 116, width: 28, height: LF - 116, fill: '#fffaf0', filter: 'url(#fps)' }, wall);
+    el('rect', { x: x - 19, y: 116, width: 38, height: 12, fill: '#fffdf6' }, wall);
+    el('path', { d: `M${x - 8} 140 V${LF - 10} M${x + 8} 140 V${LF - 10}`, stroke: '#efe5cf', 'stroke-width': 1.2 }, wall);
+  }
+  // ---- 큰 아치 창: 격자 유리, 철 장식 띠, 쐐기돌
+  for (const [x, dy] of L.windows) bigWindow(el('g', { transform: `translate(${x - 330} ${dy})` }, wall), 330, IRON);
+
+  // ---- 선물 선반 (왼쪽 벽)
+  const shelves = el('g', { class: 'fade', style: '--d:.7s', opacity: .9, transform: L.shelves ? `translate(${L.shelves[0]} ${L.shelves[1]})` : '', display: L.shelves ? 'inline' : 'none' }, g);
+  for (let row = 0; row < 3; row++) {
+    const x0 = 540, y = 160 + row * 42;
+    el('rect', { x: x0, y: y + 14, width: 120, height: 5, fill: '#e7dcc0' }, shelves);
+    el('path', { d: `M${x0 + 10} ${y + 19} l8 10 M${x0 + 110} ${y + 19} l-8 10`, stroke: IRON, 'stroke-width': 1.2 }, shelves);
+    for (let i = 0; i < 6; i++) {
+      const k = Object.keys(SERIES)[(i + row) % 3];
+      el('rect', { x: x0 + 6 + i * 19, y: y - 2, width: 14, height: 16, rx: 1, fill: `url(#orb-${k})`, opacity: .65 }, shelves);
+      el('path', { d: `M${x0 + 13 + i * 19} ${y - 2} V${y + 14} M${x0 + 6 + i * 19} ${y + 3} H${x0 + 20 + i * 19}`, stroke: '#fff', 'stroke-width': 1.6, opacity: .85 }, shelves);
+    }
+  }
+
+  // ---- 천장 크레인 (오른쪽): 선물 상자를 매달고 오간다
+  const crane = el('g', { class: 'fade', style: '--d:1.3s', transform: `translate(${L.crane[0]} ${L.crane[1]})` }, g);
+  fx2.amp = L.crane[2];
+  el('rect', { x: 960, y: 132, width: 500, height: 14, fill: '#ffffff', stroke: IRON, 'stroke-width': 1, filter: 'url(#fps)' }, crane);
+  let truss = 'M960 132';
+  for (let x = 960; x < 1460; x += 14) truss += ` L${x + 7} 146 L${x + 14} 132`;
+  el('path', { d: truss, stroke: IRON, 'stroke-width': .8, fill: 'none', opacity: .7 }, crane);
+  for (const x of [972, 1448]) el('path', { d: `M${x} 146 L${x} 176 M${x - 14} 146 L${x} 166`, stroke: IRON, 'stroke-width': 1.4 }, crane);
+  fx2.trolley = el('g', {}, crane);
+  el('rect', { x: -16, y: 124, width: 32, height: 10, rx: 2, fill: '#fff', stroke: IRON, 'stroke-width': 1 }, fx2.trolley);
+  for (const dx of [-9, 9]) el('circle', { cx: dx, cy: 132, r: 3.4, fill: '#fff', stroke: IRON, 'stroke-width': 1.2 }, fx2.trolley);
+  fx2.hook = el('g', {}, fx2.trolley);
+  el('path', { d: 'M0 146 V206', stroke: IRON, 'stroke-width': 1.2 }, fx2.hook);
+  el('path', { d: 'M0 206 q 6 4 0 10 q -5 3 -6 -2', stroke: IRON, 'stroke-width': 2, fill: 'none' }, fx2.hook);
+  el('path', { d: 'M0 214 L-12 226 M0 214 L12 226', stroke: IRON, 'stroke-width': 1 }, fx2.hook);
+  el('rect', { x: -14, y: 226, width: 28, height: 22, rx: 2, fill: 'url(#orb-llmops-assistant)', stroke: '#fff', 'stroke-width': 1.2 }, fx2.hook);
+  el('path', { d: 'M0 226 V248 M-14 235 H14', stroke: '#fff', 'stroke-width': 3 }, fx2.hook);
+
+  // ---- 바닥과 바닥 배관
+  el('rect', { x: -400, y: LF, width: 2400, height: 400, fill: '#fffdf8', filter: 'url(#fp)' }, g);
+  el('path', { d: `M-400 ${LF} H2000`, stroke: '#eadfc4', 'stroke-width': 2 }, g);
+  for (const [a, b, py] of L.platforms) {
+    const pg = el('g', { class: 'fade', style: '--d:.4s', filter: 'url(#fps)' }, g);
+    for (const x of [a + 14, b - 14]) {
+      el('rect', { x: x - 6, y: py, width: 12, height: LF - py, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, pg);
+      for (let y = py + 14; y < LF; y += 20) el('circle', { cx: x, cy: y, r: 1.4, fill: IRON }, pg);
+    }
+    el('rect', { x: a, y: py, width: b - a, height: 22, fill: '#ffffff', stroke: IRON, 'stroke-width': 1 }, pg);
+    let z = `M${a} ${py + 22}`;
+    for (let x = a; x < b; x += 16) z += ` L${x + 8} ${py + 4} L${x + 16} ${py + 22}`;
+    el('path', { d: z, stroke: IRON, 'stroke-width': .8, fill: 'none', opacity: .7 }, pg);
+  }
+  const pipes = el('g', { class: 'fade', style: '--d:.6s', filter: 'url(#fps)' }, g);
+  for (const [a, b] of L.pipes) {
+    el('path', { d: `M${a} ${LF - 14} H${b}`, stroke: IRON, 'stroke-width': 12, 'stroke-linecap': 'butt' }, pipes);
+    el('path', { d: `M${a} ${LF - 14} H${b}`, stroke: '#fffdf8', 'stroke-width': 9 }, pipes);
+    for (let x = a + 40; x < b; x += 90) el('rect', { x: x - 3, y: LF - 23, width: 6, height: 18, rx: 1, fill: '#fff', stroke: IRON, 'stroke-width': 1 }, pipes);
+  }
+
+  // ---- 가운데: 증기 탑 (선물 창고)
+  const TW = el('g', { transform: `translate(${L.tower[0]} ${L.tower[1]})` }, g);
+  const tower = el('g', { class: 'pop', style: '--d:.25s', filter: 'url(#fp)' }, TW);
+  // 굴뚝 두 개와 연기
+  for (const sx of [748, 852]) {
+    el('rect', { x: sx - 17, y: 72, width: 34, height: 230, fill: '#fffefb' }, tower);
+    for (let y = 96; y < 290; y += 42) el('rect', { x: sx - 19, y, width: 38, height: 6, fill: '#f6eedb', stroke: IRON, 'stroke-width': .6 }, tower);
+    el('rect', { x: sx - 23, y: 60, width: 46, height: 14, rx: 2, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, tower);
+    el('path', { d: `M${sx - 10} 120 V280`, stroke: '#f1e8d3', 'stroke-width': 2 }, tower);
+  }
+  el('rect', { x: 700, y: 300, width: 200, height: FLOOR - 300, fill: '#fffefb' }, tower);
+  el('path', { d: 'M694 292 L800 236 L906 292Z', fill: '#ffffff' }, tower);
+  el('path', { d: 'M716 286 L800 244 L884 286', stroke: IRON, 'stroke-width': 1, fill: 'none' }, tower);
+  el('circle', { cx: 800, cy: 270, r: 9, fill: 'none', stroke: IRON, 'stroke-width': 1.4 }, tower);
+  el('path', { d: 'M800 214 l4 9 10 1 -7.5 6.6 2.2 9.8 -8.7 -5.2 -8.7 5.2 2.2 -9.8 -7.5 -6.6 10 -1Z', fill: 'url(#fgold)' }, tower);
+  el('rect', { x: 688, y: 290, width: 224, height: 14, fill: '#ffffff' }, tower);
+  for (let x = 692; x < 908; x += 16) el('rect', { x, y: 304, width: 8, height: 6, fill: '#f3ead6' }, tower);
+  // 철골 기둥과 리벳
+  for (const cx of [707, 893]) {
+    el('rect', { x: cx - 7, y: 304, width: 14, height: FLOOR - 304, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, tower);
+    for (let y = 318; y < FLOOR - 6; y += 20) el('circle', { cx, cy: y, r: 1.6, fill: IRON }, tower);
+  }
+  // 톱니 창
+  el('circle', { cx: 800, cy: 400, r: 70, fill: '#f7f0de', stroke: IRON, 'stroke-width': 1.2 }, tower);
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; el('circle', { cx: 800 + Math.cos(a) * 76, cy: 400 + Math.sin(a) * 76, r: 1.8, fill: IRON }, tower); }
+  // 압력계 두 개
+  fx2.needles = [];
+  for (const gx of [748, 852]) gauge(tower, gx, 506, 15, IRON);
+  // 옆 발코니(캣워크)와 난간
+  for (const y of [478, 600]) for (const [a, b] of [[640, 700], [900, 960]]) {
+    el('rect', { x: a, y, width: b - a, height: 6, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, tower);
+    el('path', { d: `M${a} ${y - 20} H${b}` + Array.from({ length: Math.floor((b - a) / 10) + 1 }, (_, i) => ` M${a + i * 10} ${y - 20} V${y}`).join(''), stroke: IRON, 'stroke-width': 1 }, tower);
+    const bx = a === 640 ? a : b;
+    el('path', { d: `M${bx} ${y + 6} L${a === 640 ? 700 : 900} ${y + 30}`, stroke: IRON, 'stroke-width': 1.2 }, tower);
+  }
+  el('rect', { x: 686, y: 616, width: 28, height: 48, rx: 4, fill: '#f2ead6' }, tower);
+  el('rect', { x: 886, y: 616, width: 28, height: 48, rx: 4, fill: '#f2ead6' }, tower);
+  el('rect', { x: 686, y: 748, width: 28, height: 40, rx: 4, fill: '#f2ead6' }, tower);
+  // 보일러
+  el('rect', { x: 726, y: 692, width: 148, height: 104, rx: 50, fill: '#fbf6ea', stroke: IRON, 'stroke-width': 1.2 }, tower);
+  for (const bx of [756, 844]) { el('path', { d: `M${bx} 694 V794`, stroke: IRON, 'stroke-width': 1 }, tower); for (let y = 702; y < 790; y += 11) el('circle', { cx: bx + 4, cy: y, r: 1.4, fill: IRON }, tower); }
+  el('circle', { cx: 800, cy: 744, r: 27, fill: '#ffffff', stroke: IRON, 'stroke-width': 2 }, tower);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; el('circle', { cx: 800 + Math.cos(a) * 22, cy: 744 + Math.sin(a) * 22, r: 1.5, fill: IRON }, tower); }
+  el('circle', { cx: 800, cy: 744, r: 10, fill: '#ffd98a', opacity: .9, filter: 'url(#og)' }, tower);
+  el('circle', { cx: 800, cy: 744, r: 7, fill: '#ffe9b5' }, tower);
+  // 오른쪽 배관과 밸브 바퀴
+  el('path', { d: 'M922 612 V770 Q 922 798 900 798', stroke: IRON, 'stroke-width': 11, fill: 'none' }, tower);
+  el('path', { d: 'M922 612 V770 Q 922 798 900 798', stroke: '#fffdf8', 'stroke-width': 8, fill: 'none' }, tower);
+  const tl = el('text', { x: 800, y: 552, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#1b2340', 'letter-spacing': '1' }, tower); tl.textContent = '선물 창고';
+  const tc = el('text', { x: 800, y: 574, 'text-anchor': 'middle', 'font-size': 12, fill: '#9a8a62', 'letter-spacing': '1.5' }, tower);
+  tc.textContent = `${POSTS.length} gifts`; tower._count = tc;
+  // 굴뚝 연기 (뭉게뭉게)
+  const smoke = el('g', { class: 'fade', style: '--d:1.4s' }, TW);
+  for (const sx of [748, 852]) for (let i = 0; i < 4; i++) {
+    const c = el('g', { class: 'cloud' }, smoke);
+    c.style.animationDelay = (i * 1.6 + (sx > 800 ? .8 : 0)) + 's';
+    for (const [dx, dy, r] of [[-12, 0, 14], [10, -4, 17], [0, -16, 15], [22, 6, 10]]) el('circle', { cx: sx + dx, cy: 46 + dy, r, fill: '#ffffff', stroke: '#eee4cc', 'stroke-width': 1 }, c);
+  }
+  // 톱니들
+  gearAt(TW, 800, 400, 54, 12, 'gear', '.35s');
+  gearAt(TW, 846, 448, 22, 8, 'gear rev fast', '.4s');
+  wheelAt(TW, 922, 690, 15, 'gear', '.5s', IRON);
+  gearAt(TW, 640, 760, 20, 8, 'gear fast', '.45s');
+  gearAt(TW, 960, 760, 30, 10, 'gear rev', '.45s');
+
+  // 기계 두 대
+  L.machines.forEach(([key, cx, dx, dy], i) => machine(el('g', { transform: `translate(${dx} ${dy})` }, g), cx, key, (.1 + i * .05) + 's'));
+
+  // 레일
+  RAILS.forEach((r, i) => drawRail(g, r, .5 + i * .25));
+  buildOrbs();
+}
+
+function gearAt(parent, x, y, R, teeth, cls, d) {
+  const wrap = el('g', { class: 'pop', style: `--d:${d}` }, parent);
+  const g = el('g', { class: cls, filter: 'url(#fps)' }, wrap);
+  let p = '';
+  for (let i = 0; i < teeth * 2; i++) {
+    const a1 = i / (teeth * 2) * Math.PI * 2, a2 = (i + 1) / (teeth * 2) * Math.PI * 2;
+    const rr = i % 2 ? R : R + R * .18;
+    p += `${i ? 'L' : 'M'}${x + Math.cos(a1) * rr} ${y + Math.sin(a1) * rr} L${x + Math.cos(a2) * rr} ${y + Math.sin(a2) * rr} `;
+  }
+  el('path', { d: p + 'Z', fill: '#ffffff', stroke: '#e2b85a', 'stroke-width': 1.5 }, g);
+  el('circle', { cx: x, cy: y, r: R * .45, fill: 'none', stroke: '#e2b85a', 'stroke-width': 1.5 }, g);
+  el('circle', { cx: x, cy: y, r: R * .14, fill: '#e2b85a' }, g);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; el('path', { d: `M${x + Math.cos(a) * R * .16} ${y + Math.sin(a) * R * .16} L${x + Math.cos(a) * R * .45} ${y + Math.sin(a) * R * .45}`, stroke: '#e2b85a', 'stroke-width': 1.5 }, g); }
+}
+
+function bigWindow(parent, x, IRON) {
+  const R = 150, T = 330, Bm = 548;
+  // 장식 띠 바탕
+  el('path', { d: `M${x - R - 34} ${T} A${R + 34} ${R + 34} 0 0 1 ${x + R + 34} ${T} V${Bm} H${x - R - 34}Z`, fill: '#fffdf6', filter: 'url(#fps)' }, parent);
+  el('path', { d: `M${x - R} ${Bm} V${T} A${R} ${R} 0 0 1 ${x + R} ${T} V${Bm}Z`, fill: 'url(#win)' }, parent);
+  for (let i = 0; i < 26; i++) {
+    const a = Math.random() * Math.PI, rr = Math.random() * R;
+    const sx = Math.random() < .55 ? x + Math.cos(a) * rr : x - R + Math.random() * R * 2;
+    const sy = Math.random() < .55 ? T - Math.sin(a) * rr : T + Math.random() * (Bm - T - 10);
+    el('circle', { cx: sx, cy: sy, r: rand(.6, 1.8), fill: i % 4 ? '#fff' : '#ffe3a0', opacity: rand(.5, 1) }, parent);
+  }
+  // 격자
+  let d = '';
+  for (let vx = x - R + 25; vx < x + R; vx += 25) d += ` M${vx} ${T} V${Bm}`;
+  for (let hy = T + 27; hy < Bm; hy += 27) d += ` M${x - R} ${hy} H${x + R}`;
+  for (const rr of [62, 108]) d += ` M${x - rr} ${T} A${rr} ${rr} 0 0 1 ${x + rr} ${T}`;
+  for (let i = 1; i < 12; i++) { const a = Math.PI * i / 12; d += ` M${x} ${T} L${x - Math.cos(a) * R} ${T - Math.sin(a) * R}`; }
+  el('path', { d, stroke: '#fffdf6', 'stroke-width': 2.4, fill: 'none' }, parent);
+  el('path', { d: `M${x - R} ${Bm} V${T} A${R} ${R} 0 0 1 ${x + R} ${T} V${Bm}Z M${x - R} ${T} H${x + R}`, stroke: '#fffdf6', 'stroke-width': 7, fill: 'none' }, parent);
+  // 철 장식: 두 줄 테두리 사이에 X 격자와 꽃 장식
+  const r1 = R + 8, r2 = R + 28;
+  el('path', { d: `M${x - r1} ${T} A${r1} ${r1} 0 0 1 ${x + r1} ${T} M${x - r2} ${T} A${r2} ${r2} 0 0 1 ${x + r2} ${T}`, stroke: IRON, 'stroke-width': 1.6, fill: 'none' }, parent);
+  let z = '';
+  const n = 36;
+  for (let i = 0; i <= n; i++) {
+    const a = Math.PI * i / n, rr = i % 2 ? r2 - 3 : r1 + 3;
+    z += `${i ? ' L' : 'M'}${x - Math.cos(a) * rr} ${T - Math.sin(a) * rr}`;
+  }
+  el('path', { d: z, stroke: IRON, 'stroke-width': 1, fill: 'none', opacity: .8 }, parent);
+  for (let i = 1; i < 6; i++) {
+    const a = Math.PI * i / 6, rm = (r1 + r2) / 2, cx = x - Math.cos(a) * rm, cy = T - Math.sin(a) * rm;
+    el('circle', { cx, cy, r: 8, fill: '#fffdf6', stroke: IRON, 'stroke-width': 1.3 }, parent);
+    for (let k = 0; k < 6; k++) { const b = k / 6 * Math.PI * 2; el('circle', { cx: cx + Math.cos(b) * 4.2, cy: cy + Math.sin(b) * 4.2, r: 1.6, fill: 'none', stroke: IRON, 'stroke-width': .8 }, parent); }
+    el('circle', { cx, cy, r: 1.6, fill: IRON }, parent);
+  }
+  // 쐐기돌과 창턱
+  el('path', { d: `M${x - 13} ${T - r2 - 6} H${x + 13} L${x + 9} ${T - R + 2} H${x - 9}Z`, fill: '#ffffff', stroke: IRON, 'stroke-width': 1, filter: 'url(#fps)' }, parent);
+  el('rect', { x: x - R - 18, y: Bm, width: 2 * R + 36, height: 12, fill: '#ffffff', filter: 'url(#fps)' }, parent);
+  for (const bx of [x - R, x - 40, x + 40, x + R]) el('path', { d: `M${bx - 8} ${Bm + 12} h16 l-4 14 h-8Z`, fill: '#fbf6ea', stroke: IRON, 'stroke-width': .8 }, parent);
+}
+
+function gauge(parent, x, y, r, IRON) {
+  el('circle', { cx: x, cy: y, r: r + 3, fill: '#fbf3df', stroke: IRON, 'stroke-width': 1.4 }, parent);
+  el('circle', { cx: x, cy: y, r, fill: '#ffffff' }, parent);
+  for (let i = 0; i <= 8; i++) { const a = Math.PI * (.75 + i / 8 * 1.5); el('path', { d: `M${x + Math.cos(a) * r * .72} ${y + Math.sin(a) * r * .72} L${x + Math.cos(a) * r * .9} ${y + Math.sin(a) * r * .9}`, stroke: i > 6 ? '#d0605e' : '#9a8a62', 'stroke-width': 1 }, parent); }
+  const nd = el('path', { d: `M${x} ${y} L${x} ${y - r * .8}`, stroke: '#1b2340', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, parent);
+  el('circle', { cx: x, cy: y, r: 2, fill: '#1b2340' }, parent);
+  fx2.needles.push({ el: nd, x, y, k: rand(.6, 1.6), p: rand(0, 6) });
+}
+
+function wheelAt(parent, x, y, R, cls, d, IRON) {
+  const wrap = el('g', { class: 'pop', style: `--d:${d}` }, parent);
+  const g = el('g', { class: cls, filter: 'url(#fps)' }, wrap);
+  el('circle', { cx: x, cy: y, r: R, fill: 'none', stroke: IRON, 'stroke-width': 3 }, g);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; el('path', { d: `M${x} ${y} L${x + Math.cos(a) * R} ${y + Math.sin(a) * R}`, stroke: IRON, 'stroke-width': 1.6 }, g); }
+  el('circle', { cx: x, cy: y, r: R * .2, fill: IRON }, g);
+}
+
+function machine(parent, cx, key, d) {
+  const s = SERIES[key], IRON = '#d4a64a';
+  const g = el('g', { class: 'pop', style: `--d:${d}`, filter: 'url(#fp)' }, parent);
+  const dir = cx < 800 ? 1 : -1;
+  // 피스톤 (지붕 위에서 오르내림)
+  const px = cx - dir * 34;
+  el('rect', { x: px - 9, y: 470, width: 18, height: 60, rx: 2, fill: '#fffefb', stroke: IRON, 'stroke-width': .8 }, g);
+  const rod = el('g', { class: 'piston' }, g);
+  el('rect', { x: px - 2.5, y: 430, width: 5, height: 48, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, rod);
+  el('rect', { x: px - 8, y: 424, width: 16, height: 8, rx: 2, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, rod);
+  el('rect', { x: cx - 86, y: 600, width: 172, height: FLOOR - 600, rx: 6, fill: '#fffefb' }, g);
+  el('rect', { x: cx - 80, y: 606, width: 160, height: FLOOR - 612, rx: 4, fill: 'none', stroke: IRON, 'stroke-width': .8, 'stroke-dasharray': '1 9', 'stroke-linecap': 'round' }, g);
+  el('path', { d: `M${cx - 60} 600 L${cx - 30} 520 H${cx + 30} L${cx + 60} 600Z`, fill: '#ffffff' }, g);
+  el('path', { d: `M${cx - 50} 590 L${cx - 26} 528 H${cx + 26} L${cx + 50} 590`, stroke: IRON, 'stroke-width': .8, fill: 'none' }, g);
+  el('rect', { x: cx + dir * 30 - 10, y: 470, width: 20, height: 60, fill: '#fffefb' }, g);
+  for (const y of [482, 506]) el('rect', { x: cx + dir * 30 - 12, y, width: 24, height: 4, fill: '#f6eedb', stroke: IRON, 'stroke-width': .5 }, g);
+  el('rect', { x: cx + dir * 86 - (dir > 0 ? 0 : 20), y: 668, width: 20, height: 40, rx: 3, fill: '#f2ead6' }, g);
+  el('rect', { x: cx + dir * 86 - (dir > 0 ? 0 : 20), y: 754, width: 20, height: 34, rx: 3, fill: '#f2ead6' }, g);
+  // 둥근 점검창과 압력계
+  el('circle', { cx: cx - dir * 22, cy: 660, r: 20, fill: '#fbf3df', stroke: IRON, 'stroke-width': 1.4 }, g);
+  el('circle', { cx: cx - dir * 22, cy: 660, r: 14, fill: s.color, opacity: .9 }, g);
+  el('circle', { cx: cx - dir * 22 - 4, cy: 655, r: 4.5, fill: '#fff', opacity: .7 }, g);
+  gauge(g, cx + dir * 34, 656, 12, IRON);
+  for (let i = 0; i < 3; i++) el('rect', { x: cx - 50 + i * 36, y: 712, width: 28, height: 6, rx: 3, fill: i === 1 ? s.color : '#efe6cf' }, g);
+  const t = el('text', { x: cx, y: 770, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: '#6b6656' }, g); t.textContent = '선물 포장기';
+  // 플라이휠
+  wheelAt(parent, cx - dir * 70, 572, 24, 'gear fast', d, IRON);
+  gearAt(parent, cx + dir * 86, 548, 26, 9, dir > 0 ? 'gear rev' : 'gear', '.3s');
+  const smoke = el('g', { class: 'fade', style: '--d:1.2s' }, parent);
+  for (let i = 0; i < 3; i++) {
+    const c = el('circle', { class: 'puff', cx: cx + dir * 30, cy: 462, r: 10 + i * 2, fill: '#ffffff', stroke: '#efe6cf' }, smoke);
+    c.style.animationDelay = (i * 1.05) + 's';
+  }
+}
+
+function drawRail(parent, r, d) {
+  const s = SERIES[r.key];
+  const grp = el('g', { class: 'rail-group' }, parent);
+  r.group = grp;
+  const path = el('path', { d: r.d, fill: 'none' }, grp);
+  r.path = path; r.len = path.getTotalLength();
+  // 받침 기둥
+  const legs = el('g', { class: 'fade', style: `--d:${d + .6}s` }, grp);
+  for (let l = 60; l < r.len - 40; l += 130) {
+    const p = path.getPointAtLength(l);
+    const f = legFloor(p.x, p.y);
+    if (p.y < f - 60 && f - p.y < 420) el('path', { d: `M${p.x} ${p.y + 6} V${f}`, stroke: '#f1ebdb', 'stroke-width': 3 }, legs);
+  }
+  el('path', { class: 'rail-base', d: r.d, fill: 'none', stroke: '#ffffff', 'stroke-width': 12, 'stroke-linecap': 'round', filter: 'url(#fp)', style: `--len:${r.len};--d:${d}s` }, grp);
+  el('path', { class: 'rail-ties fade', d: r.d, fill: 'none', stroke: s.color, 'stroke-width': 3, 'stroke-dasharray': '3 9', style: `--d:${d + 1}s` }, grp);
+  r.orbLayer = el('g', { class: 'fade', style: `--d:${d + 1.1}s` }, grp);
+  const hit = el('path', { class: 'rail-hit', d: r.d, fill: 'none', stroke: 'transparent', 'stroke-width': 30, tabindex: 0, role: 'link', 'aria-label': s.name + ' 시리즈로' }, grp);
+  grp.insertBefore(hit, r.orbLayer);
+  const go = () => goRail(r);
+  hit.addEventListener('click', go);
+  hit.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  hit.addEventListener('pointerenter', () => grp.classList.add('hot'));
+  hit.addEventListener('pointerleave', () => grp.classList.remove('hot'));
+  // 매달린 표지판
+  const [x, y] = r.sign;
+  const sign = el('g', { class: 'sign pop', style: `--d:${d + .4}s`, filter: 'url(#fp)', tabindex: 0, role: 'link' }, parent);
+  el('path', { d: `M${x - 40} ${y - 60} L${x - 30} ${y - 18} M${x + 40} ${y - 60} L${x + 30} ${y - 18}`, stroke: '#e2b85a', 'stroke-width': 1.5 }, sign);
+  const label = s.name;
+  const w = Math.max(132, label.length * 15 + 40);
+  el('rect', { class: 'board', x: x - w / 2, y: y - 20, width: w, height: 44, rx: 6, fill: '#ffffff' }, sign);
+  el('rect', { x: x - w / 2, y: y - 20, width: 6, height: 44, rx: 2, fill: s.color }, sign);
+  const tt = el('text', { x: x + 3, y: y + 2, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#1b2340' }, sign); tt.textContent = label;
+  r.countText = el('text', { x: x + 3, y: y + 17, 'text-anchor': 'middle', 'font-size': 11, fill: '#9a8a62' }, sign);
+  sign.addEventListener('click', go);
+  sign.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+}
+
+function buildOrbs() {
+  orbs.forEach(o => o.g.remove());
+  orbs = [];
+  for (const r of RAILS) {
+    const list = POSTS.filter(p => (SERIES[p.s] ? p.s : 'notes') === r.key);
+    r.posts = list; r.t = 0; r.paused = false;
+    if (r.countText) r.countText.textContent = list.length + '편 · 눌러서 시리즈 보기';
+    list.forEach((p, i) => {
+      const g = el('g', { class: 'orb', tabindex: 0, role: 'link', 'aria-label': p.t }, r.orbLayer);
+      el('circle', { cy: -2, r: 17, fill: SERIES[r.key].color, opacity: .5, filter: 'url(#og)' }, g);
+      const core = el('g', { class: 'core' }, g);
+      el('rect', { x: -12, y: -7, width: 24, height: 19, rx: 2, fill: `url(#orb-${r.key})`, stroke: '#ffffff', 'stroke-width': 1.2 }, core);
+      el('rect', { x: -14, y: -13, width: 28, height: 7, rx: 1.5, fill: `url(#orb-${r.key})`, stroke: '#ffffff', 'stroke-width': 1.2 }, core);
+      el('path', { d: 'M0 -13 V-6', stroke: '#ffffff', 'stroke-width': 3 }, core);
+      el('path', { d: 'M0 -13 C -4 -22 -12 -20 -8 -14 Z M0 -13 C 4 -22 12 -20 8 -14 Z', fill: '#ffffff' }, core);
+      const n = el('text', { y: 6, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: '#ffffff' }, core);
+      n.textContent = String(i + 1).padStart(2, '0');
+      const o = { g, p, r, i };
+      orbs.push(o);
+      g.addEventListener('pointerenter', () => { r.paused = true; showTip(o, false); });
+      g.addEventListener('pointerleave', () => { if (!o.pinned) { r.paused = false; hideTip(); } });
+      g.addEventListener('focus', () => { r.paused = true; showTip(o, false); });
+      g.addEventListener('blur', () => { r.paused = false; hideTip(); });
+      g.addEventListener('click', e => {
+        e.stopPropagation();
+        if (canHover || o.pinned) goPost(o); else { orbs.forEach(x => { x.pinned = false; x.g.classList.remove('sel'); }); o.pinned = true; g.classList.add('sel'); r.paused = true; showTip(o, true); }
+      });
+      g.addEventListener('keydown', e => { if (e.key === 'Enter') goPost(o); });
+    });
+  }
+  const tower = fsvg.querySelector('.pop text + text');
+  if (tower) tower.textContent = `${POSTS.length} gifts`;
+}
+fsvg.addEventListener('click', () => { orbs.forEach(o => { if (o.pinned) { o.pinned = false; o.g.classList.remove('sel'); o.r.paused = false; } }); hideTip(); });
+
+function factoryFrame(dt) {
+  fx2.t += dt;
+  const ft = fx2.t;
+  if (fx2.trolley) {
+    const x = 1210 + Math.sin(ft * .4) * fx2.amp;
+    fx2.trolley.setAttribute('transform', `translate(${x} 0)`);
+    fx2.hook.setAttribute('transform', `rotate(${-Math.cos(ft * .4) * 7} 0 146)`);
+  }
+  for (const n of fx2.needles) {
+    const a = Math.sin(ft * n.k + n.p) * 50 + Math.sin(ft * 9 * n.k) * 4 + 20;
+    n.el.setAttribute('transform', `rotate(${a} ${n.x} ${n.y})`);
+  }
+  for (const r of RAILS) {
+    if (!r.posts || !r.posts.length) continue;
+    if (!r.paused) r.t += dt * r.speed;
+  }
+  for (const o of orbs) {
+    const r = o.r, n = r.posts.length;
+    const gap = Math.min(r.len / n, 92);
+    const span = n * gap > r.len ? r.len : Math.max(r.len, n * gap);
+    let l = (r.t + (n - 1 - o.i) * gap) % span;
+    // 레일 끝(탑 안)에 들어가면 보이지 않게
+    const vis = l <= r.len;
+    const p = r.path.getPointAtLength(Math.min(l, r.len));
+    const edge = Math.min(l / 30, (r.len - l) / 30, 1);
+    o.g.setAttribute('transform', `translate(${p.x} ${p.y - 18})`);
+    o.g.setAttribute('opacity', vis ? Math.max(0, edge) : 0);
+    if (o === tipOrb) placeTip(o);
+  }
+}
+
+// 툴팁
+const tip = document.getElementById('tip');
+let tipOrb = null;
+function showTip(o, pinned) {
+  tipOrb = o;
+  const s = SERIES[o.r.key];
+  tip.style.setProperty('--c', s.color);
+  tip.innerHTML = '';
+  const add = (cls, text, tag = 'div') => { const d = document.createElement(tag); d.className = cls; d.textContent = text; tip.appendChild(d); return d; };
+  add('s', `${s.name} · ${String(o.i + 1).padStart(2, '0')}`);
+  add('t', o.p.t);
+  if (o.p.d) add('d', o.p.d);
+  if (pinned) { const a = add('', '읽으러 가기 →', 'a'); a.href = href(o.p.u); a.addEventListener('click', e => { e.preventDefault(); goPost(o); }); }
+  else add('go', '눌러서 읽기 →');
+  tip.classList.toggle('pinned', pinned);
+  tip.classList.add('show');
+  placeTip(o);
+}
+function placeTip(o) {
+  const b = o.g.getBoundingClientRect();
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = b.left + b.width / 2 - tw / 2, y = b.top - th - 14;
+  if (y < 10) y = b.bottom + 14;
+  x = Math.max(10, Math.min(innerWidth - tw - 10, x));
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { tip.classList.remove('show', 'pinned'); tipOrb = null; }
+
+// 이동
+const flash = document.getElementById('flash');
+async function leave(url) {
+  hideTip();
+  flash.classList.add('on');
+  await wait(450);
+  location.href = url;
+}
+function goPost(o) {
+  const core = o.g.querySelector('.core');
+  core.style.transition = 'transform .45s cubic-bezier(.5,0,.2,1)';
+  core.style.transform = 'scale(5)';
+  leave(href(o.p.u));
+}
+function goRail(r) {
+  const s = SERIES[r.key];
+  const target = s.href || (r.posts && r.posts[0] && r.posts[0].u) || '/';
+  leave(href(target));
+}
+addEventListener('pageshow', () => flash.classList.remove('on'));
+
+// 데모 녹화를 위한 손잡이
+window.__intro = { santaPos: () => svgToScreen(santaPos.x + 60, santaPos.y + 20), giftPos: () => { const b = gift.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.bottom - 50 }; }, orbs: () => orbs, setSantaT: v => { santaT = v; } };
+})();
+</script>
+</body>
+</html>
