@@ -13,7 +13,22 @@ Chirpy head 확장 지점
 - 서체·코드 색: Pretendard(직접 호스팅), 다크 모드 코드 색 GitHub Dark → assets/css/custom.css
 - 사용자 설정 대응: prefers-reduced-motion, prefers-contrast, forced-colors
 - Google Tag Manager (배포 빌드에서만)
+- 인트로: 바깥에서 홈(첫 화면)으로 들어오면 /intro/를 먼저 보여 줌 (브라우저 세션마다 한 번) → intro/index.html
 {%- endcomment -%}
+{%- if page.layout == "home" %}
+<script>
+  /* 인트로 먼저 보기. 블로그 안에서 홈으로 돌아올 때, 이번 세션에 이미 봤을 때, 검색 로봇, ?nointro 에는 건너뜀 */
+  (function () {
+    try {
+      if (sessionStorage.getItem("intro-seen") || /[?&]nointro\b/.test(location.search)) return;
+      if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return;
+      var ref = document.referrer;
+      if (ref && new URL(ref).origin === location.origin) return;
+      location.replace({{ "/intro/" | relative_url | jsonify }});
+    } catch (e) {}
+  })();
+</script>
+{%- endif %}
 <script>
   /* 이벤트 수집 공통 함수: GTM이 없어도 오류 없이 dataLayer에만 쌓임 */
   window.dataLayer = window.dataLayer || [];

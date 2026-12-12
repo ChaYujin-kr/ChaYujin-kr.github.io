@@ -229,6 +229,8 @@
 <script>
 (() => {
 'use strict';
+// 이번 세션에 인트로를 봤다고 적어 둔다. 홈으로 가도 다시 이리로 보내지 않는다(_includes/metadata-hook.html).
+try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
 
 // ---------------------------------------------------------------- 데이터
 // 글 목록. 사이트에서는 /assets/data/posts.json을 읽어 새 글을 반영하고, 못 읽으면 아래 목록을 쓴다.
