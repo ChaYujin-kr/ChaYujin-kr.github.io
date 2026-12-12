@@ -655,11 +655,11 @@ lab.textContent = 'open me';
 let santaDeer = [];
 const santa = el('g', { id: 'santa', class: 'clickable', tabindex: 0, role: 'button', 'aria-label': '산타 (누르면 선물이 쏟아져요)' }, skyG);
 const sInner = el('g', {}, santa);
-// 썰매와 루돌프는 참고 그림에서 오려 낸 이미지(santa-sleigh.webp). 달빛을 등진 것처럼 밝은 테두리를 두른다.
+// 썰매와 루돌프는 참고 그림의 모양만 오려 낸 하얀 종이 실루엣(santa-sleigh.webp). 다른 종이 레이어처럼 그림자를 둔다.
 // 이미지 1670×624를 가로 430으로 줄여 놓는다. 맨 앞 사슴 코는 이미지 안 (1668, 90).
 const SLEIGH = { x: -10, y: -120, w: 430, h: 160.7 };
 const sleighImg = el('image', { href: 'santa-sleigh.webp', x: SLEIGH.x, y: SLEIGH.y, width: SLEIGH.w, height: SLEIGH.h, preserveAspectRatio: 'xMidYMid meet' }, sInner);
-sleighImg.style.filter = 'drop-shadow(0 0 2px rgba(255, 236, 190, .9)) drop-shadow(0 0 10px rgba(255, 220, 150, .45))';
+sleighImg.style.filter = 'drop-shadow(0 4px 4px rgba(10, 18, 48, .38))';
 {
   // 루돌프 코: 반짝반짝
   const nx = SLEIGH.x + 1668 / 1670 * SLEIGH.w, ny = SLEIGH.y + 90 / 624 * SLEIGH.h;
