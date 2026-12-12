@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yujin Cha · Merry Christmas</title>
-<meta name="description" content="산타가 루돌프를 타고 집집마다 선물을 나눠 주는 밤. 금빛 선물을 열면 블로그 글이 굴러가는 추억 공장이 펼쳐집니다.">
+<meta name="description" content="산타가 루돌프를 타고 집집마다 선물을 나눠 주는 밤. 금빛 선물을 열면 블로그 글이 선물 상자가 되어 레일을 달리는 선물 공장이 펼쳐집니다.">
 <link rel="stylesheet" href="../assets/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
   :root {
@@ -77,7 +77,7 @@
   .win { transition: fill .8s ease; }
   .win.lit { fill: #ffd27a; }
 
-  /* 추억 공장 */
+  /* 선물 공장 */
   #factory {
     position: fixed; inset: 0; z-index: 20; visibility: hidden;
     background: radial-gradient(ellipse at 50% 35%, #fffdf6 0%, #f6f1e4 55%, #ebe3cf 100%);
@@ -195,11 +195,11 @@
 <a class="skip" id="skip" href="/">블로그로 바로 가기 →</a>
 <div class="hint"><b>산타</b>를 눌러 보세요 · <b>금빛 선물</b>을 열어 보세요</div>
 
-<section id="factory" aria-label="추억 공장">
+<section id="factory" aria-label="선물 공장">
   <div class="f-head">
-    <div class="eyebrow">YUJIN'S MEMORY FACTORY</div>
-    <h2>추억 공장</h2>
-    <p>레일 위를 굴러가는 구슬 하나하나가 글이에요. 구슬이나 레일을 눌러 보세요.</p>
+    <div class="eyebrow">YUJIN'S GIFT FACTORY</div>
+    <h2>선물 공장</h2>
+    <p>레일 위를 달리는 선물 상자 하나하나가 글이에요. 상자나 레일을 눌러 보세요.</p>
   </div>
   <div class="f-btns">
     <button type="button" id="closeFactory">← 밤하늘로</button>
@@ -346,11 +346,32 @@ const P = { far: '#e3e7f2', mid: '#f1f3f9', front: '#fdfdfb' };
 const farPath = el('path', { d: 'M-60 650 Q 160 560 400 615 T 860 595 T 1320 605 T 1700 575 V950 H-60Z', fill: P.far, filter: 'url(#paper)' }, farG);
 const midPath = el('path', { d: 'M-60 712 Q 280 640 600 690 T 1220 676 T 1700 696 V950 H-60Z', fill: P.mid, filter: 'url(#paper)' }, midG);
 
-// 먼 산 위 작은 나무들
-function tree(parent, x, base, s, fill, filt = 'url(#paperSoft)') {
+// ---- 나무: 모양 여러 가지
+function tree(parent, x, base, s, fill, filt = 'url(#paperSoft)', kind = 'pine') {
   const g = el('g', { transform: `translate(${x} ${base}) scale(${s})`, filter: filt }, parent);
-  el('rect', { x: -4, y: -12, width: 8, height: 14, fill }, g);
-  el('path', { d: 'M0 -110 L26 -64 L14 -64 L36 -30 L20 -30 L44 -6 L-44 -6 L-20 -30 L-36 -30 L-14 -64 L-26 -64Z', fill }, g);
+  const trim = '#e3e6ef';
+  if (kind === 'pine') {
+    el('rect', { x: -4, y: -12, width: 8, height: 14, fill }, g);
+    el('path', { d: 'M0 -110 L26 -64 L14 -64 L36 -30 L20 -30 L44 -6 L-44 -6 L-20 -30 L-36 -30 L-14 -64 L-26 -64Z', fill }, g);
+  } else if (kind === 'xmas') {
+    // 별을 단 크리스마스트리, 금색 꼬마전구
+    el('rect', { x: -5, y: -14, width: 10, height: 16, fill }, g);
+    el('path', { d: 'M0 -118 Q 8 -96 30 -78 Q 16 -76 12 -74 Q 26 -56 42 -44 Q 24 -42 18 -40 Q 34 -22 50 -8 L-50 -8 Q -34 -22 -18 -40 Q -24 -42 -42 -44 Q -26 -56 -12 -74 Q -16 -76 -30 -78 Q -8 -96 0 -118Z', fill }, g);
+    el('path', { d: 'M-22 -70 Q 0 -60 20 -76 M-34 -36 Q 0 -24 32 -44 M-44 -14 Q 0 -2 44 -18', stroke: trim, 'stroke-width': 1.6, fill: 'none' }, g);
+    for (const [bx, by] of [[-12, -66], [8, -68], [-22, -34], [2, -30], [24, -38], [-30, -12], [-6, -8], [20, -12], [38, -16]])
+      el('circle', { cx: bx, cy: by, r: 2.4, fill: '#f2c25c' }, g);
+    el('path', { d: 'M0 -132 l3.5 8 8.5 .8 -6.4 5.6 1.9 8.4 -7.5 -4.4 -7.5 4.4 1.9 -8.4 -6.4 -5.6 8.5 -.8Z', fill: '#f2c25c', filter: 'url(#glow)' }, g);
+  } else if (kind === 'round') {
+    el('rect', { x: -4, y: -40, width: 8, height: 42, fill }, g);
+    el('circle', { cx: 0, cy: -66, r: 32, fill }, g);
+    el('path', { d: 'M-30 -56 q 7.5 9 15 0 q 7.5 9 15 0 q 7.5 9 15 0 q 7.5 9 15 0', stroke: trim, 'stroke-width': 1.8, fill: 'none' }, g);
+  } else if (kind === 'cypress') {
+    el('path', { d: 'M0 -126 C 16 -100 20 -40 14 -6 L-14 -6 C -20 -40 -16 -100 0 -126Z', fill }, g);
+    el('path', { d: 'M-12 -40 Q 0 -32 12 -40 M-14 -70 Q 0 -62 14 -70 M-10 -98 Q 0 -92 10 -98', stroke: trim, 'stroke-width': 1.6, fill: 'none' }, g);
+  } else if (kind === 'bush') {
+    for (const [bx, by, r] of [[-22, -14, 16], [0, -22, 22], [22, -14, 16]]) el('circle', { cx: bx, cy: by, r, fill }, g);
+    el('rect', { x: -38, y: -14, width: 76, height: 14, fill }, g);
+  }
   return g;
 }
 function yOn(path, x) {
@@ -360,46 +381,232 @@ function yOn(path, x) {
   for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; path.getPointAtLength(m).x < x ? lo = m : hi = m; }
   return path.getPointAtLength(lo).y;
 }
-for (const [x, s] of [[60, .55], [110, .4], [250, .45], [720, .5], [770, .38], [960, .42], [1380, .5], [1440, .36], [1560, .48]])
-  tree(farG, x, yOn(farPath, x) + 6, s, P.far);
 
-// 집
-const HOUSES = [
-  { x: 150, w: 112, h: 82 }, { x: 350, w: 92, h: 70 }, { x: 560, w: 122, h: 90 },
-  { x: 1050, w: 102, h: 78 }, { x: 1250, w: 132, h: 94 }, { x: 1460, w: 96, h: 72 },
-];
-for (const h of HOUSES) {
-  const base = yOn(midPath, h.x) + 8;
-  const g = el('g', { filter: 'url(#paper)' }, midG);
-  const top = base - h.h, roofTop = top - h.h * .62;
-  const cx = h.x + h.w * .24, chW = 18;
-  // 굴뚝은 지붕 경사 위에 선다
-  const roofAtCx = top - (h.h * .62) * (1 - (cx - h.x) / (h.w / 2 + 12));
-  const chTop = roofTop + 6;
-  el('rect', { x: cx - chW / 2, y: chTop, width: chW, height: roofAtCx - chTop + 6, fill: '#fbfbf8' }, g);
-  el('rect', { x: cx - chW / 2 - 3, y: chTop - 6, width: chW + 6, height: 8, fill: '#ffffff' }, g);
-  el('rect', { x: h.x - h.w / 2, y: top, width: h.w, height: h.h + 12, fill: '#fbfbf8' }, g);
-  el('path', { d: `M${h.x - h.w / 2 - 12} ${top + 2} L${h.x} ${roofTop} L${h.x + h.w / 2 + 12} ${top + 2}Z`, fill: '#ffffff' }, g);
-  // 지붕 눈 테두리
-  el('path', { d: `M${h.x - h.w / 2 - 12} ${top + 2} L${h.x} ${roofTop} L${h.x + h.w / 2 + 12} ${top + 2}`, fill: 'none', stroke: '#e8ebf3', 'stroke-width': 2 }, g);
-  h.wins = [];
-  const ww = 15, wy = top + h.h * .32;
-  for (const dx of [-h.w * .28, h.w * .28]) {
-    const w = el('rect', { class: 'win', x: h.x + dx - ww / 2, y: wy, width: ww, height: ww + 2, rx: 1.5, fill: '#2b3459' }, g);
-    el('path', { d: `M${h.x + dx} ${wy} V${wy + ww + 2} M${h.x + dx - ww / 2} ${wy + ww / 2 + 1} H${h.x + dx + ww / 2}`, stroke: '#fbfbf8', 'stroke-width': 1.6 }, g);
-    h.wins.push(w);
+// ---- 먼 언덕: 관람차, 먼 탑들, 작은 나무
+const wheel = { cx: 1150, cy: 0, r: 92, cars: [] };
+(function farSkyline() {
+  const F = '#eef0f7', T = '#dfe3ee';
+  // 먼 건물 실루엣
+  for (const [x, w, h, roof] of [[330, 46, 120, 'spire'], [380, 60, 80, 'step'], [460, 40, 140, 'dome'], [980, 54, 96, 'step'], [1030, 36, 150, 'spire'], [1490, 50, 110, 'dome']]) {
+    const base = yOn(farPath, x) + 10, top = base - h;
+    const g = el('g', { filter: 'url(#paperSoft)' }, farG);
+    el('rect', { x: x - w / 2, y: top, width: w, height: h, fill: F }, g);
+    if (roof === 'spire') el('path', { d: `M${x - w / 2 - 4} ${top} L${x} ${top - w * 1.6} L${x + w / 2 + 4} ${top}Z`, fill: F }, g);
+    if (roof === 'dome') el('path', { d: `M${x - w / 2} ${top} C ${x - w / 2} ${top - w * .5} ${x - 4} ${top - w * .6} ${x} ${top - w * 1.05} C ${x + 4} ${top - w * .6} ${x + w / 2} ${top - w * .5} ${x + w / 2} ${top}Z`, fill: F }, g);
+    if (roof === 'step') {
+      const s = w / 6, sh = 10; let d = `M${x - w / 2} ${top}`;
+      for (let i = 0; i < 3; i++) d += ` V${top - sh * (i + 1)} H${x - w / 2 + s * (i + 1)}`;
+      for (let i = 2; i >= 0; i--) d += ` V${top - sh * (i + 1)} H${x + w / 2 - s * i}`;
+      el('path', { d: d + ` V${top}Z`, fill: F }, g);
+    }
+    for (let r = 0; r < Math.floor(h / 34); r++) for (const dx of w > 44 ? [-w / 4, w / 4] : [0])
+      el('rect', { x: x + dx - 3.5, y: top + 14 + r * 30, width: 7, height: 10, rx: 1, fill: Math.random() < .35 ? '#f6d68c' : T }, g);
   }
-  el('path', { d: `M${h.x - 9} ${base + 12} V${base - 22} a9 9 0 0 1 18 0 V${base + 12}Z`, fill: '#e6e9f2' }, g);
-  h.chimney = { x: cx, y: chTop - 6 };
-  h.smoke = el('g', {}, skyG);
+  // 관람차
+  const base = yOn(farPath, wheel.cx) + 10;
+  wheel.cy = base - wheel.r - 26;
+  const g = el('g', { filter: 'url(#paperSoft)' }, farG);
+  el('path', { d: `M${wheel.cx - 50} ${base} L${wheel.cx} ${wheel.cy} L${wheel.cx + 50} ${base} M${wheel.cx - 40} ${base - 30} H${wheel.cx + 40}`, stroke: F, 'stroke-width': 7, fill: 'none', 'stroke-linejoin': 'round' }, g);
+  wheel.rot = el('g', {}, g);
+  el('circle', { cx: wheel.cx, cy: wheel.cy, r: wheel.r, fill: 'none', stroke: F, 'stroke-width': 5 }, wheel.rot);
+  el('circle', { cx: wheel.cx, cy: wheel.cy, r: wheel.r * .72, fill: 'none', stroke: F, 'stroke-width': 2 }, wheel.rot);
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2;
+    el('path', { d: `M${wheel.cx} ${wheel.cy} L${wheel.cx + Math.cos(a) * wheel.r} ${wheel.cy + Math.sin(a) * wheel.r}`, stroke: F, 'stroke-width': 1.6 }, wheel.rot);
+    el('circle', { cx: wheel.cx + Math.cos(a) * wheel.r, cy: wheel.cy + Math.sin(a) * wheel.r, r: 2, fill: '#f6d68c' }, wheel.rot);
+  }
+  el('circle', { cx: wheel.cx, cy: wheel.cy, r: 9, fill: F }, g);
+  for (let i = 0; i < 8; i++) {
+    const c = el('g', {}, g);
+    el('path', { d: 'M0 0 V6', stroke: F, 'stroke-width': 1.5 }, c);
+    el('path', { d: 'M-9 6 H9 V16 Q 9 22 0 22 Q -9 22 -9 16Z', fill: F }, c);
+    el('rect', { x: -5, y: 9, width: 10, height: 5, rx: 1, fill: i % 2 ? '#f6d68c' : T }, c);
+    wheel.cars.push(c);
+  }
+})();
+function wheelFrame(t) {
+  const a0 = t * .12;
+  wheel.rot.setAttribute('transform', `rotate(${a0 * 180 / Math.PI} ${wheel.cx} ${wheel.cy})`);
+  wheel.cars.forEach((c, i) => {
+    const a = a0 + i / 8 * Math.PI * 2;
+    c.setAttribute('transform', `translate(${wheel.cx + Math.cos(a) * wheel.r} ${wheel.cy + Math.sin(a) * wheel.r})`);
+  });
 }
-for (const [x, s] of [[30, .7], [255, .62], [455, .58], [680, .72], [930, .6], [1150, .66], [1355, .6], [1575, .7]])
-  tree(midG, x, yOn(midPath, x) + 10, s, '#f7f8fb', 'url(#paper)');
+for (const [x, s, k] of [[60, .55, 'pine'], [110, .4, 'cypress'], [250, .45, 'round'], [720, .5, 'pine'], [770, .38, 'cypress'], [900, .42, 'round'], [1290, .5, 'pine'], [1420, .36, 'cypress'], [1560, .48, 'pine']])
+  tree(farG, x, yOn(farPath, x) + 6, s, P.far, 'url(#paperSoft)', k);
 
-// 앞 언덕과 나무
+// ---- 마을: 진저브레드 하우스처럼 모양이 제각각인 종이 건물
+// 굴뚝이 있는 집은 산타가 선물을 넣고(HOUSES), 선물을 받으면 창문이 켜진다.
+const B = '#fbfbf8', B2 = '#ffffff', TRIM = '#e2e5ee', WIN = '#2b3459';
+const HOUSES = [];
+function win(g, h, x, y, w, ht, arch, lit) {
+  const e = arch
+    ? el('path', { class: 'win' + (lit ? ' lit' : ''), d: `M${x} ${y + ht} V${y + w / 2} a${w / 2} ${w / 2} 0 0 1 ${w} 0 V${y + ht}Z`, fill: WIN }, g)
+    : el('rect', { class: 'win' + (lit ? ' lit' : ''), x, y, width: w, height: ht, rx: 1.2, fill: WIN }, g);
+  el('path', { d: `M${x + w / 2} ${y + (arch ? 1 : 0)} V${y + ht} M${x} ${y + ht * .58} H${x + w}`, stroke: B, 'stroke-width': 1.3 }, g);
+  h.wins.push(e);
+}
+function grid(g, h, x, top, w, bottom, cols, rows, o = {}) {
+  const ww = o.ww || Math.min(13, w / cols * .46), rowH = (bottom - top) / rows, gx = w / cols;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+    win(g, h, x - w / 2 + gx * (c + .5) - ww / 2, top + rowH * r + rowH * .22, ww, Math.min(rowH * .58, ww * 1.5), o.arch, o.lit && Math.random() < .5);
+}
+function icing(g, x1, x2, y, amp = .55) {
+  const n = Math.max(3, Math.round((x2 - x1) / 9)), s = (x2 - x1) / n;
+  let d = `M${x1} ${y}`;
+  for (let i = 0; i < n; i++) d += ` q${s / 2} ${s * amp} ${s} 0`;
+  el('path', { d, fill: 'none', stroke: TRIM, 'stroke-width': 1.6 }, g);
+}
+function chimney(g, h, x, top, bottom) {
+  el('rect', { x: x - 8, y: top, width: 16, height: bottom - top, fill: B }, g);
+  el('rect', { x: x - 11, y: top - 6, width: 22, height: 8, fill: B2 }, g);
+  h.chimney = { x, y: top - 6 };
+}
+function door(g, x, base, w = 18, ht = 30) {
+  el('path', { d: `M${x - w / 2} ${base + 12} V${base - ht + w / 2} a${w / 2} ${w / 2} 0 0 1 ${w} 0 V${base + 12}Z`, fill: '#e6e9f2' }, g);
+}
+function star(g, x, y, r) {
+  el('path', { d: `M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3}Z`, fill: '#f2c25c' }, g);
+}
+const BUILD = {
+  cottage(g, h, x, base, w, ht) {
+    const top = base - ht, apex = top - ht * .62, cx = x + w * .24;
+    const roofAt = top - (ht * .62) * (1 - (cx - x) / (w / 2 + 12));
+    chimney(g, h, cx, apex + 4, roofAt + 6);
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('path', { d: `M${x - w / 2 - 12} ${top + 2} L${x} ${apex} L${x + w / 2 + 12} ${top + 2}Z`, fill: B2 }, g);
+    icing(g, x - w / 2 - 8, x + w / 2 + 8, top + 3);
+    el('circle', { cx: x, cy: top - ht * .26, r: 6, fill: WIN, class: 'win' }, g);
+    grid(g, h, x, top, w, base - 4, 2, 1, { ww: 15 });
+    door(g, x, base);
+  },
+  stepped(g, h, x, base, w, ht) {
+    const top = base - ht, n = 4, s = (w / 2 - 8) / n, gh = w * .72, sh = gh / (n + 1);
+    chimney(g, h, x - w * .34, top - gh * .62, top + 10);
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    let d = `M${x - w / 2} ${top}`;
+    for (let i = 0; i < n; i++) d += ` V${top - sh * (i + 1)} H${x - w / 2 + s * (i + 1)}`;
+    d += ` V${top - sh * (n + 1)} H${x + 8 - s * 0} `;
+    d += `H${x + w / 2 - s * n} `;
+    for (let i = n - 1; i >= 0; i--) d += ` V${top - sh * (i + 1)} H${x + w / 2 - s * i}`;
+    el('path', { d: d + ` V${top}Z`, fill: B2 }, g);
+    el('circle', { cx: x, cy: top - gh * .45, r: 7, fill: WIN, class: 'win' }, g);
+    el('path', { d: `M${x - w / 2} ${top + 4} H${x + w / 2}`, stroke: TRIM, 'stroke-width': 2 }, g);
+    grid(g, h, x, top + 6, w, base - 30, 3, 2);
+    door(g, x, base, 16, 26);
+  },
+  bell(g, h, x, base, w, ht) {
+    const top = base - ht, gh = w * .95;
+    chimney(g, h, x + w * .4, top - gh * .5, top + 10);
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('path', { d: `M${x - w / 2} ${top + 1} C ${x - w / 2} ${top - gh * .38} ${x - w * .22} ${top - gh * .28} ${x - w * .22} ${top - gh * .66} L${x - w * .22} ${top - gh * .78} Q ${x} ${top - gh * 1.12} ${x + w * .22} ${top - gh * .78} L${x + w * .22} ${top - gh * .66} C ${x + w * .22} ${top - gh * .28} ${x + w / 2} ${top - gh * .38} ${x + w / 2} ${top + 1}Z`, fill: B2 }, g);
+    el('path', { d: `M${x - w / 2 + 6} ${top - 2} C ${x - w / 2 + 6} ${top - gh * .3} ${x - w * .16} ${top - gh * .24} ${x - w * .16} ${top - gh * .62} M${x + w / 2 - 6} ${top - 2} C ${x + w / 2 - 6} ${top - gh * .3} ${x + w * .16} ${top - gh * .24} ${x + w * .16} ${top - gh * .62}`, stroke: TRIM, 'stroke-width': 1.5, fill: 'none' }, g);
+    win(g, h, x - 6, top - gh * .6, 12, 16, true);
+    grid(g, h, x, top + 4, w, base - 30, 2, 2, { arch: true });
+    door(g, x, base, 16, 26);
+  },
+  townhouse(g, h, x, base, w, ht) {
+    const top = base - ht;
+    chimney(g, h, x - w * .3, top - 62, top + 4);
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('path', { d: `M${x - w / 2 - 6} ${top + 2} L${x - w / 2 + 10} ${top - 36} H${x + w / 2 - 10} L${x + w / 2 + 6} ${top + 2}Z`, fill: B2 }, g);
+    for (const dx of [-w * .2, w * .2]) {
+      el('path', { d: `M${x + dx - 11} ${top - 6} V${top - 24} L${x + dx} ${top - 38} L${x + dx + 11} ${top - 24} V${top - 6}Z`, fill: B }, g);
+      win(g, h, x + dx - 5, top - 24, 10, 14);
+    }
+    icing(g, x - w / 2 - 4, x + w / 2 + 4, top + 3);
+    grid(g, h, x, top + 6, w, base - 34, 3, 3);
+    el('path', { d: `M${x - w / 2 + 6} ${top + (ht - 34) * .68} H${x + w / 2 - 6}`, stroke: TRIM, 'stroke-width': 2.4 }, g);
+    door(g, x, base, 18, 28);
+  },
+  clock(g, h, x, base, w, ht) {
+    const top = base - ht, ct = top + w * .2;
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('rect', { x: x - w / 2 - 5, y: top - 6, width: w + 10, height: 8, fill: B2 }, g);
+    el('path', { d: `M${x - w / 2 - 4} ${top - 6} L${x} ${top - w * 1.5} L${x + w / 2 + 4} ${top - 6}Z`, fill: B2 }, g);
+    el('path', { d: `M${x} ${top - w * 1.5} V${top - w * 1.5 - 16}`, stroke: B2, 'stroke-width': 2.4 }, g);
+    star(g, x, top - w * 1.5 - 20, 6);
+    const cy = ct + w * .38, R = w * .34;
+    el('circle', { cx: x, cy, r: R, fill: '#fffdf4', stroke: '#e2b85a', 'stroke-width': 2 }, g);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; el('circle', { cx: x + Math.cos(a) * R * .78, cy: cy + Math.sin(a) * R * .78, r: 1.1, fill: '#b58a2c' }, g); }
+    el('path', { d: `M${x} ${cy} V${cy - R * .45}`, stroke: '#1b2340', 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+    const mh = el('path', { d: `M${x} ${cy} V${cy - R * .7}`, stroke: '#1b2340', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, g);
+    el('animateTransform', { attributeName: 'transform', type: 'rotate', from: `0 ${x} ${cy}`, to: `360 ${x} ${cy}`, dur: '30s', repeatCount: 'indefinite' }, mh);
+    icing(g, x - w / 2, x + w / 2, cy + R + 8, .45);
+    grid(g, h, x, cy + R + 14, w, base - 30, 1, 3, { arch: true, lit: true });
+    door(g, x, base, 16, 26);
+  },
+  church(g, h, x, base, w, ht) {
+    const top = base - ht, tw = w * .34, tx = x - w / 2 + tw / 2;
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('path', { d: `M${x - w / 2 + tw - 4} ${top + 2} L${x + tw / 2} ${top - ht * .55} L${x + w / 2 + 8} ${top + 2}Z`, fill: B2 }, g);
+    icing(g, x - w / 2 + tw, x + w / 2 + 4, top + 3);
+    const tt = top - ht * .7;
+    el('rect', { x: tx - tw / 2, y: tt, width: tw, height: base - tt + 12, fill: B2 }, g);
+    el('path', { d: `M${tx - tw / 2 - 4} ${tt} L${tx} ${tt - tw * 2.2} L${tx + tw / 2 + 4} ${tt}Z`, fill: B2 }, g);
+    el('path', { d: `M${tx} ${tt - tw * 2.2} V${tt - tw * 2.2 - 14} M${tx - 5} ${tt - tw * 2.2 - 9} H${tx + 5}`, stroke: '#e2b85a', 'stroke-width': 2 }, g);
+    win(g, h, tx - 6, tt + 10, 12, 22, true, true);
+    el('circle', { cx: x + tw / 2, cy: top - ht * .2, r: 10, fill: '#ffd27a', opacity: .9, class: 'win lit' }, g);
+    el('path', { d: `M${x + tw / 2 - 10} ${top - ht * .2} H${x + tw / 2 + 10} M${x + tw / 2} ${top - ht * .2 - 10} V${top - ht * .2 + 10}`, stroke: B, 'stroke-width': 1.4 }, g);
+    grid(g, h, x + tw / 2, top + 8, w - tw, base - 4, 3, 1, { arch: true, lit: true, ww: 11 });
+    door(g, tx, base, 16, 28);
+  },
+  dome(g, h, x, base, w, ht) {
+    const top = base - ht;
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('rect', { x: x - w / 2 - 4, y: top - 8, width: w + 8, height: 10, fill: B2 }, g);
+    el('path', { d: `M${x - w / 2} ${top - 8} C ${x - w / 2} ${top - 8 - w * .55} ${x - 6} ${top - 8 - w * .62} ${x} ${top - 8 - w * 1.1} C ${x + 6} ${top - 8 - w * .62} ${x + w / 2} ${top - 8 - w * .55} ${x + w / 2} ${top - 8}Z`, fill: B2 }, g);
+    el('path', { d: `M${x - w * .3} ${top - 10} C ${x - w * .3} ${top - w * .5} ${x - 3} ${top - w * .6} ${x} ${top - 8 - w * 1.05} M${x + w * .3} ${top - 10} C ${x + w * .3} ${top - w * .5} ${x + 3} ${top - w * .6} ${x} ${top - 8 - w * 1.05}`, stroke: TRIM, 'stroke-width': 1.4, fill: 'none' }, g);
+    star(g, x, top - 8 - w * 1.1 - 8, 6);
+    icing(g, x - w / 2, x + w / 2, top + 4);
+    grid(g, h, x, top + 8, w, base - 30, 2, 3, { arch: true, lit: true });
+    door(g, x, base, 16, 26);
+  },
+  hall(g, h, x, base, w, ht) {
+    const top = base - ht;
+    chimney(g, h, x + w * .14, top - ht * .52, top + 6);
+    el('rect', { x: x - w / 2, y: top, width: w, height: ht + 12, fill: B }, g);
+    el('path', { d: `M${x - w / 2 - 6} ${top + 2} L${x - w / 2 + 18} ${top - ht * .34} H${x + w / 2 - 18} L${x + w / 2 + 6} ${top + 2}Z`, fill: B2 }, g);
+    icing(g, x - w / 2 + 18, x + w / 2 - 18, top - ht * .34, -.6);
+    for (const sx of [-1, 1]) {
+      const tx = x + sx * (w / 2 - 6);
+      el('rect', { x: tx - 12, y: top - 30, width: 24, height: ht + 42, fill: B2 }, g);
+      el('path', { d: `M${tx - 15} ${top - 30} L${tx} ${top - 72} L${tx + 15} ${top - 30}Z`, fill: B2 }, g);
+      star(g, tx, top - 78, 4.5);
+      win(g, h, tx - 5, top - 18, 10, 16, true);
+    }
+    win(g, h, x - 16, top + 10, 32, 40, true);
+    grid(g, h, x, top + ht * .66, w - 50, base - 4, 4, 1, { ww: 9 });
+    door(g, x, base, 22, 30);
+  },
+};
+const VILLAGE = [
+  ['stepped', 64, 92, 112], ['cottage', 172, 100, 76], ['clock', 268, 58, 200], ['townhouse', 360, 92, 134],
+  ['bell', 466, 84, 104], ['cottage', 572, 86, 66], ['church', 1012, 118, 98], ['stepped', 1120, 86, 124],
+  ['dome', 1212, 64, 160], ['hall', 1320, 136, 92], ['townhouse', 1440, 90, 120], ['bell', 1546, 80, 100],
+];
+for (const [kind, x, w, ht] of VILLAGE) {
+  const base = yOn(midPath, x) + 8;
+  const g = el('g', { filter: 'url(#paper)' }, midG);
+  const h = { x, wins: [], chimney: null };
+  BUILD[kind](g, h, x, base, w, ht);
+  if (h.chimney) { h.smoke = el('g', {}, skyG); HOUSES.push(h); }
+}
+for (const [x, s, k] of [[18, .62, 'cypress'], [118, .5, 'bush'], [318, .55, 'round'], [520, .5, 'cypress'], [640, .7, 'xmas'], [700, .48, 'pine'], [905, .5, 'bush'], [950, .66, 'pine'], [1168, .5, 'cypress'], [1262, .5, 'round'], [1385, .44, 'bush'], [1494, .56, 'cypress'], [1590, .6, 'pine']])
+  tree(midG, x, yOn(midPath, x) + 12, s, '#f7f8fb', 'url(#paper)', k);
+
+// 앞 언덕과 나무, 가로등
 const frontPath = el('path', { d: 'M-60 812 Q 380 752 800 786 T 1700 772 V950 H-60Z', fill: P.front, filter: 'url(#paper)' }, frontG);
-for (const [x, s] of [[70, 1.15], [180, .8], [1420, .9], [1530, 1.2], [640, .55], [975, .6]])
-  tree(frontG, x, yOn(frontPath, x) + 14, s, '#ffffff', 'url(#paper)');
+for (const [x, s, k] of [[60, 1.15, 'xmas'], [170, .8, 'round'], [250, .6, 'bush'], [640, .55, 'pine'], [975, .6, 'cypress'], [1340, .6, 'bush'], [1430, .9, 'pine'], [1540, 1.2, 'xmas']])
+  tree(frontG, x, yOn(frontPath, x) + 14, s, '#ffffff', 'url(#paper)', k);
+for (const x of [430, 1180]) {
+  const base = yOn(frontPath, x) + 10;
+  const g = el('g', { filter: 'url(#paperSoft)' }, frontG);
+  el('circle', { cx: x, cy: base - 96, r: 26, fill: '#ffd98a', opacity: .28, filter: 'url(#glow)' }, g);
+  el('path', { d: `M${x} ${base} V${base - 84} M${x - 8} ${base} H${x + 8}`, stroke: '#ffffff', 'stroke-width': 4 }, g);
+  el('path', { d: `M${x - 9} ${base - 84} H${x + 9} L${x + 7} ${base - 106} H${x - 7}Z`, fill: '#ffe2a0' }, g);
+  el('path', { d: `M${x - 11} ${base - 106} H${x + 11} L${x} ${base - 116}Z`, fill: '#ffffff' }, g);
+}
 
 // ---------------------------------------------------------------- 금빛 선물
 const giftBaseY = yOn(frontPath, 800) + 6;
@@ -565,6 +772,7 @@ function frame(now) {
     pmx += (mx - pmx) * .05; pmy += (my - pmy) * .05;
     for (const l of layers) { const d = +l.dataset.depth; l.setAttribute('transform', `translate(${-pmx * 30 * d} ${-pmy * 12 * d})`); }
 
+    wheelFrame(t);
     // 산타
     santaT += dt;
     const s = santaAt(santaT);
@@ -612,7 +820,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-// ---------------------------------------------------------------- 선물 열기 → 추억 공장
+// ---------------------------------------------------------------- 선물 열기 → 선물 공장
 const factory = document.getElementById('factory');
 const fsvg = document.getElementById('fsvg');
 let factoryOpen = false, factoryBuilt = false, opening = false;
@@ -638,7 +846,7 @@ async function openGift() {
     boxL.setAttribute('transform', `rotate(${-88 * e} -60 0)`);
     boxR.setAttribute('transform', `rotate(${88 * e} 60 0)`);
   }, easeOut);
-  // 4. 상자 속에서 공장이 펼쳐짐
+  // 4. 상자 속에서 선물 공장이 펼쳐짐
   const r = gift.getBoundingClientRect();
   factory.style.setProperty('--cx', (r.left + r.width / 2) + 'px');
   factory.style.setProperty('--cy', (r.bottom - 40) + 'px');
@@ -693,7 +901,7 @@ function buildFactory() {
     for (let i = 0; i < 14; i++) el('circle', { cx: x - 60 + Math.random() * 120, cy: 190 + Math.random() * 260, r: rand(.6, 1.8), fill: i % 4 ? '#fff' : '#ffe3a0', opacity: rand(.5, 1) }, back);
     el('path', { d: `M${x - 70} 470 V250 a70 70 0 0 1 140 0 V470Z M${x} 180 V470 M${x - 70} 340 H${x + 70}`, fill: 'none', stroke: '#fffdf6', 'stroke-width': 8 }, back);
   }
-  // 기억 선반 (장식)
+  // 선물 선반 (장식)
   const shelves = el('g', { class: 'fade', style: '--d:.7s', opacity: .9 }, g);
   for (const [x0, y0] of [[470, 150], [1010, 150]]) {
     for (let row = 0; row < 2; row++) {
@@ -701,7 +909,8 @@ function buildFactory() {
       el('rect', { x: x0, y: y + 14, width: 130, height: 5, fill: '#e7dcc0' }, shelves);
       for (let i = 0; i < 7; i++) {
         const k = Object.keys(SERIES)[(i + row) % 3];
-        el('circle', { cx: x0 + 12 + i * 18, cy: y + 5, r: 7, fill: `url(#orb-${k})`, opacity: .55 }, shelves);
+        el('rect', { x: x0 + 5 + i * 18, y: y - 2, width: 13, height: 15, rx: 1, fill: `url(#orb-${k})`, opacity: .6 }, shelves);
+        el('path', { d: `M${x0 + 11.5 + i * 18} ${y - 2} V${y + 13} M${x0 + 5 + i * 18} ${y + 3} H${x0 + 18 + i * 18}`, stroke: '#fff', 'stroke-width': 1.6, opacity: .8 }, shelves);
       }
     }
   }
@@ -709,7 +918,7 @@ function buildFactory() {
   el('rect', { x: -400, y: FLOOR, width: 2400, height: 200, fill: '#fffdf8', filter: 'url(#fp)' }, g);
   el('path', { d: `M-400 ${FLOOR} H2000`, stroke: '#eadfc4', 'stroke-width': 2 }, g);
 
-  // 가운데 탑: 추억 저장소
+  // 가운데 탑: 선물 창고
   const tower = el('g', { class: 'pop', style: '--d:.25s', filter: 'url(#fp)' }, g);
   el('rect', { x: 700, y: 300, width: 200, height: FLOOR - 300, fill: '#fffefb' }, tower);
   el('path', { d: 'M684 304 L800 170 L916 304Z', fill: '#ffffff' }, tower);
@@ -720,9 +929,9 @@ function buildFactory() {
   el('rect', { x: 886, y: 616, width: 28, height: 48, rx: 4, fill: '#f2ead6' }, tower);
   el('rect', { x: 686, y: 748, width: 28, height: 40, rx: 4, fill: '#f2ead6' }, tower);
   el('path', { d: 'M760 812 V720 a40 40 0 0 1 80 0 V812Z', fill: '#f4ecd8' }, tower);
-  const tl = el('text', { x: 800, y: 530, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#1b2340', 'letter-spacing': '1' }, tower); tl.textContent = '추억 저장소';
+  const tl = el('text', { x: 800, y: 530, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#1b2340', 'letter-spacing': '1' }, tower); tl.textContent = '선물 창고';
   const tc = el('text', { x: 800, y: 556, 'text-anchor': 'middle', 'font-size': 12, fill: '#9a8a62', 'letter-spacing': '1.5' }, tower);
-  tc.textContent = `${POSTS.length} memories`; tower._count = tc;
+  tc.textContent = `${POSTS.length} gifts`; tower._count = tc;
   // 탑의 큰 톱니
   gearAt(g, 800, 400, 54, 12, 'gear', '.35s');
   gearAt(g, 846, 448, 22, 8, 'gear rev fast', '.4s');
@@ -767,7 +976,7 @@ function machine(parent, cx, key, d) {
   el('circle', { cx, cy: 660, r: 18, fill: s.color, opacity: .9 }, g);
   el('circle', { cx: cx - 5, cy: 655, r: 6, fill: '#fff', opacity: .7 }, g);
   for (let i = 0; i < 3; i++) el('rect', { x: cx - 50 + i * 36, y: 712, width: 28, height: 6, rx: 3, fill: i === 1 ? s.color : '#efe6cf' }, g);
-  const t = el('text', { x: cx, y: 770, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: '#6b6656' }, g); t.textContent = '기억 제조기';
+  const t = el('text', { x: cx, y: 770, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: '#6b6656' }, g); t.textContent = '선물 포장기';
   const smoke = el('g', { class: 'fade', style: '--d:1.2s' }, parent);
   for (let i = 0; i < 3; i++) {
     const c = el('circle', { class: 'puff', cx: cx + dir * 30, cy: 462, r: 10 + i * 2, fill: '#ffffff', stroke: '#efe6cf' }, smoke);
@@ -820,11 +1029,13 @@ function buildOrbs() {
     if (r.countText) r.countText.textContent = list.length + '편 · 눌러서 시리즈 보기';
     list.forEach((p, i) => {
       const g = el('g', { class: 'orb', tabindex: 0, role: 'link', 'aria-label': p.t }, r.orbLayer);
-      el('circle', { r: 16, fill: SERIES[r.key].color, opacity: .55, filter: 'url(#og)' }, g);
+      el('circle', { cy: -2, r: 17, fill: SERIES[r.key].color, opacity: .5, filter: 'url(#og)' }, g);
       const core = el('g', { class: 'core' }, g);
-      el('circle', { r: 12.5, fill: `url(#orb-${r.key})`, stroke: '#ffffff', 'stroke-width': 1.5 }, core);
-      el('ellipse', { cx: -4, cy: -5, rx: 4, ry: 2.6, fill: '#fff', opacity: .8, transform: 'rotate(-30 -4 -5)' }, core);
-      const n = el('text', { y: 4, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: '#ffffff' }, core);
+      el('rect', { x: -12, y: -7, width: 24, height: 19, rx: 2, fill: `url(#orb-${r.key})`, stroke: '#ffffff', 'stroke-width': 1.2 }, core);
+      el('rect', { x: -14, y: -13, width: 28, height: 7, rx: 1.5, fill: `url(#orb-${r.key})`, stroke: '#ffffff', 'stroke-width': 1.2 }, core);
+      el('path', { d: 'M0 -13 V-6', stroke: '#ffffff', 'stroke-width': 3 }, core);
+      el('path', { d: 'M0 -13 C -4 -22 -12 -20 -8 -14 Z M0 -13 C 4 -22 12 -20 8 -14 Z', fill: '#ffffff' }, core);
+      const n = el('text', { y: 6, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: '#ffffff' }, core);
       n.textContent = String(i + 1).padStart(2, '0');
       const o = { g, p, r, i };
       orbs.push(o);
@@ -840,7 +1051,7 @@ function buildOrbs() {
     });
   }
   const tower = fsvg.querySelector('.pop text + text');
-  if (tower) tower.textContent = `${POSTS.length} memories`;
+  if (tower) tower.textContent = `${POSTS.length} gifts`;
 }
 fsvg.addEventListener('click', () => { orbs.forEach(o => { if (o.pinned) { o.pinned = false; o.g.classList.remove('sel'); o.r.paused = false; } }); hideTip(); });
 
