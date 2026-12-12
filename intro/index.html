@@ -74,6 +74,10 @@
   @keyframes tw { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
   #giftLabel { animation: bob 2.4s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translateY(-5px); } }
+  .nose { animation: nose 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes nose { 0%, 100% { opacity: .55; transform: scale(.75); } 50% { opacity: 1; transform: scale(1.25); } }
+  .nose-star { animation: noseStar 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes noseStar { 0%, 60%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 75% { opacity: 1; transform: scale(1) rotate(45deg); } }
   .win { transition: fill .8s ease; }
   .win.lit { fill: #ffd27a; }
 
@@ -173,6 +177,7 @@
     <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
       <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
+    <radialGradient id="noseGlow"><stop offset="0" stop-color="#ff5a5a" stop-opacity=".95"/><stop offset=".35" stop-color="#ff5a5a" stop-opacity=".5"/><stop offset="1" stop-color="#ff5a5a" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonGlow"><stop offset="0" stop-color="#fffbe9" stop-opacity=".55"/><stop offset="1" stop-color="#fffbe9" stop-opacity="0"/></radialGradient>
     <radialGradient id="haloG"><stop offset="0" stop-color="#ffe7a3" stop-opacity=".95"/><stop offset=".45" stop-color="#f5c862" stop-opacity=".45"/><stop offset="1" stop-color="#f5c862" stop-opacity="0"/></radialGradient>
     <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".5" stop-color="#e6bd5e"/><stop offset="1" stop-color="#c8963a"/></linearGradient>
@@ -649,68 +654,25 @@ lab.textContent = 'open me';
 // ---------------------------------------------------------------- 산타와 루돌프
 let santaDeer = [];
 const santa = el('g', { id: 'santa', class: 'clickable', tabindex: 0, role: 'button', 'aria-label': '산타 (누르면 선물이 쏟아져요)' }, skyG);
-const sInner = el('g', { filter: 'url(#paper)' }, santa);
-(function drawSanta(g) {
-  const W = '#ffffff', L = '#d5dae8', GOLD = '#e2b85a';
-  // 루돌프 넷: 한 줄로 날며 조금씩 높아진다. 맨 앞이 빨간 코.
-  const DEER = [[150, 2], [206, -5], [262, -12], [318, -19]];
-  // 고삐: 산타 손에서 사슴들까지
-  el('path', { d: `M92 -4 Q 150 -18 ${DEER[3][0] + 34} ${DEER[3][1] - 10}`, stroke: GOLD, 'stroke-width': 1.2, fill: 'none' }, g);
-  el('path', { d: `M116 14 ${DEER.map(([x, y]) => `L${x + 16} ${y + 2}`).join(' ')}`, stroke: GOLD, 'stroke-width': 1.6, fill: 'none' }, g);
-  santaDeer = [];
-  DEER.forEach(([ox, oy], i) => {
-    const r = el('g', { transform: `translate(${ox} ${oy}) scale(.86)` }, g);
-    const legs = (pivot, a, b) => {
-      const lg = el('g', {}, r);
-      el('path', { d: a, stroke: W, 'stroke-width': 3.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, lg);
-      el('path', { d: b, stroke: W, 'stroke-width': 3.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, lg);
-      return lg;
-    };
-    const back = legs([-18, 4], 'M-18 4 L -32 12 L -44 9', 'M-13 6 L -25 17 L -37 18');
-    const front = legs([18, 4], 'M18 4 L 31 12 L 40 6', 'M13 6 L 24 18 L 34 16');
-    el('path', { d: 'M-26 0 C -26 -10 -12 -14 4 -13 C 16 -12 24 -10 28 -4 C 31 2 26 8 16 9 C 4 11 -14 11 -22 7 C -27 5 -27 3 -26 0Z', fill: W }, r);
-    el('path', { d: 'M-27 -2 l-7 -5 l2 8z', fill: W }, r);
-    el('path', { d: 'M17 -10 C 23 -18 29 -26 35 -31 L 42 -28 C 38 -22 32 -12 28 -2Z', fill: W }, r);
-    el('path', { d: 'M33 -32 C 37 -37 44 -36 50 -32 C 54 -30 55 -27 52 -25.5 C 47 -24.5 42 -25.5 38 -24.5 C 34 -24 31 -28 33 -32Z', fill: W }, r);
-    el('path', { d: 'M35 -32 l-8 -3 l5 6z', fill: W }, r);
-    el('path', { d: 'M37 -34 C 35 -42 31 -48 24 -52 M32 -44 L 25 -45 M29 -49 L 31 -56 M42 -34 C 44 -44 48 -50 55 -54 M46 -44 L 53 -42 M51 -50 L 49 -57', stroke: W, 'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none' }, r);
-    el('path', { d: 'M20 -6 Q 24 2 18 8', stroke: GOLD, 'stroke-width': 2, fill: 'none' }, r);
-    el('circle', { cx: 21, cy: 2, r: 1.8, fill: GOLD }, r);
-    if (i === DEER.length - 1) el('circle', { cx: 53, cy: -27, r: 3.4, fill: '#ff6b6b', filter: 'url(#glow)' }, r);
-    santaDeer.push({ front, back, p: i * .7 });
-  });
-  // 썰매 날: 앞뒤가 동그랗게 말린다
-  el('path', { d: 'M-10 34 C -16 36 -14 44 -6 44 L 110 44 C 124 44 130 36 126 28 C 123 22 115 25 118 31', stroke: W, 'stroke-width': 3.2, fill: 'none', 'stroke-linecap': 'round' }, g);
-  el('path', { d: 'M14 32 L 10 44 M42 32 V44 M72 32 V44 M98 28 L 104 44', stroke: W, 'stroke-width': 2.6 }, g);
-  // 선물 자루와 삐져나온 선물
-  el('rect', { x: 6, y: -50, width: 12, height: 12, rx: 1, fill: W, transform: 'rotate(-12 12 -44)' }, g);
-  el('path', { d: 'M12 -50 V-38 M6 -44 H18', stroke: GOLD, 'stroke-width': 1.6, transform: 'rotate(-12 12 -44)' }, g);
-  el('rect', { x: 19, y: -54, width: 10, height: 10, rx: 1, fill: W, transform: 'rotate(14 24 -49)' }, g);
-  el('path', { d: 'M24 -54 V-44 M19 -49 H29', stroke: '#ef8f9f', 'stroke-width': 1.4, transform: 'rotate(14 24 -49)' }, g);
-  el('path', { d: 'M2 -6 C -4 -30 10 -42 22 -40 C 36 -38 40 -22 34 -6Z', fill: W }, g);
-  el('path', { d: 'M10 -38 Q 20 -33 30 -37', stroke: L, 'stroke-width': 1.6, fill: 'none' }, g);
-  // 산타: 몸, 허리띠, 수염, 모자, 고삐를 쥔 팔
-  el('path', { d: 'M36 12 C 34 -8 42 -20 55 -20 C 67 -20 73 -10 73 12Z', fill: W }, g);
-  el('path', { d: 'M38 0 H72', stroke: L, 'stroke-width': 2.2 }, g);
-  el('rect', { x: 52, y: -3, width: 6, height: 6, rx: 1, fill: 'none', stroke: GOLD, 'stroke-width': 1.4 }, g);
-  el('circle', { cx: 57, cy: -28, r: 8.5, fill: W }, g);
-  el('path', { d: 'M49 -27 C 48 -14 55 -9 61 -11 C 67 -13 67 -22 65 -27 C 61 -23 53 -23 49 -27Z', fill: W, stroke: L, 'stroke-width': 1 }, g);
-  el('path', { d: 'M48 -31 C 48 -43 58 -47 66 -41 C 72 -37 76 -33 81 -35 L 79 -29 C 73 -31 67 -33 65 -31Z', fill: W }, g);
-  el('path', { d: 'M47 -31 Q 57 -36 67 -31', stroke: L, 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' }, g);
-  el('circle', { cx: 81, cy: -33, r: 3.6, fill: W }, g);
-  el('path', { d: 'M64 -13 C 74 -11 81 -8 89 -4', stroke: W, 'stroke-width': 7, 'stroke-linecap': 'round', fill: 'none' }, g);
-  el('path', { d: 'M82 -8 l3 6', stroke: L, 'stroke-width': 1.6 }, g);
-  el('circle', { cx: 91, cy: -3, r: 4.6, fill: W }, g);
-  // 썰매 몸통: 뒤는 높은 등받이, 앞은 말린 장식
-  el('path', { d: 'M2 -12 C 2 -20 14 -20 16 -12 L 18 10 L 84 10 C 96 10 100 0 100 -8 C 100 -20 114 -22 118 -14 C 121 -8 116 -2 110 -6 C 108 16 100 30 78 32 L 16 32 C 6 32 0 24 0 14Z', fill: W }, g);
-  el('path', { d: 'M24 22 C 34 14 46 28 56 20 C 64 14 72 24 66 28 M76 20 C 84 16 92 22 98 14', stroke: L, 'stroke-width': 1.5, fill: 'none' }, g);
-  el('path', { d: 'M6 14 C 6 22 10 28 18 28 L 76 28', stroke: GOLD, 'stroke-width': 1.2, fill: 'none' }, g);
-  el('circle', { cx: 112, cy: -13, r: 2.2, fill: GOLD }, g);
-})(sInner);
+const sInner = el('g', {}, santa);
+// 썰매와 루돌프는 참고 그림에서 오려 낸 이미지(santa-sleigh.webp). 달빛을 등진 것처럼 밝은 테두리를 두른다.
+// 이미지 1670×624를 가로 430으로 줄여 놓는다. 맨 앞 사슴 코는 이미지 안 (1668, 90).
+const SLEIGH = { x: -10, y: -120, w: 430, h: 160.7 };
+const sleighImg = el('image', { href: 'santa-sleigh.webp', x: SLEIGH.x, y: SLEIGH.y, width: SLEIGH.w, height: SLEIGH.h, preserveAspectRatio: 'xMidYMid meet' }, sInner);
+sleighImg.style.filter = 'drop-shadow(0 0 2px rgba(255, 236, 190, .9)) drop-shadow(0 0 10px rgba(255, 220, 150, .45))';
+{
+  // 루돌프 코: 반짝반짝
+  const nx = SLEIGH.x + 1668 / 1670 * SLEIGH.w, ny = SLEIGH.y + 90 / 624 * SLEIGH.h;
+  const nose = el('g', { class: 'nose' }, sInner);
+  el('circle', { cx: nx, cy: ny, r: 12, fill: 'url(#noseGlow)' }, nose);
+  el('circle', { cx: nx, cy: ny, r: 2.6, fill: '#ff4d4d' }, nose);
+  el('circle', { cx: nx - .8, cy: ny - .8, r: .9, fill: '#ffd6d6' }, nose);
+  const tw = el('path', { class: 'nose-star', d: `M${nx} ${ny - 9} L${nx + 1.4} ${ny - 1.4} L${nx + 9} ${ny} L${nx + 1.4} ${ny + 1.4} L${nx} ${ny + 9} L${nx - 1.4} ${ny + 1.4} L${nx - 9} ${ny} L${nx - 1.4} ${ny - 1.4}Z`, fill: '#fff0f0' }, nose);
+}
 const bubble = el('g', { opacity: 0 }, santa);
-el('rect', { x: 66, y: -96, width: 110, height: 34, rx: 17, fill: '#fff', filter: 'url(#paperSoft)' }, bubble);
-el('path', { d: 'M90 -63 L76 -48 L104 -63Z', fill: '#fff' }, bubble);
-const bt = el('text', { x: 121, y: -73, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#1b2340', 'font-family': 'Georgia, serif', 'font-style': 'italic' }, bubble);
+el('rect', { x: 26, y: -104, width: 110, height: 34, rx: 17, fill: '#fff', filter: 'url(#paperSoft)' }, bubble);
+el('path', { d: 'M52 -71 L42 -54 L70 -71Z', fill: '#fff' }, bubble);
+const bt = el('text', { x: 81, y: -81, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#1b2340', 'font-family': 'Georgia, serif', 'font-style': 'italic' }, bubble);
 bt.textContent = 'Ho ho ho!';
 
 // 산타 비행. 화면 비율에 따라 보이는 범위(viewBox)와 비행 경로가 바뀐다.
@@ -729,8 +691,8 @@ function layoutScene() {
   scene.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
   const tall = a < 1.3;
   X0 = VB.x - 340; X1 = VB.x + VB.w + 40; LOOP = (X1 - X0) / VX;
-  SKY_Y = tall ? Math.min(250, 900 - VB.h * .55) : 250;
-  SANTA_S = tall ? 1.2 + (1.3 - a) * .55 : 1.2;
+  SKY_Y = tall ? Math.min(270, 900 - VB.h * .5) : 275;
+  SANTA_S = tall ? (1.2 + (1.3 - a) * .55) * 1.15 : 1.45;
   const mx = tall ? VB.x + VB.w * .76 : 1300, my = tall ? VB.y + VB.h * .2 : 170;
   document.getElementById('moonPos').setAttribute('transform', `translate(${mx - 1300} ${my - 170})`);
 }
@@ -844,7 +806,7 @@ function frame(now) {
       d.front.setAttribute('transform', `rotate(${a} 18 4)`);
       d.back.setAttribute('transform', `rotate(${-a} -18 4)`);
     }
-    santa.setAttribute('transform', `translate(${s.x} ${s.y + hopY}) rotate(${wob} 160 10) scale(${SANTA_S})`);
+    santa.setAttribute('transform', `translate(${s.x} ${s.y + hopY}) rotate(${wob * .6} 200 -40) scale(${SANTA_S})`);
     // 집 위를 지날 때 선물 떨어뜨리기
     for (let i = 0; i < HOUSES.length; i++) {
       const h = HOUSES[i], key = s.loop + ':' + i;
