@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yujin Cha · Merry Christmas</title>
+<meta name="description" content="산타가 루돌프를 타고 집집마다 선물을 나눠 주는 밤. 금빛 선물을 열면 블로그 글이 굴러가는 추억 공장이 펼쳐집니다.">
+<link rel="stylesheet" href="../assets/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+  :root {
+    --paper: #fbfaf6;
+    --paper-2: #f1f2f7;
+    --ink: #1b2340;
+    --gold: #e2b85a;
+    --gold-hi: #f7e1a0;
+    --sky-0: #0c1330;
+    --sky-1: #1c2a55;
+    --sky-2: #46578a;
+    --sky-3: #a9b4d2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    color: var(--paper);
+    background: linear-gradient(180deg, var(--sky-0) 0%, var(--sky-1) 38%, var(--sky-2) 62%, var(--sky-3) 82%, #dfe4f0 100%);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #stars, #scene, #fx { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #stars { pointer-events: none; }
+  #fx { pointer-events: none; }
+  /* 종이 질감: 아주 옅은 노이즈를 곱하기로 얹는다 */
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 30; opacity: .07; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* 상단 문구 */
+  .title {
+    position: fixed; left: clamp(20px, 4vw, 56px); top: clamp(18px, 4vh, 44px); z-index: 10; pointer-events: none;
+    text-shadow: 0 2px 12px rgba(5, 10, 30, .5);
+  }
+  .title .eyebrow { font: italic 500 clamp(14px, 1.4vw, 18px)/1 Georgia, "Times New Roman", serif; letter-spacing: .18em; color: var(--gold-hi); }
+  .title h1 { margin: .35em 0 .2em; font: 700 clamp(30px, 4.2vw, 58px)/1.05 Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
+  .title p { margin: 0; font-size: clamp(13px, 1.1vw, 15px); opacity: .82; letter-spacing: .02em; }
+  .skip {
+    position: fixed; right: clamp(16px, 3vw, 40px); top: clamp(16px, 3.4vh, 40px); z-index: 10;
+    color: var(--paper); text-decoration: none; font-size: 14px; letter-spacing: .02em;
+    padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45);
+    background: rgba(255,255,255,.08); backdrop-filter: blur(6px); transition: background .2s;
+  }
+  .skip:hover { background: rgba(255,255,255,.2); }
+  .hint {
+    position: fixed; left: 50%; bottom: clamp(14px, 3vh, 30px); transform: translateX(-50%); z-index: 10;
+    color: #5a6280; font-size: 13px; letter-spacing: .04em; white-space: nowrap; pointer-events: none;
+    animation: hintIn 1s 2s both;
+  }
+  .hint b { color: #b58a2c; font-weight: 600; }
+  @keyframes hintIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+  /* 장면 */
+  #scene { z-index: 2; }
+  .sway { animation: sway 7s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  .sway.b { animation-duration: 8.5s; animation-delay: -3s; }
+  .sway.c { animation-duration: 6s; animation-delay: -1.5s; }
+  @keyframes sway { 0%, 100% { transform: rotate(-.35deg) translateY(0); } 50% { transform: rotate(.35deg) translateY(-1.5px); } }
+  .clickable { cursor: pointer; }
+  .clickable:focus { outline: none; }
+  .clickable:focus-visible { outline: 2px dashed var(--gold); outline-offset: 6px; }
+  #halo { animation: halo 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes halo { 0%, 100% { opacity: .65; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
+  .twinkle { animation: tw 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes tw { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+  #giftLabel { animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+  .win { transition: fill .8s ease; }
+  .win.lit { fill: #ffd27a; }
+
+  /* 추억 공장 */
+  #factory {
+    position: fixed; inset: 0; z-index: 20; visibility: hidden;
+    background: radial-gradient(ellipse at 50% 35%, #fffdf6 0%, #f6f1e4 55%, #ebe3cf 100%);
+    clip-path: circle(0px at var(--cx, 50%) var(--cy, 80%));
+    transition: clip-path 1.15s cubic-bezier(.7, 0, .2, 1), visibility 0s 1.15s;
+    color: var(--ink);
+  }
+  #factory.open { visibility: visible; clip-path: circle(150vmax at var(--cx, 50%) var(--cy, 80%)); transition: clip-path 1.15s cubic-bezier(.7, 0, .2, 1); }
+  #factory svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #factory .pop { transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 100%; transition: transform .75s cubic-bezier(.3, 1.55, .5, 1) var(--d, 0s); }
+  #factory.open .pop { transform: scaleY(1); }
+  #factory .fade { opacity: 0; transition: opacity .8s ease var(--d, 0s); }
+  #factory.open .fade { opacity: 1; }
+  .rail-base { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 1.6s cubic-bezier(.5, 0, .2, 1) var(--d, 0s); }
+  #factory.open .rail-base { stroke-dashoffset: 0; }
+  .rail-ties { animation: belt 1.2s linear infinite; }
+  @keyframes belt { to { stroke-dashoffset: -24; } }
+  .rail-hit { cursor: pointer; }
+  .rail-group:hover .rail-base, .rail-group.hot .rail-base { stroke: #fff6dc; }
+  .gear { transform-box: fill-box; transform-origin: 50% 50%; animation: spin 9s linear infinite; }
+  .gear.rev { animation-direction: reverse; animation-duration: 6s; }
+  .gear.fast { animation-duration: 4s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .orb { cursor: pointer; }
+  .orb .core { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: 50% 50%; }
+  .orb:hover .core, .orb.sel .core { transform: scale(1.6); }
+  .sign { cursor: pointer; }
+  .sign:hover rect.board { fill: #fff8e4; }
+  .puff { animation: puff 3.2s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes puff { 0% { opacity: 0; transform: translateY(0) scale(.4); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-70px) scale(1.4); } }
+
+  .f-head { position: absolute; left: clamp(18px, 3vw, 44px); top: clamp(14px, 3vh, 34px); z-index: 2; pointer-events: none; }
+  .f-head .eyebrow { font: italic 500 13px/1 Georgia, serif; letter-spacing: .2em; color: #b58a2c; }
+  .f-head h2 { margin: .4em 0 .25em; font: 700 clamp(22px, 2.6vw, 34px)/1.1 Georgia, serif; }
+  .f-head p { margin: 0; font-size: 14px; color: #6b6656; }
+  .f-btns { position: absolute; right: clamp(14px, 3vw, 40px); top: clamp(14px, 3vh, 34px); z-index: 2; display: flex; gap: 8px; }
+  .f-btns a, .f-btns button {
+    font: 500 14px/1 inherit; font-family: inherit; color: var(--ink); text-decoration: none; cursor: pointer;
+    padding: 10px 16px; border-radius: 999px; border: 1px solid #d9cfb6; background: #fffdf7;
+    box-shadow: 0 3px 0 #e6dcc4; transition: transform .15s, box-shadow .15s;
+  }
+  .f-btns a:hover, .f-btns button:hover { transform: translateY(-1px); box-shadow: 0 4px 0 #e6dcc4; }
+  .f-btns .primary { background: #1b2340; color: #fffdf7; border-color: #1b2340; box-shadow: 0 3px 0 #b58a2c; }
+
+  #tip {
+    position: fixed; z-index: 40; width: min(300px, 80vw); padding: 14px 16px 12px; border-radius: 10px;
+    background: #fffdf8; color: var(--ink); box-shadow: 0 10px 30px rgba(60, 45, 10, .18), 0 0 0 1px #eadfc4;
+    border-top: 4px solid var(--c, var(--gold)); pointer-events: none; opacity: 0; transform: translateY(6px);
+    transition: opacity .18s, transform .18s;
+  }
+  #tip.show { opacity: 1; transform: none; }
+  #tip.pinned { pointer-events: auto; }
+  #tip .s { font-size: 11px; letter-spacing: .08em; color: #9a8a62; margin-bottom: 4px; }
+  #tip .t { font-weight: 700; font-size: 15px; line-height: 1.35; }
+  #tip .d { font-size: 13px; line-height: 1.5; color: #5d5a50; margin-top: 6px; }
+  #tip a { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: #a87b1d; text-decoration: none; }
+  #tip .go { margin-top: 8px; font-size: 12px; color: #a87b1d; }
+
+  #flash { position: fixed; inset: 0; z-index: 50; background: #fffdf6; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+  #flash.on { opacity: 1; }
+
+  @media (max-width: 640px) {
+    .hint { font-size: 12px; }
+    .title p { display: none; }
+    .f-head p { display: none; }
+    .f-btns { top: auto; bottom: 22px; right: 50%; transform: translateX(50%); }
+    .skip { font-size: 12px; padding: 7px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-label="크리스마스 밤 마을">
+  <defs>
+    <filter id="paper" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#0a1230" flood-opacity=".32"/>
+    </filter>
+    <filter id="paperSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0a1230" flood-opacity=".22"/>
+    </filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="moonGlow"><stop offset="0" stop-color="#fffbe9" stop-opacity=".55"/><stop offset="1" stop-color="#fffbe9" stop-opacity="0"/></radialGradient>
+    <radialGradient id="haloG"><stop offset="0" stop-color="#ffe7a3" stop-opacity=".95"/><stop offset=".45" stop-color="#f5c862" stop-opacity=".45"/><stop offset="1" stop-color="#f5c862" stop-opacity="0"/></radialGradient>
+    <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".5" stop-color="#e6bd5e"/><stop offset="1" stop-color="#c8963a"/></linearGradient>
+    <linearGradient id="goldLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdeeb9"/><stop offset="1" stop-color="#dcae4f"/></linearGradient>
+    <linearGradient id="beamG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff1c4" stop-opacity=".95"/><stop offset="1" stop-color="#fff1c4" stop-opacity="0"/></linearGradient>
+  </defs>
+
+  <!-- 달 -->
+  <g id="moon" data-depth="0.15">
+    <circle cx="1300" cy="170" r="150" fill="url(#moonGlow)"/>
+    <circle cx="1300" cy="170" r="64" fill="#fbfaf2" filter="url(#paper)"/>
+    <circle cx="1278" cy="152" r="10" fill="#eceadf"/><circle cx="1322" cy="190" r="7" fill="#eceadf"/><circle cx="1312" cy="140" r="5" fill="#eceadf"/>
+  </g>
+
+  <g id="far" data-depth="0.3"><g class="sway b"></g></g>
+  <g id="sky" data-depth="0.5"></g>
+  <g id="mid" data-depth="0.6"><g class="sway"></g></g>
+  <g id="front" data-depth="0.9"><g class="sway c"></g></g>
+  <g id="rain" filter="url(#paperSoft)"></g>
+</svg>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="title">
+  <div class="eyebrow">MERRY CHRISTMAS</div>
+  <h1>Yujin Cha</h1>
+  <p>Designing data you can trust · Data &amp; MLOps</p>
+</header>
+<a class="skip" id="skip" href="/">블로그로 바로 가기 →</a>
+<div class="hint"><b>산타</b>를 눌러 보세요 · <b>금빛 선물</b>을 열어 보세요</div>
+
+<section id="factory" aria-label="추억 공장">
+  <div class="f-head">
+    <div class="eyebrow">YUJIN'S MEMORY FACTORY</div>
+    <h2>추억 공장</h2>
+    <p>레일 위를 굴러가는 구슬 하나하나가 글이에요. 구슬이나 레일을 눌러 보세요.</p>
+  </div>
+  <div class="f-btns">
+    <button type="button" id="closeFactory">← 밤하늘로</button>
+    <a class="primary" id="enterBlog" href="/">블로그 들어가기</a>
+  </div>
+  <svg id="fsvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet"></svg>
+</section>
+
+<div id="tip" role="tooltip"></div>
+<div id="flash"></div>
+
+<script>
+(() => {
+'use strict';
+
+// ---------------------------------------------------------------- 데이터
+// 글 목록. 사이트에서는 /assets/data/posts.json을 읽어 새 글을 반영하고, 못 읽으면 아래 목록을 쓴다.
+const FALLBACK = [{"s":"notes","t":"2023년 코드가 2026년에 깨지는 이유","d":"3장 실습 트러블슈팅: 고정해서 깨진 것과 고정 안 해서 깨진 것","u":"/posts/ch3-reproducibility/"},{"s":"mlops-drift","t":"MLOps 실습 시리즈를 시작하며","d":"드리프트 감시와 재학습 판단(6~7장), 탐지·추천 파이프라인(7~11장)까지 17편의 기록","u":"/posts/mlops-drift-00-intro/"},{"s":"mlops-drift","t":"AI와 일하면서 실력 지키기","d":"일하는 시간과 훈련하는 시간을 나눈다. 가설 먼저, 자동완성은 끄고","u":"/posts/mlops-drift-01-learning-with-ai/"},{"s":"mlops-drift","t":"BentoML로 모델 서빙하기","d":"요청 한 건은 14열인데 모델은 102열을 원한다","u":"/posts/mlops-drift-02-bentoml-serving/"},{"s":"mlops-drift","t":"드리프트는 어떻게 판정될까","d":"열 단위 판정과 데이터셋 단위 판정, 그리고 시끄러운 열 하나","u":"/posts/mlops-drift-03-how-drift-is-judged/"},{"s":"mlops-drift","t":"드리프트 경보는 모델 고장이 아니다","d":"예측이 0%가 됐는데 정확도는 99%였다","u":"/posts/mlops-drift-04-drift-is-not-failure/"},{"s":"mlops-drift","t":"경보가 울리면 재학습? 판정 기준부터","d":"판정 기준 하나 바꾼 효과가 재학습의 수십 배였다","u":"/posts/mlops-drift-05-threshold-before-retrain/"},{"s":"mlops-drift","t":"지연 라벨을 위한 서빙 로그 설계","d":"연결할 키가 없으면 평가 자체가 불가능하다","u":"/posts/mlops-drift-06-logging-for-delayed-labels/"},{"s":"mlops-drift","t":"판정 규칙이 6일 내내 틀렸다","d":"지표가 고객층 변화를 성능 저하로 착각했다","u":"/posts/mlops-drift-07-judge-rule-failed/"},{"s":"mlops-drift","t":"KFP 파이프라인 준비하기","d":"MLflow를 클러스터에 설치하고, 컴포넌트끼리 데이터를 주고받는 법","u":"/posts/mlops-drift-08-kfp-pipeline-prep/"},{"s":"mlops-drift","t":"Kubeflow 노트북 설정 세 가지","d":"PodDefault는 넣어주고, 어피니티는 끌어당기고, 톨러레이션은 통과시킨다","u":"/posts/mlops-drift-09-kubeflow-notebook-settings/"},{"s":"mlops-drift","t":"KFP로 판단 파이프라인 돌려보기","d":"경보 뒤 네 갈래 분기. 사람이 판단할 곳은 남겨둔다","u":"/posts/mlops-drift-10-kfp-pipeline-run/"},{"s":"llmops-assistant","t":"LLMOps 구축기 0. 블로그에 AI 비서를 달았다","d":"무엇을 만들었고, 왜 이렇게 만들었는지. 시리즈 지도","u":"/posts/llmops-00-overview/"},{"s":"llmops-assistant","t":"LLMOps 구축기 1. 코드보다 보안 원칙을 먼저 썼다","d":"공개 입력창 + LLM의 위협 세 가지와, 단계마다 점검한 네 가지","u":"/posts/llmops-01-security-principles/"},{"s":"llmops-assistant","t":"LLMOps 구축기 2. 공개 2주가 지난 버전만 쓴다","d":"lockfile·해시·대기 기간·스캐너로 의존성을 묶어 둔 방법과, 그래도 걸린 것들","u":"/posts/llmops-02-supply-chain/"},{"s":"llmops-assistant","t":"LLMOps 구축기 3. 블로그 전문을 매번 넣고, 링크는 코드가 만든다","d":"얇은 어댑터, 단락 id 코퍼스, 그리고 RAG 대신 전문을 넣은 이유","u":"/posts/llmops-03-adapter-corpus/"},{"s":"llmops-assistant","t":"LLMOps 구축기 4. 한국어에서 개인정보 가림이 샜다","d":"입력 가림과 출력 가드를 만들고, 두 언어로 옮기다 구멍을 찾은 이야기","u":"/posts/llmops-04-guardrails/"},{"s":"llmops-assistant","t":"LLMOps 구축기 5. 점수는 실행마다 9%p 흔들린다","d":"정답 세트로 OpenAI와 Gemini를 비교하고, 한 번 돌린 점수를 믿지 않게 된 과정","u":"/posts/llmops-05-evaluation/"},{"s":"llmops-assistant","t":"LLMOps 구축기 6. Worker를 권한별로 셋으로 나눴다","d":"Cloudflare에 게이트웨이를 올리며 한 설정과, 설정에서 막힌 곳들","u":"/posts/llmops-06-gateway/"},{"s":"llmops-assistant","t":"LLMOps 구축기 7. 하루 상한은 숫자로 계산했어야 했다","d":"운영 대시보드를 잠그는 법과, 크레딧이 바닥나 서비스가 멈춘 날","u":"/posts/llmops-07-operations-cost/"},{"s":"llmops-assistant","t":"LLMOps 구축기 8. 검사 도구도 검사해야 한다 (그리고 회고)","d":"품질 회귀 감시를 일부러 속여 본 결과와, 프로젝트 전체 회고","u":"/posts/llmops-08-regression-retro/"},{"s":"llmops-assistant","t":"LLMOps 구축기 9. [유지보수] 글이 늘자 전문 넣기를 그만뒀다","d":"캐시가 식으면 질문당 1센트. 블록 DB를 블로그 빌드가 만들게 하고, 검색한 블록만 넣었다","u":"/posts/llmops-09-block-retrieval/"},{"s":"llmops-assistant","t":"LLMOps 구축기 10. [유지보수] 짧게 쓰라니 더 오래 생각했다","d":"출력 토큰을 줄이려고 답 길이를 제한했더니 추론 토큰이 늘었다. 그리고 검증 비용에 대한 결정","u":"/posts/llmops-10-output-tokens/"},{"s":"llmops-assistant","t":"LLMOps 구축기 11. [유지보수] 대화를 기억하게 하되, 기록은 믿지 않는다","d":"후속 질문을 이해하도록 이전 대화를 넣으면서, 위조된 기록과 캐시 순서를 다룬 방법","u":"/posts/llmops-11-conversation/"},{"s":"llmops-assistant","t":"LLMOps 구축기 12. [유지보수] 블로그가 원본 파일로 보였다","d":"배포가 두 개 경쟁하던 문제와, 고친 코드가 화면에 안 나오던 브라우저 캐시 문제","u":"/posts/llmops-12-deploy-race/"},{"s":"llmops-assistant","t":"LLMOps 구축기 부록. 용어집","d":"시리즈에 나온 용어를 한 줄씩. 괄호 안은 처음 나온 편","u":"/posts/llmops-99-glossary/"},{"s":"mlops-drift","t":"7~11장 실습을 한 번에 돌려 봤다","d":"객체 탐지와 영화 추천, 파이프라인 두 벌을 노트북 한 대에서. 13번 실행해 5번 성공한 기록","u":"/posts/mlops-lab-00-overview/"},{"s":"mlops-drift","t":"7장. 컴포넌트와 아티팩트부터 다시","d":"KFP에서 단계 사이에 값을 넘기는 두 가지 방법, 그리고 책 코드에 숨어 있던 이미지·라벨 어긋남","u":"/posts/mlops-lab-01-kfp-data-passing/"},{"s":"mlops-drift","t":"8장. 학습 파이프라인이 네 번 죽었다","d":"없어진 패키지, 이름이 겹친 폴더, 메모리 부족. 그리고 라벨 어긋남은 학습이 아니라 평가를 망가뜨렸다","u":"/posts/mlops-lab-02-yolo-training-pipeline/"},{"s":"mlops-drift","t":"9장. 탐지 모델을 BentoML로 서빙","d":"메서드 이름 하나로 500, 첫 요청 34초. 서빙 코드도 라이브러리 버전에 묶여 있다","u":"/posts/mlops-lab-03-yolo-bentoml-serving/"},{"s":"mlops-drift","t":"10장. 추천 파이프라인, 두 번째 실행에서 깨지는 코드","d":"여섯 번 돌려 두 번 성공. 처음에만 되는 코드와, 기본값에 기대는 코드","u":"/posts/mlops-lab-04-recommender-pipeline/"},{"s":"mlops-drift","t":"11장. 추천 서빙, 드리프트, 설명 가능성","d":"추천 500개 중 실제 영화는 29개. 드리프트 점수는 데이터가 아니라 난수 시드를 재고 있었다","u":"/posts/mlops-lab-05-serving-drift-explain/"}];
+const SERIES = {
+  'mlops-drift':      { name: 'MLOps 실습 시리즈', color: '#e2b85a', hi: '#fff1c2', lo: '#b8862a', href: '/series/#mlops-drift' },
+  'llmops-assistant': { name: 'LLMOps 구축기',     color: '#86a9e8', hi: '#e6efff', lo: '#4d6fb3', href: '/series/#llmops-assistant' },
+  'notes':            { name: '실습 노트',         color: '#eba3b4', hi: '#ffe8ee', lo: '#c06a80', href: null },
+};
+const ONSITE = /(^|\.)github\.io$/.test(location.hostname);
+// 사이트 밖(로컬 미리보기 등)에서 열면 링크는 실제 블로그 주소로 간다.
+const href = (u) => (ONSITE ? '' : 'https://chayujin-kr.github.io') + u;
+document.getElementById('skip').href = href('/');
+document.getElementById('enterBlog').href = href('/');
+
+let POSTS = FALLBACK.slice();
+if (ONSITE) {
+  fetch('/assets/data/posts.json').then(r => r.json()).then(list => {
+    const desc = Object.fromEntries(FALLBACK.map(p => [p.u, p.d]));
+    POSTS = list.slice().reverse().map(p => ({ s: p.series || 'notes', t: p.title, d: desc[p.url] || '', u: p.url }));
+    if (factoryBuilt) buildOrbs();
+  }).catch(() => {});
+}
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canHover = matchMedia('(hover: hover)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const rand = (a, b) => a + Math.random() * (b - a);
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const tween = (ms, fn, ease = easeInOut) => new Promise(res => {
+  const t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / ms);
+    fn(ease(p), p);
+    p < 1 ? requestAnimationFrame(step) : res();
+  };
+  requestAnimationFrame(step);
+});
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------------------------------------------------------------- 별·눈 (캔버스)
+const sc = document.getElementById('stars'), sx = sc.getContext('2d');
+const fc = document.getElementById('fx'), fx = fc.getContext('2d');
+let W = 0, H = 0, DPR = 1, stars = [], flakes = [], shooting = null, sparks = [];
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  for (const c of [sc, fc]) { c.width = W * DPR; c.height = H * DPR; }
+  sx.setTransform(DPR, 0, 0, DPR, 0, 0); fx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const n = Math.round(W * H / 4200);
+  stars = Array.from({ length: n }, () => ({
+    x: Math.random() * W, y: Math.pow(Math.random(), 1.6) * H * .72, r: rand(.4, 1.5),
+    p: rand(0, Math.PI * 2), s: rand(.6, 2.4), gold: Math.random() < .12, cross: Math.random() < .06,
+  }));
+  flakes = Array.from({ length: reduce ? 0 : Math.round(W / 14) }, () => newFlake(true));
+}
+function newFlake(any) {
+  return { x: Math.random() * W, y: any ? Math.random() * H : -10, r: rand(.8, 2.6), v: rand(14, 40), w: rand(.3, 1.2), p: rand(0, 6.28) };
+}
+addEventListener('resize', resize); resize();
+
+function drawSky(t, dt) {
+  sx.clearRect(0, 0, W, H);
+  for (const s of stars) {
+    const a = .35 + .65 * Math.pow((Math.sin(t * s.s + s.p) + 1) / 2, 2);
+    sx.globalAlpha = a;
+    sx.fillStyle = s.gold ? '#ffe3a0' : '#ffffff';
+    sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 6.283); sx.fill();
+    if (s.cross && a > .7) {
+      sx.strokeStyle = sx.fillStyle; sx.lineWidth = .7; sx.globalAlpha = (a - .7) * 3;
+      const L = s.r * 6;
+      sx.beginPath(); sx.moveTo(s.x - L, s.y); sx.lineTo(s.x + L, s.y); sx.moveTo(s.x, s.y - L); sx.lineTo(s.x, s.y + L); sx.stroke();
+    }
+  }
+  // 별똥별
+  if (!shooting && Math.random() < dt * .08 && !reduce) shooting = { x: rand(W * .1, W * .7), y: rand(20, H * .3), vx: rand(500, 800), vy: rand(150, 260), life: 1 };
+  if (shooting) {
+    const s = shooting; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt * 1.2;
+    const g = sx.createLinearGradient(s.x, s.y, s.x - s.vx * .18, s.y - s.vy * .18);
+    g.addColorStop(0, 'rgba(255,255,255,' + Math.max(0, s.life) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    sx.globalAlpha = 1; sx.strokeStyle = g; sx.lineWidth = 1.6;
+    sx.beginPath(); sx.moveTo(s.x, s.y); sx.lineTo(s.x - s.vx * .18, s.y - s.vy * .18); sx.stroke();
+    if (s.life <= 0) shooting = null;
+  }
+  sx.globalAlpha = 1;
+}
+function drawFx(t, dt) {
+  fx.clearRect(0, 0, W, H);
+  fx.fillStyle = '#fff';
+  for (const f of flakes) {
+    f.y += f.v * dt; f.x += Math.sin(t * f.w + f.p) * 12 * dt;
+    if (f.y > H + 10) Object.assign(f, newFlake(false));
+    fx.globalAlpha = .75; fx.beginPath(); fx.arc(f.x, f.y, f.r, 0, 6.283); fx.fill();
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 260 * dt; s.vx *= .985; s.life -= dt / s.ttl;
+    if (s.life <= 0) { sparks.splice(i, 1); continue; }
+    fx.globalAlpha = Math.min(1, s.life * 1.5);
+    fx.fillStyle = s.c;
+    const r = s.r * (.5 + s.life * .5);
+    fx.beginPath(); fx.moveTo(s.x, s.y - r * 2); fx.lineTo(s.x + r * .5, s.y - r * .5); fx.lineTo(s.x + r * 2, s.y); fx.lineTo(s.x + r * .5, s.y + r * .5);
+    fx.lineTo(s.x, s.y + r * 2); fx.lineTo(s.x - r * .5, s.y + r * .5); fx.lineTo(s.x - r * 2, s.y); fx.lineTo(s.x - r * .5, s.y - r * .5); fx.closePath(); fx.fill();
+  }
+  fx.globalAlpha = 1;
+}
+function burst(x, y, n, colors = ['#ffe3a0', '#fff6d8', '#f2c25c'], speed = 340) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), v = rand(.25, 1) * speed;
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * .4, r: rand(1.5, 4), life: 1, ttl: rand(.7, 1.5), c: colors[i % colors.length] });
+  }
+}
+
+// ---------------------------------------------------------------- 장면 (종이 레이어)
+const scene = document.getElementById('scene');
+const farG = document.querySelector('#far .sway');
+const midG = document.querySelector('#mid .sway');
+const frontG = document.querySelector('#front .sway');
+const skyG = document.getElementById('sky');
+const rainG = document.getElementById('rain');
+
+const P = { far: '#e3e7f2', mid: '#f1f3f9', front: '#fdfdfb' };
+const farPath = el('path', { d: 'M-60 650 Q 160 560 400 615 T 860 595 T 1320 605 T 1700 575 V950 H-60Z', fill: P.far, filter: 'url(#paper)' }, farG);
+const midPath = el('path', { d: 'M-60 712 Q 280 640 600 690 T 1220 676 T 1700 696 V950 H-60Z', fill: P.mid, filter: 'url(#paper)' }, midG);
+
+// 먼 산 위 작은 나무들
+function tree(parent, x, base, s, fill, filt = 'url(#paperSoft)') {
+  const g = el('g', { transform: `translate(${x} ${base}) scale(${s})`, filter: filt }, parent);
+  el('rect', { x: -4, y: -12, width: 8, height: 14, fill }, g);
+  el('path', { d: 'M0 -110 L26 -64 L14 -64 L36 -30 L20 -30 L44 -6 L-44 -6 L-20 -30 L-36 -30 L-14 -64 L-26 -64Z', fill }, g);
+  return g;
+}
+function yOn(path, x) {
+  // 경로 위에서 x에 해당하는 y. 이진 탐색.
+  const L = path.getTotalLength();
+  let lo = 0, hi = L;
+  for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; path.getPointAtLength(m).x < x ? lo = m : hi = m; }
+  return path.getPointAtLength(lo).y;
+}
+for (const [x, s] of [[60, .55], [110, .4], [250, .45], [720, .5], [770, .38], [960, .42], [1380, .5], [1440, .36], [1560, .48]])
+  tree(farG, x, yOn(farPath, x) + 6, s, P.far);
+
+// 집
+const HOUSES = [
+  { x: 150, w: 112, h: 82 }, { x: 350, w: 92, h: 70 }, { x: 560, w: 122, h: 90 },
+  { x: 1050, w: 102, h: 78 }, { x: 1250, w: 132, h: 94 }, { x: 1460, w: 96, h: 72 },
+];
+for (const h of HOUSES) {
+  const base = yOn(midPath, h.x) + 8;
+  const g = el('g', { filter: 'url(#paper)' }, midG);
+  const top = base - h.h, roofTop = top - h.h * .62;
+  const cx = h.x + h.w * .24, chW = 18;
+  // 굴뚝은 지붕 경사 위에 선다
+  const roofAtCx = top - (h.h * .62) * (1 - (cx - h.x) / (h.w / 2 + 12));
+  const chTop = roofTop + 6;
+  el('rect', { x: cx - chW / 2, y: chTop, width: chW, height: roofAtCx - chTop + 6, fill: '#fbfbf8' }, g);
+  el('rect', { x: cx - chW / 2 - 3, y: chTop - 6, width: chW + 6, height: 8, fill: '#ffffff' }, g);
+  el('rect', { x: h.x - h.w / 2, y: top, width: h.w, height: h.h + 12, fill: '#fbfbf8' }, g);
+  el('path', { d: `M${h.x - h.w / 2 - 12} ${top + 2} L${h.x} ${roofTop} L${h.x + h.w / 2 + 12} ${top + 2}Z`, fill: '#ffffff' }, g);
+  // 지붕 눈 테두리
+  el('path', { d: `M${h.x - h.w / 2 - 12} ${top + 2} L${h.x} ${roofTop} L${h.x + h.w / 2 + 12} ${top + 2}`, fill: 'none', stroke: '#e8ebf3', 'stroke-width': 2 }, g);
+  h.wins = [];
+  const ww = 15, wy = top + h.h * .32;
+  for (const dx of [-h.w * .28, h.w * .28]) {
+    const w = el('rect', { class: 'win', x: h.x + dx - ww / 2, y: wy, width: ww, height: ww + 2, rx: 1.5, fill: '#2b3459' }, g);
+    el('path', { d: `M${h.x + dx} ${wy} V${wy + ww + 2} M${h.x + dx - ww / 2} ${wy + ww / 2 + 1} H${h.x + dx + ww / 2}`, stroke: '#fbfbf8', 'stroke-width': 1.6 }, g);
+    h.wins.push(w);
+  }
+  el('path', { d: `M${h.x - 9} ${base + 12} V${base - 22} a9 9 0 0 1 18 0 V${base + 12}Z`, fill: '#e6e9f2' }, g);
+  h.chimney = { x: cx, y: chTop - 6 };
+  h.smoke = el('g', {}, skyG);
+}
+for (const [x, s] of [[30, .7], [255, .62], [455, .58], [680, .72], [930, .6], [1150, .66], [1355, .6], [1575, .7]])
+  tree(midG, x, yOn(midPath, x) + 10, s, '#f7f8fb', 'url(#paper)');
+
+// 앞 언덕과 나무
+const frontPath = el('path', { d: 'M-60 812 Q 380 752 800 786 T 1700 772 V950 H-60Z', fill: P.front, filter: 'url(#paper)' }, frontG);
+for (const [x, s] of [[70, 1.15], [180, .8], [1420, .9], [1530, 1.2], [640, .55], [975, .6]])
+  tree(frontG, x, yOn(frontPath, x) + 14, s, '#ffffff', 'url(#paper)');
+
+// ---------------------------------------------------------------- 금빛 선물
+const giftBaseY = yOn(frontPath, 800) + 6;
+const gift = el('g', { id: 'goldGift', class: 'clickable', tabindex: 0, role: 'button', 'aria-label': '금빛 선물 열기', transform: `translate(800 ${giftBaseY})` }, frontG);
+el('ellipse', { cx: 0, cy: 4, rx: 86, ry: 10, fill: '#0a1230', opacity: .12 }, gift);
+el('circle', { id: 'halo', cx: 0, cy: -70, r: 150, fill: 'url(#haloG)' }, gift);
+const beam = el('path', { d: 'M-56 -96 L-260 -900 L260 -900 L56 -96Z', fill: 'url(#beamG)', opacity: 0 }, gift);
+const boxL = el('g', { filter: 'url(#paper)' }, gift);
+el('rect', { x: -60, y: -96, width: 60, height: 96, fill: 'url(#goldG)' }, boxL);
+el('rect', { x: -9, y: -96, width: 9, height: 96, fill: '#fff6dc' }, boxL);
+const boxR = el('g', { filter: 'url(#paper)' }, gift);
+el('rect', { x: 0, y: -96, width: 60, height: 96, fill: 'url(#goldG)' }, boxR);
+el('rect', { x: 0, y: -96, width: 9, height: 96, fill: '#fff6dc' }, boxR);
+el('rect', { x: 0, y: -96, width: 60, height: 96, fill: '#000', opacity: .06 }, boxR);
+const inner = el('rect', { x: -56, y: -96, width: 112, height: 6, fill: '#fff4cf', opacity: 0 }, gift);
+const lid = el('g', { filter: 'url(#paper)' }, gift);
+el('rect', { x: -68, y: -124, width: 136, height: 30, rx: 2, fill: 'url(#goldLid)' }, lid);
+el('rect', { x: -9, y: -124, width: 18, height: 30, fill: '#fff6dc' }, lid);
+el('path', { d: 'M0 -124 C -18 -160 -58 -150 -40 -132 C -30 -124 -12 -124 0 -124Z', fill: '#fff6dc' }, lid);
+el('path', { d: 'M0 -124 C 18 -160 58 -150 40 -132 C 30 -124 12 -124 0 -124Z', fill: '#fff6dc' }, lid);
+el('circle', { cx: 0, cy: -126, r: 7, fill: '#f7e2a6' }, lid);
+for (const [x, y, s, d] of [[-92, -150, 1, 0], [96, -110, .8, .6], [70, -190, .6, 1.1], [-70, -70, .55, 1.5], [0, -215, .7, .3]]) {
+  const sp = el('path', { class: 'twinkle', d: `M${x} ${y - 10 * s} L${x + 2.5 * s} ${y - 2.5 * s} L${x + 10 * s} ${y} L${x + 2.5 * s} ${y + 2.5 * s} L${x} ${y + 10 * s} L${x - 2.5 * s} ${y + 2.5 * s} L${x - 10 * s} ${y} L${x - 2.5 * s} ${y - 2.5 * s}Z`, fill: '#fff3c8' }, gift);
+  sp.style.animationDelay = d + 's';
+}
+const giftLabel = el('g', { id: 'giftLabel' }, gift);
+const lab = el('text', { x: 0, y: -232, 'text-anchor': 'middle', 'font-size': 15, fill: '#fff4d2', 'font-family': 'Georgia, serif', 'font-style': 'italic', 'letter-spacing': '2' }, giftLabel);
+lab.textContent = 'open me';
+
+// ---------------------------------------------------------------- 산타와 루돌프
+const santa = el('g', { id: 'santa', class: 'clickable', tabindex: 0, role: 'button', 'aria-label': '산타 (누르면 선물이 쏟아져요)' }, skyG);
+const sInner = el('g', { filter: 'url(#paper)' }, santa);
+(function drawSanta(g) {
+  const W = '#ffffff', L = '#d8dcea';
+  // 고삐 (금색 실)
+  el('path', { d: 'M104 22 Q 150 6 196 18 M104 26 Q 170 30 262 16', stroke: '#e2b85a', 'stroke-width': 1.6, fill: 'none' }, g);
+  // 루돌프 두 마리
+  for (const [ox, lead] of [[176, false], [246, true]]) {
+    const r = el('g', { transform: `translate(${ox} 0)` }, g);
+    el('path', { d: 'M-14 30 L-20 52 M-6 31 L-2 52 M12 30 L6 50 M20 28 L26 48', stroke: W, 'stroke-width': 4, 'stroke-linecap': 'round' }, r);
+    el('ellipse', { cx: 2, cy: 24, rx: 26, ry: 11, fill: W }, r);
+    el('path', { d: 'M20 20 Q 28 4 32 -4 L40 -2 Q 34 10 28 24Z', fill: W }, r);
+    el('ellipse', { cx: 38, cy: -5, rx: 9, ry: 6, fill: W, transform: 'rotate(18 38 -5)' }, r);
+    el('path', { d: 'M32 -10 Q 26 -24 18 -30 M27 -20 L20 -20 M36 -10 Q 40 -26 48 -32 M41 -22 L48 -20', stroke: W, 'stroke-width': 2.6, 'stroke-linecap': 'round', fill: 'none' }, r);
+    el('path', { d: 'M-24 22 Q -32 18 -30 28', stroke: W, 'stroke-width': 4, 'stroke-linecap': 'round', fill: 'none' }, r);
+    if (lead) el('circle', { cx: 47, cy: -3, r: 3.6, fill: '#ff6b6b', filter: 'url(#glow)' }, r);
+  }
+  // 썰매
+  el('path', { d: 'M-4 64 L112 64 Q 126 64 128 54', stroke: W, 'stroke-width': 3.5, fill: 'none', 'stroke-linecap': 'round' }, g);
+  el('path', { d: 'M18 52 L18 64 M86 52 L86 64', stroke: W, 'stroke-width': 3 }, g);
+  el('path', { d: 'M0 20 L96 20 Q 112 20 112 8 L118 8 Q 120 52 88 52 L12 52 Q 0 52 0 40Z', fill: W }, g);
+  el('path', { d: 'M8 30 H100', stroke: L, 'stroke-width': 1.4 }, g);
+  // 선물 자루
+  el('path', { d: 'M6 22 Q 0 -6 22 -8 Q 40 -8 36 20Z', fill: W }, g);
+  el('path', { d: 'M18 -8 Q 22 -16 28 -10', stroke: L, 'stroke-width': 1.5, fill: 'none' }, g);
+  // 산타
+  el('path', { d: 'M44 22 Q 42 -6 60 -6 Q 78 -6 76 22Z', fill: W }, g);
+  el('circle', { cx: 62, cy: -14, r: 9, fill: W }, g);
+  el('path', { d: 'M53 -18 Q 60 -40 76 -30 L 70 -18Z', fill: W }, g);
+  el('circle', { cx: 78, cy: -30, r: 3.2, fill: W }, g);
+  el('path', { d: 'M56 -8 Q 62 4 70 -8', fill: L }, g);
+  el('path', { d: 'M74 4 Q 90 0 100 14', stroke: W, 'stroke-width': 5, 'stroke-linecap': 'round', fill: 'none' }, g);
+})(sInner);
+const bubble = el('g', { opacity: 0 }, santa);
+el('rect', { x: 20, y: -86, width: 110, height: 34, rx: 17, fill: '#fff', filter: 'url(#paperSoft)' }, bubble);
+el('path', { d: 'M56 -53 L50 -40 L68 -53Z', fill: '#fff' }, bubble);
+const bt = el('text', { x: 75, y: -63, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#1b2340', 'font-family': 'Georgia, serif', 'font-style': 'italic' }, bubble);
+bt.textContent = 'Ho ho ho!';
+
+// 산타 비행
+const LOOP = 26;                 // 화면 한 번 가로지르는 데 걸리는 초
+const X0 = -320, X1 = 1900;
+const VX = (X1 - X0) / LOOP;
+let santaT = 4, santaPos = { x: 0, y: 0 }, hop = 0;
+const dropped = new Set();
+function santaAt(t) {
+  const u = (t % LOOP) / LOOP;
+  const x = X0 + (X1 - X0) * u;
+  const y = 250 + Math.sin(u * Math.PI * 4) * 42 + Math.sin(u * Math.PI * 9) * 10;
+  return { x, y, loop: Math.floor(t / LOOP) };
+}
+
+// 굴뚝으로 떨어지는 선물
+const deliveries = [];
+function giftShape(parent, size, palette) {
+  const g = el('g', {}, parent);
+  const s = size / 2;
+  el('rect', { x: -s, y: -s, width: size, height: size, rx: 1.5, fill: palette[0] }, g);
+  el('rect', { x: -s * .18, y: -s, width: s * .36, height: size, fill: palette[1] }, g);
+  el('rect', { x: -s, y: -s * .18, width: size, height: s * .36, fill: palette[1] }, g);
+  el('path', { d: `M0 ${-s} q ${-s * .7} ${-s * .7} ${-s * .55} 0 M0 ${-s} q ${s * .7} ${-s * .7} ${s * .55} 0`, stroke: palette[1], 'stroke-width': Math.max(1.5, s * .2), fill: 'none', 'stroke-linecap': 'round' }, g);
+  return g;
+}
+const PALETTES = [['#ffffff', '#e2b85a'], ['#ffffff', '#e2b85a'], ['#fbf3dc', '#d9a43f'], ['#ffffff', '#c9d3ea'], ['#f7e1a0', '#ffffff'], ['#ffffff', '#ef8f9f']];
+
+function deliver(h, from) {
+  const T = 1.05;
+  const g = giftShape(skyG, 16, ['#ffffff', '#e2b85a']);
+  g.setAttribute('filter', 'url(#paperSoft)');
+  deliveries.push({ g, h, x0: from.x, y0: from.y, x1: h.chimney.x, y1: h.chimney.y + 4, t: 0, T, rot: rand(-1, 1) * 200 });
+}
+function landDelivery(d) {
+  d.g.remove();
+  const h = d.h;
+  h.wins.forEach((w, i) => setTimeout(() => w.classList.add('lit'), 200 + i * 220));
+  // 굴뚝 연기
+  for (let i = 0; i < 3; i++) {
+    const c = el('circle', { class: 'puff', cx: h.chimney.x + rand(-4, 4), cy: h.chimney.y - 6, r: rand(6, 10), fill: '#ffffff', opacity: 0 }, h.smoke);
+    c.style.animationDelay = (i * .35) + 's'; c.style.animationIterationCount = 1;
+    setTimeout(() => c.remove(), 4200);
+  }
+  const p = svgToScreen(h.chimney.x, h.chimney.y);
+  burst(p.x, p.y, 10, ['#ffe3a0', '#ffffff'], 160);
+}
+
+// 산타를 누르면 쏟아지는 선물
+const falling = [];
+function giftRain() {
+  const p = santaPos;
+  hop = 1;
+  tween(1400, (e, raw) => bubble.setAttribute('opacity', raw < .15 ? raw / .15 : raw > .8 ? (1 - raw) / .2 : 1), x => x);
+  const n = reduce ? 10 : 34;
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const size = rand(16, 32);
+      const g = giftShape(rainG, size, PALETTES[(Math.random() * PALETTES.length) | 0]);
+      falling.push({ g, x: santaPos.x + 40 + rand(-20, 20), y: santaPos.y + 30, vx: VX * .6 + rand(-260, 260), vy: rand(-380, -60), r: rand(0, 360), vr: rand(-360, 360), size, rest: 0, bounced: 0 });
+      if (falling.length > 160) { const old = falling.shift(); old.g.remove(); }
+    }, i * 28);
+  }
+  const sp = svgToScreen(p.x + 60, p.y + 10);
+  burst(sp.x, sp.y, 24, ['#ffe3a0', '#ffffff', '#f2c25c'], 260);
+}
+santa.addEventListener('click', giftRain);
+santa.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); giftRain(); } });
+
+// SVG 좌표 → 화면 좌표
+function svgToScreen(x, y) {
+  const m = scene.getScreenCTM();
+  return { x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f };
+}
+const groundCache = new Map();
+function groundY(x) {
+  const k = Math.round(x / 10) * 10;
+  if (!groundCache.has(k)) groundCache.set(k, yOn(frontPath, Math.max(-50, Math.min(1690, k))));
+  return groundCache.get(k);
+}
+
+// 시차 (마우스를 따라 레이어가 조금씩)
+let mx = 0, my = 0, pmx = 0, pmy = 0;
+addEventListener('pointermove', e => { mx = (e.clientX / W - .5); my = (e.clientY / H - .5); });
+const layers = [...scene.querySelectorAll('[data-depth]')];
+
+// ---------------------------------------------------------------- 메인 루프
+let last = performance.now(), sceneActive = true;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const t = now / 1000;
+  drawSky(t, dt);
+  if (sceneActive) {
+    drawFx(t, dt);
+    // 시차
+    pmx += (mx - pmx) * .05; pmy += (my - pmy) * .05;
+    for (const l of layers) { const d = +l.dataset.depth; l.setAttribute('transform', `translate(${-pmx * 30 * d} ${-pmy * 12 * d})`); }
+
+    // 산타
+    santaT += dt;
+    const s = santaAt(santaT);
+    santaPos = s;
+    hop = Math.max(0, hop - dt * 2.2);
+    const hopY = -Math.sin(hop * Math.PI) * 26;
+    const wob = Math.sin(t * 7) * 1.6 + Math.cos(s.x / 140) * 3;   // 종이 인형처럼 덜컥덜컥
+    santa.setAttribute('transform', `translate(${s.x} ${s.y + hopY}) rotate(${wob} 120 30) scale(1.2)`);
+    // 집 위를 지날 때 선물 떨어뜨리기
+    for (let i = 0; i < HOUSES.length; i++) {
+      const h = HOUSES[i], key = s.loop + ':' + i;
+      const sleighX = s.x + 30;
+      if (!dropped.has(key) && sleighX >= h.chimney.x - VX * 1.05 + 10 && sleighX < h.chimney.x) {
+        dropped.add(key); deliver(h, { x: sleighX, y: s.y + 40 });
+      }
+    }
+    for (let i = deliveries.length - 1; i >= 0; i--) {
+      const d = deliveries[i]; d.t += dt;
+      const p = Math.min(1, d.t / d.T);
+      const x = d.x0 + (d.x1 - d.x0) * p, y = d.y0 + (d.y1 - d.y0) * p * p;
+      const sc = p > .85 ? 1 - (p - .85) / .15 * .7 : 1;
+      d.g.setAttribute('transform', `translate(${x} ${y}) rotate(${d.rot * p}) scale(${sc})`);
+      if (p >= 1) { landDelivery(d); deliveries.splice(i, 1); }
+    }
+    // 쏟아진 선물: 중력, 바닥 튕김, 잠시 쌓였다가 사라짐
+    for (let i = falling.length - 1; i >= 0; i--) {
+      const f = falling[i];
+      if (f.rest > 0) {
+        f.rest += dt;
+        if (f.rest > 6) { const o = Math.max(0, 1 - (f.rest - 6) / 1.2); f.g.setAttribute('opacity', o); if (o <= 0) { f.g.remove(); falling.splice(i, 1); continue; } }
+      } else {
+        f.vy += 900 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.r += f.vr * dt;
+        const gy = groundY(f.x) + 6 - f.size / 2;
+        if (f.y >= gy) {
+          f.y = gy;
+          if (f.bounced < 2 && f.vy > 140) { f.vy *= -.38; f.vx *= .6; f.vr *= .5; f.bounced++; }
+          else { f.rest = .001; f.r = Math.round(f.r / 90) * 90 + rand(-8, 8); }
+        }
+      }
+      f.g.setAttribute('transform', `translate(${f.x} ${f.y}) rotate(${f.r})`);
+    }
+  }
+  if (factoryOpen) factoryFrame(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------------------------------------------------------------- 선물 열기 → 추억 공장
+const factory = document.getElementById('factory');
+const fsvg = document.getElementById('fsvg');
+let factoryOpen = false, factoryBuilt = false, opening = false;
+
+async function openGift() {
+  if (opening || factoryOpen) return;
+  opening = true;
+  const T = `translate(800 ${giftBaseY})`;
+  // 1. 들썩들썩
+  await tween(650, (e, p) => gift.setAttribute('transform', `${T} rotate(${Math.sin(p * 38) * 5 * (1 - p * .6)} 0 -40) scale(${1 + Math.sin(p * Math.PI) * .06})`), x => x);
+  gift.setAttribute('transform', T);
+  // 2. 뚜껑이 휙
+  const gp = svgToScreen(800, giftBaseY - 110);
+  burst(gp.x, gp.y, reduce ? 20 : 70, ['#ffe3a0', '#fff6d8', '#f2c25c', '#ffffff'], 420);
+  inner.setAttribute('opacity', 1);
+  tween(500, e => beam.setAttribute('opacity', e * .95));
+  await tween(700, e => {
+    lid.setAttribute('transform', `translate(${150 * e} ${-330 * e + 120 * e * e}) rotate(${50 * e} 0 -110)`);
+    lid.setAttribute('opacity', 1 - Math.max(0, (e - .7) / .3));
+  }, easeOut);
+  // 3. 상자 옆면이 바깥으로 펼쳐짐
+  await tween(560, e => {
+    boxL.setAttribute('transform', `rotate(${-88 * e} -60 0)`);
+    boxR.setAttribute('transform', `rotate(${88 * e} 60 0)`);
+  }, easeOut);
+  // 4. 상자 속에서 공장이 펼쳐짐
+  const r = gift.getBoundingClientRect();
+  factory.style.setProperty('--cx', (r.left + r.width / 2) + 'px');
+  factory.style.setProperty('--cy', (r.bottom - 40) + 'px');
+  if (!factoryBuilt) buildFactory();
+  void factory.offsetWidth;
+  factory.classList.add('open');
+  factoryOpen = true;
+  setTimeout(() => { sceneActive = false; }, 1200);
+  opening = false;
+}
+gift.addEventListener('click', openGift);
+gift.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGift(); } });
+
+function closeFactory() {
+  hideTip();
+  sceneActive = true;
+  factory.classList.remove('open');
+  setTimeout(() => {
+    factoryOpen = false;
+    lid.removeAttribute('transform'); lid.setAttribute('opacity', 1);
+    boxL.removeAttribute('transform'); boxR.removeAttribute('transform');
+    beam.setAttribute('opacity', 0); inner.setAttribute('opacity', 0);
+  }, 1150);
+}
+document.getElementById('closeFactory').addEventListener('click', closeFactory);
+addEventListener('keydown', e => { if (e.key === 'Escape' && factoryOpen) closeFactory(); });
+
+// ---------------------------------------------------------------- 공장 그리기
+const FLOOR = 812;
+const RAILS = [
+  { key: 'mlops-drift', start: [196, 690], d: 'M196 690 C 262 690 282 560 342 522 C 404 482 432 604 474 604 C 548 604 566 380 504 330 C 444 282 380 384 452 424 C 528 466 592 300 640 410 C 672 494 664 640 700 640', speed: 46, sign: [250, 248] },
+  { key: 'llmops-assistant', start: [1404, 690], d: 'M1404 690 C 1336 690 1330 520 1270 502 C 1200 482 1218 642 1150 642 C 1080 642 1096 300 1178 282 C 1258 264 1250 402 1170 402 C 1062 402 1066 250 1004 262 C 944 274 962 640 900 640', speed: 46, sign: [1350, 248] },
+  { key: 'notes', start: [196, 772], d: 'M196 772 C 306 772 330 738 430 738 S 584 772 700 772', speed: 30, sign: [440, 700] },
+];
+let orbs = [];
+
+function buildFactory() {
+  factoryBuilt = true;
+  const g = fsvg;
+  el('defs', {}, g).innerHTML = `
+    <filter id="fp" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#6b5420" flood-opacity=".22"/></filter>
+    <filter id="fps" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#6b5420" flood-opacity=".2"/></filter>
+    <filter id="og" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="5"/></filter>
+    <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1838"/><stop offset="1" stop-color="#3b4b7d"/></linearGradient>
+    <linearGradient id="fgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e2a0"/><stop offset="1" stop-color="#cf9e40"/></linearGradient>
+    ${Object.entries(SERIES).map(([k, s]) => `<radialGradient id="orb-${k}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="${s.hi}"/><stop offset=".55" stop-color="${s.color}"/><stop offset="1" stop-color="${s.lo}"/></radialGradient>`).join('')}
+  `;
+  // 뒷벽 아치 창문 (밤하늘이 보임)
+  const back = el('g', { class: 'fade', style: '--d:.5s' }, g);
+  for (const x of [330, 1270]) {
+    el('path', { d: `M${x - 70} 470 V250 a70 70 0 0 1 140 0 V470Z`, fill: 'url(#win)' }, back);
+    for (let i = 0; i < 14; i++) el('circle', { cx: x - 60 + Math.random() * 120, cy: 190 + Math.random() * 260, r: rand(.6, 1.8), fill: i % 4 ? '#fff' : '#ffe3a0', opacity: rand(.5, 1) }, back);
+    el('path', { d: `M${x - 70} 470 V250 a70 70 0 0 1 140 0 V470Z M${x} 180 V470 M${x - 70} 340 H${x + 70}`, fill: 'none', stroke: '#fffdf6', 'stroke-width': 8 }, back);
+  }
+  // 기억 선반 (장식)
+  const shelves = el('g', { class: 'fade', style: '--d:.7s', opacity: .9 }, g);
+  for (const [x0, y0] of [[470, 150], [1010, 150]]) {
+    for (let row = 0; row < 2; row++) {
+      const y = y0 + row * 46;
+      el('rect', { x: x0, y: y + 14, width: 130, height: 5, fill: '#e7dcc0' }, shelves);
+      for (let i = 0; i < 7; i++) {
+        const k = Object.keys(SERIES)[(i + row) % 3];
+        el('circle', { cx: x0 + 12 + i * 18, cy: y + 5, r: 7, fill: `url(#orb-${k})`, opacity: .55 }, shelves);
+      }
+    }
+  }
+  // 바닥
+  el('rect', { x: -400, y: FLOOR, width: 2400, height: 200, fill: '#fffdf8', filter: 'url(#fp)' }, g);
+  el('path', { d: `M-400 ${FLOOR} H2000`, stroke: '#eadfc4', 'stroke-width': 2 }, g);
+
+  // 가운데 탑: 추억 저장소
+  const tower = el('g', { class: 'pop', style: '--d:.25s', filter: 'url(#fp)' }, g);
+  el('rect', { x: 700, y: 300, width: 200, height: FLOOR - 300, fill: '#fffefb' }, tower);
+  el('path', { d: 'M684 304 L800 170 L916 304Z', fill: '#ffffff' }, tower);
+  el('rect', { x: 792, y: 130, width: 16, height: 46, fill: '#fffefb' }, tower);
+  el('path', { d: 'M800 112 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1Z', fill: 'url(#fgold)' }, tower);
+  el('circle', { cx: 800, cy: 400, r: 66, fill: '#f7f0de' }, tower);
+  el('rect', { x: 686, y: 616, width: 28, height: 48, rx: 4, fill: '#f2ead6' }, tower);
+  el('rect', { x: 886, y: 616, width: 28, height: 48, rx: 4, fill: '#f2ead6' }, tower);
+  el('rect', { x: 686, y: 748, width: 28, height: 40, rx: 4, fill: '#f2ead6' }, tower);
+  el('path', { d: 'M760 812 V720 a40 40 0 0 1 80 0 V812Z', fill: '#f4ecd8' }, tower);
+  const tl = el('text', { x: 800, y: 530, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#1b2340', 'letter-spacing': '1' }, tower); tl.textContent = '추억 저장소';
+  const tc = el('text', { x: 800, y: 556, 'text-anchor': 'middle', 'font-size': 12, fill: '#9a8a62', 'letter-spacing': '1.5' }, tower);
+  tc.textContent = `${POSTS.length} memories`; tower._count = tc;
+  // 탑의 큰 톱니
+  gearAt(g, 800, 400, 54, 12, 'gear', '.35s');
+  gearAt(g, 846, 448, 22, 8, 'gear rev fast', '.4s');
+
+  // 기계 두 대
+  machine(g, 110, 'mlops-drift', '.1s');
+  machine(g, 1490, 'llmops-assistant', '.15s');
+  gearAt(g, 196, 548, 26, 9, 'gear rev', '.3s');
+  gearAt(g, 1404, 548, 26, 9, 'gear', '.3s');
+  gearAt(g, 640, 760, 20, 8, 'gear fast', '.45s');
+  gearAt(g, 960, 760, 30, 10, 'gear rev', '.45s');
+
+  // 레일
+  RAILS.forEach((r, i) => drawRail(g, r, .5 + i * .25));
+  buildOrbs();
+}
+
+function gearAt(parent, x, y, R, teeth, cls, d) {
+  const wrap = el('g', { class: 'pop', style: `--d:${d}` }, parent);
+  const g = el('g', { class: cls, filter: 'url(#fps)' }, wrap);
+  let p = '';
+  for (let i = 0; i < teeth * 2; i++) {
+    const a1 = i / (teeth * 2) * Math.PI * 2, a2 = (i + 1) / (teeth * 2) * Math.PI * 2;
+    const rr = i % 2 ? R : R + R * .18;
+    p += `${i ? 'L' : 'M'}${x + Math.cos(a1) * rr} ${y + Math.sin(a1) * rr} L${x + Math.cos(a2) * rr} ${y + Math.sin(a2) * rr} `;
+  }
+  el('path', { d: p + 'Z', fill: '#ffffff', stroke: '#e2b85a', 'stroke-width': 1.5 }, g);
+  el('circle', { cx: x, cy: y, r: R * .45, fill: 'none', stroke: '#e2b85a', 'stroke-width': 1.5 }, g);
+  el('circle', { cx: x, cy: y, r: R * .14, fill: '#e2b85a' }, g);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; el('path', { d: `M${x + Math.cos(a) * R * .16} ${y + Math.sin(a) * R * .16} L${x + Math.cos(a) * R * .45} ${y + Math.sin(a) * R * .45}`, stroke: '#e2b85a', 'stroke-width': 1.5 }, g); }
+}
+
+function machine(parent, cx, key, d) {
+  const s = SERIES[key];
+  const g = el('g', { class: 'pop', style: `--d:${d}`, filter: 'url(#fp)' }, parent);
+  const dir = cx < 800 ? 1 : -1;
+  el('rect', { x: cx - 86, y: 600, width: 172, height: FLOOR - 600, rx: 6, fill: '#fffefb' }, g);
+  el('path', { d: `M${cx - 60} 600 L${cx - 30} 520 H${cx + 30} L${cx + 60} 600Z`, fill: '#ffffff' }, g);
+  el('rect', { x: cx + dir * 30 - 10, y: 470, width: 20, height: 60, fill: '#fffefb' }, g);
+  el('rect', { x: cx + dir * 86 - (dir > 0 ? 0 : 20), y: 668, width: 20, height: 40, rx: 3, fill: '#f2ead6' }, g);
+  el('rect', { x: cx + dir * 86 - (dir > 0 ? 0 : 20), y: 754, width: 20, height: 34, rx: 3, fill: '#f2ead6' }, g);
+  el('circle', { cx, cy: 660, r: 18, fill: s.color, opacity: .9 }, g);
+  el('circle', { cx: cx - 5, cy: 655, r: 6, fill: '#fff', opacity: .7 }, g);
+  for (let i = 0; i < 3; i++) el('rect', { x: cx - 50 + i * 36, y: 712, width: 28, height: 6, rx: 3, fill: i === 1 ? s.color : '#efe6cf' }, g);
+  const t = el('text', { x: cx, y: 770, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: '#6b6656' }, g); t.textContent = '기억 제조기';
+  const smoke = el('g', { class: 'fade', style: '--d:1.2s' }, parent);
+  for (let i = 0; i < 3; i++) {
+    const c = el('circle', { class: 'puff', cx: cx + dir * 30, cy: 462, r: 10 + i * 2, fill: '#ffffff', stroke: '#efe6cf' }, smoke);
+    c.style.animationDelay = (i * 1.05) + 's';
+  }
+}
+
+function drawRail(parent, r, d) {
+  const s = SERIES[r.key];
+  const grp = el('g', { class: 'rail-group' }, parent);
+  r.group = grp;
+  const path = el('path', { d: r.d, fill: 'none' }, grp);
+  r.path = path; r.len = path.getTotalLength();
+  // 받침 기둥
+  const legs = el('g', { class: 'fade', style: `--d:${d + .6}s` }, grp);
+  for (let l = 60; l < r.len - 40; l += 130) {
+    const p = path.getPointAtLength(l);
+    if (p.y < FLOOR - 60) el('path', { d: `M${p.x} ${p.y + 6} V${FLOOR}`, stroke: '#f1ebdb', 'stroke-width': 3 }, legs);
+  }
+  el('path', { class: 'rail-base', d: r.d, fill: 'none', stroke: '#ffffff', 'stroke-width': 12, 'stroke-linecap': 'round', filter: 'url(#fp)', style: `--len:${r.len};--d:${d}s` }, grp);
+  el('path', { class: 'rail-ties fade', d: r.d, fill: 'none', stroke: s.color, 'stroke-width': 3, 'stroke-dasharray': '3 9', style: `--d:${d + 1}s` }, grp);
+  r.orbLayer = el('g', { class: 'fade', style: `--d:${d + 1.1}s` }, grp);
+  const hit = el('path', { class: 'rail-hit', d: r.d, fill: 'none', stroke: 'transparent', 'stroke-width': 30, tabindex: 0, role: 'link', 'aria-label': s.name + ' 시리즈로' }, grp);
+  grp.insertBefore(hit, r.orbLayer);
+  const go = () => goRail(r);
+  hit.addEventListener('click', go);
+  hit.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  hit.addEventListener('pointerenter', () => grp.classList.add('hot'));
+  hit.addEventListener('pointerleave', () => grp.classList.remove('hot'));
+  // 매달린 표지판
+  const [x, y] = r.sign;
+  const sign = el('g', { class: 'sign pop', style: `--d:${d + .4}s`, filter: 'url(#fp)', tabindex: 0, role: 'link' }, parent);
+  el('path', { d: `M${x - 40} ${y - 60} L${x - 30} ${y - 18} M${x + 40} ${y - 60} L${x + 30} ${y - 18}`, stroke: '#e2b85a', 'stroke-width': 1.5 }, sign);
+  const label = s.name;
+  const w = Math.max(132, label.length * 15 + 40);
+  el('rect', { class: 'board', x: x - w / 2, y: y - 20, width: w, height: 44, rx: 6, fill: '#ffffff' }, sign);
+  el('rect', { x: x - w / 2, y: y - 20, width: 6, height: 44, rx: 2, fill: s.color }, sign);
+  const tt = el('text', { x: x + 3, y: y + 2, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#1b2340' }, sign); tt.textContent = label;
+  r.countText = el('text', { x: x + 3, y: y + 17, 'text-anchor': 'middle', 'font-size': 11, fill: '#9a8a62' }, sign);
+  sign.addEventListener('click', go);
+  sign.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+}
+
+function buildOrbs() {
+  orbs.forEach(o => o.g.remove());
+  orbs = [];
+  for (const r of RAILS) {
+    const list = POSTS.filter(p => (SERIES[p.s] ? p.s : 'notes') === r.key);
+    r.posts = list; r.t = 0; r.paused = false;
+    if (r.countText) r.countText.textContent = list.length + '편 · 눌러서 시리즈 보기';
+    list.forEach((p, i) => {
+      const g = el('g', { class: 'orb', tabindex: 0, role: 'link', 'aria-label': p.t }, r.orbLayer);
+      el('circle', { r: 16, fill: SERIES[r.key].color, opacity: .55, filter: 'url(#og)' }, g);
+      const core = el('g', { class: 'core' }, g);
+      el('circle', { r: 12.5, fill: `url(#orb-${r.key})`, stroke: '#ffffff', 'stroke-width': 1.5 }, core);
+      el('ellipse', { cx: -4, cy: -5, rx: 4, ry: 2.6, fill: '#fff', opacity: .8, transform: 'rotate(-30 -4 -5)' }, core);
+      const n = el('text', { y: 4, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: '#ffffff' }, core);
+      n.textContent = String(i + 1).padStart(2, '0');
+      const o = { g, p, r, i };
+      orbs.push(o);
+      g.addEventListener('pointerenter', () => { r.paused = true; showTip(o, false); });
+      g.addEventListener('pointerleave', () => { if (!o.pinned) { r.paused = false; hideTip(); } });
+      g.addEventListener('focus', () => { r.paused = true; showTip(o, false); });
+      g.addEventListener('blur', () => { r.paused = false; hideTip(); });
+      g.addEventListener('click', e => {
+        e.stopPropagation();
+        if (canHover || o.pinned) goPost(o); else { orbs.forEach(x => { x.pinned = false; x.g.classList.remove('sel'); }); o.pinned = true; g.classList.add('sel'); r.paused = true; showTip(o, true); }
+      });
+      g.addEventListener('keydown', e => { if (e.key === 'Enter') goPost(o); });
+    });
+  }
+  const tower = fsvg.querySelector('.pop text + text');
+  if (tower) tower.textContent = `${POSTS.length} memories`;
+}
+fsvg.addEventListener('click', () => { orbs.forEach(o => { if (o.pinned) { o.pinned = false; o.g.classList.remove('sel'); o.r.paused = false; } }); hideTip(); });
+
+function factoryFrame(dt) {
+  for (const r of RAILS) {
+    if (!r.posts || !r.posts.length) continue;
+    if (!r.paused) r.t += dt * r.speed;
+  }
+  for (const o of orbs) {
+    const r = o.r, n = r.posts.length;
+    const gap = Math.min(r.len / n, 92);
+    const span = n * gap > r.len ? r.len : Math.max(r.len, n * gap);
+    let l = (r.t + (n - 1 - o.i) * gap) % span;
+    // 레일 끝(탑 안)에 들어가면 보이지 않게
+    const vis = l <= r.len;
+    const p = r.path.getPointAtLength(Math.min(l, r.len));
+    const edge = Math.min(l / 30, (r.len - l) / 30, 1);
+    o.g.setAttribute('transform', `translate(${p.x} ${p.y - 18})`);
+    o.g.setAttribute('opacity', vis ? Math.max(0, edge) : 0);
+    if (o === tipOrb) placeTip(o);
+  }
+}
+
+// 툴팁
+const tip = document.getElementById('tip');
+let tipOrb = null;
+function showTip(o, pinned) {
+  tipOrb = o;
+  const s = SERIES[o.r.key];
+  tip.style.setProperty('--c', s.color);
+  tip.innerHTML = '';
+  const add = (cls, text, tag = 'div') => { const d = document.createElement(tag); d.className = cls; d.textContent = text; tip.appendChild(d); return d; };
+  add('s', `${s.name} · ${String(o.i + 1).padStart(2, '0')}`);
+  add('t', o.p.t);
+  if (o.p.d) add('d', o.p.d);
+  if (pinned) { const a = add('', '읽으러 가기 →', 'a'); a.href = href(o.p.u); a.addEventListener('click', e => { e.preventDefault(); goPost(o); }); }
+  else add('go', '눌러서 읽기 →');
+  tip.classList.toggle('pinned', pinned);
+  tip.classList.add('show');
+  placeTip(o);
+}
+function placeTip(o) {
+  const b = o.g.getBoundingClientRect();
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = b.left + b.width / 2 - tw / 2, y = b.top - th - 14;
+  if (y < 10) y = b.bottom + 14;
+  x = Math.max(10, Math.min(innerWidth - tw - 10, x));
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { tip.classList.remove('show', 'pinned'); tipOrb = null; }
+
+// 이동
+const flash = document.getElementById('flash');
+async function leave(url) {
+  hideTip();
+  flash.classList.add('on');
+  await wait(450);
+  location.href = url;
+}
+function goPost(o) {
+  const core = o.g.querySelector('.core');
+  core.style.transition = 'transform .45s cubic-bezier(.5,0,.2,1)';
+  core.style.transform = 'scale(5)';
+  leave(href(o.p.u));
+}
+function goRail(r) {
+  const s = SERIES[r.key];
+  const target = s.href || (r.posts && r.posts[0] && r.posts[0].u) || '/';
+  leave(href(target));
+}
+addEventListener('pageshow', () => flash.classList.remove('on'));
+
+// 데모 녹화를 위한 손잡이
+window.__intro = { santaPos: () => svgToScreen(santaPos.x + 60, santaPos.y + 20), giftPos: () => { const b = gift.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.bottom - 50 }; }, orbs: () => orbs, setSantaT: v => { santaT = v; } };
+})();
+</script>
+</body>
+</html>
