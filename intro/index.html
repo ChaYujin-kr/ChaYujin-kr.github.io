@@ -101,6 +101,10 @@
   .gear.rev { animation-direction: reverse; animation-duration: 6s; }
   .gear.fast { animation-duration: 4s; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .cloud { opacity: 0; animation: cloud 6.4s ease-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes cloud { 0% { opacity: 0; transform: translate(0, 0) scale(.35); } 12% { opacity: .95; } 100% { opacity: 0; transform: translate(70px, -150px) scale(2); } }
+  .piston { animation: piston 1.1s ease-in-out infinite; }
+  @keyframes piston { 50% { transform: translateY(26px); } }
   .orb { cursor: pointer; }
   .orb .core { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: 50% 50%; }
   .orb:hover .core, .orb.sel .core { transform: scale(1.6); }
@@ -109,7 +113,7 @@
   .puff { animation: puff 3.2s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
   @keyframes puff { 0% { opacity: 0; transform: translateY(0) scale(.4); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-70px) scale(1.4); } }
 
-  .f-head { position: absolute; left: clamp(18px, 3vw, 44px); top: clamp(14px, 3vh, 34px); z-index: 2; pointer-events: none; }
+  .f-head { position: absolute; left: clamp(6px, 2vw, 30px); top: clamp(6px, 2vh, 24px); z-index: 2; pointer-events: none; padding: 10px 28px 12px 14px; border-radius: 14px; background: radial-gradient(ellipse at 30% 50%, rgba(253, 250, 241, .96) 55%, rgba(253, 250, 241, 0) 100%); }
   .f-head .eyebrow { font: italic 500 13px/1 Georgia, serif; letter-spacing: .2em; color: #b58a2c; }
   .f-head h2 { margin: .4em 0 .25em; font: 700 clamp(22px, 2.6vw, 34px)/1.1 Georgia, serif; }
   .f-head p { margin: 0; font-size: 14px; color: #6b6656; }
@@ -882,6 +886,7 @@ const RAILS = [
   { key: 'notes', start: [196, 772], d: 'M196 772 C 306 772 330 738 430 738 S 584 772 700 772', speed: 30, sign: [440, 700] },
 ];
 let orbs = [];
+const fx2 = { trolley: null, hook: null, needles: [], t: 0 };
 
 function buildFactory() {
   factoryBuilt = true;
@@ -891,50 +896,126 @@ function buildFactory() {
     <filter id="fps" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#6b5420" flood-opacity=".2"/></filter>
     <filter id="og" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="5"/></filter>
     <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1838"/><stop offset="1" stop-color="#3b4b7d"/></linearGradient>
+    <pattern id="brick" width="48" height="24" patternUnits="userSpaceOnUse"><rect width="48" height="24" fill="#f8f2e4"/><path d="M0 .5 H48 M0 12.5 H48 M.5 0 V12 M24.5 12 V24" stroke="#ebe0c7" stroke-width="1" fill="none"/></pattern>
     <linearGradient id="fgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e2a0"/><stop offset="1" stop-color="#cf9e40"/></linearGradient>
     ${Object.entries(SERIES).map(([k, s]) => `<radialGradient id="orb-${k}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="${s.hi}"/><stop offset=".55" stop-color="${s.color}"/><stop offset="1" stop-color="${s.lo}"/></radialGradient>`).join('')}
   `;
-  // 뒷벽 아치 창문 (밤하늘이 보임)
-  const back = el('g', { class: 'fade', style: '--d:.5s' }, g);
-  for (const x of [330, 1270]) {
-    el('path', { d: `M${x - 70} 470 V250 a70 70 0 0 1 140 0 V470Z`, fill: 'url(#win)' }, back);
-    for (let i = 0; i < 14; i++) el('circle', { cx: x - 60 + Math.random() * 120, cy: 190 + Math.random() * 260, r: rand(.6, 1.8), fill: i % 4 ? '#fff' : '#ffe3a0', opacity: rand(.5, 1) }, back);
-    el('path', { d: `M${x - 70} 470 V250 a70 70 0 0 1 140 0 V470Z M${x} 180 V470 M${x - 70} 340 H${x + 70}`, fill: 'none', stroke: '#fffdf6', 'stroke-width': 8 }, back);
+  // ---- 벽: 벽돌 무늬, 처마 장식, 벽기둥
+  const IRON = '#d4a64a';
+  const wall = el('g', { class: 'fade', style: '--d:.2s' }, g);
+  el('rect', { x: -400, y: 104, width: 2400, height: FLOOR - 104, fill: 'url(#brick)' }, wall);
+  el('rect', { x: -400, y: 88, width: 2400, height: 16, fill: '#fffdf6', filter: 'url(#fps)' }, wall);
+  for (let x = -400; x < 2000; x += 22) el('rect', { x, y: 104, width: 11, height: 8, fill: '#f3ead6' }, wall);
+  el('path', { d: 'M-400 116 H2000', stroke: IRON, 'stroke-width': 1, opacity: .45 }, wall);
+  for (const x of [140, 520, 1080, 1460]) {
+    el('rect', { x: x - 14, y: 116, width: 28, height: FLOOR - 116, fill: '#fffaf0', filter: 'url(#fps)' }, wall);
+    el('rect', { x: x - 19, y: 116, width: 38, height: 12, fill: '#fffdf6' }, wall);
+    el('path', { d: `M${x - 8} 140 V${FLOOR - 10} M${x + 8} 140 V${FLOOR - 10}`, stroke: '#efe5cf', 'stroke-width': 1.2 }, wall);
   }
-  // 선물 선반 (장식)
+  // ---- 큰 아치 창: 격자 유리, 철 장식 띠, 쐐기돌
+  for (const x of [330, 1270]) bigWindow(wall, x, IRON);
+
+  // ---- 선물 선반 (왼쪽 벽)
   const shelves = el('g', { class: 'fade', style: '--d:.7s', opacity: .9 }, g);
-  for (const [x0, y0] of [[470, 150], [1010, 150]]) {
-    for (let row = 0; row < 2; row++) {
-      const y = y0 + row * 46;
-      el('rect', { x: x0, y: y + 14, width: 130, height: 5, fill: '#e7dcc0' }, shelves);
-      for (let i = 0; i < 7; i++) {
-        const k = Object.keys(SERIES)[(i + row) % 3];
-        el('rect', { x: x0 + 5 + i * 18, y: y - 2, width: 13, height: 15, rx: 1, fill: `url(#orb-${k})`, opacity: .6 }, shelves);
-        el('path', { d: `M${x0 + 11.5 + i * 18} ${y - 2} V${y + 13} M${x0 + 5 + i * 18} ${y + 3} H${x0 + 18 + i * 18}`, stroke: '#fff', 'stroke-width': 1.6, opacity: .8 }, shelves);
-      }
+  for (let row = 0; row < 3; row++) {
+    const x0 = 540, y = 160 + row * 42;
+    el('rect', { x: x0, y: y + 14, width: 120, height: 5, fill: '#e7dcc0' }, shelves);
+    el('path', { d: `M${x0 + 10} ${y + 19} l8 10 M${x0 + 110} ${y + 19} l-8 10`, stroke: IRON, 'stroke-width': 1.2 }, shelves);
+    for (let i = 0; i < 6; i++) {
+      const k = Object.keys(SERIES)[(i + row) % 3];
+      el('rect', { x: x0 + 6 + i * 19, y: y - 2, width: 14, height: 16, rx: 1, fill: `url(#orb-${k})`, opacity: .65 }, shelves);
+      el('path', { d: `M${x0 + 13 + i * 19} ${y - 2} V${y + 14} M${x0 + 6 + i * 19} ${y + 3} H${x0 + 20 + i * 19}`, stroke: '#fff', 'stroke-width': 1.6, opacity: .85 }, shelves);
     }
   }
-  // 바닥
+
+  // ---- 천장 크레인 (오른쪽): 선물 상자를 매달고 오간다
+  const crane = el('g', { class: 'fade', style: '--d:1.3s' }, g);
+  el('rect', { x: 960, y: 132, width: 500, height: 14, fill: '#ffffff', stroke: IRON, 'stroke-width': 1, filter: 'url(#fps)' }, crane);
+  let truss = 'M960 132';
+  for (let x = 960; x < 1460; x += 14) truss += ` L${x + 7} 146 L${x + 14} 132`;
+  el('path', { d: truss, stroke: IRON, 'stroke-width': .8, fill: 'none', opacity: .7 }, crane);
+  for (const x of [972, 1448]) el('path', { d: `M${x} 146 L${x} 176 M${x - 14} 146 L${x} 166`, stroke: IRON, 'stroke-width': 1.4 }, crane);
+  fx2.trolley = el('g', {}, crane);
+  el('rect', { x: -16, y: 124, width: 32, height: 10, rx: 2, fill: '#fff', stroke: IRON, 'stroke-width': 1 }, fx2.trolley);
+  for (const dx of [-9, 9]) el('circle', { cx: dx, cy: 132, r: 3.4, fill: '#fff', stroke: IRON, 'stroke-width': 1.2 }, fx2.trolley);
+  fx2.hook = el('g', {}, fx2.trolley);
+  el('path', { d: 'M0 146 V206', stroke: IRON, 'stroke-width': 1.2 }, fx2.hook);
+  el('path', { d: 'M0 206 q 6 4 0 10 q -5 3 -6 -2', stroke: IRON, 'stroke-width': 2, fill: 'none' }, fx2.hook);
+  el('path', { d: 'M0 214 L-12 226 M0 214 L12 226', stroke: IRON, 'stroke-width': 1 }, fx2.hook);
+  el('rect', { x: -14, y: 226, width: 28, height: 22, rx: 2, fill: 'url(#orb-llmops-assistant)', stroke: '#fff', 'stroke-width': 1.2 }, fx2.hook);
+  el('path', { d: 'M0 226 V248 M-14 235 H14', stroke: '#fff', 'stroke-width': 3 }, fx2.hook);
+
+  // ---- 바닥과 바닥 배관
   el('rect', { x: -400, y: FLOOR, width: 2400, height: 200, fill: '#fffdf8', filter: 'url(#fp)' }, g);
   el('path', { d: `M-400 ${FLOOR} H2000`, stroke: '#eadfc4', 'stroke-width': 2 }, g);
+  const pipes = el('g', { class: 'fade', style: '--d:.6s', filter: 'url(#fps)' }, g);
+  for (const [a, b] of [[196, 700], [900, 1404]]) {
+    el('path', { d: `M${a} 798 H${b}`, stroke: IRON, 'stroke-width': 12, 'stroke-linecap': 'butt' }, pipes);
+    el('path', { d: `M${a} 798 H${b}`, stroke: '#fffdf8', 'stroke-width': 9 }, pipes);
+    for (let x = a + 40; x < b; x += 90) el('rect', { x: x - 3, y: 789, width: 6, height: 18, rx: 1, fill: '#fff', stroke: IRON, 'stroke-width': 1 }, pipes);
+  }
 
-  // 가운데 탑: 선물 창고
+  // ---- 가운데: 증기 탑 (선물 창고)
   const tower = el('g', { class: 'pop', style: '--d:.25s', filter: 'url(#fp)' }, g);
+  // 굴뚝 두 개와 연기
+  for (const sx of [748, 852]) {
+    el('rect', { x: sx - 17, y: 72, width: 34, height: 230, fill: '#fffefb' }, tower);
+    for (let y = 96; y < 290; y += 42) el('rect', { x: sx - 19, y, width: 38, height: 6, fill: '#f6eedb', stroke: IRON, 'stroke-width': .6 }, tower);
+    el('rect', { x: sx - 23, y: 60, width: 46, height: 14, rx: 2, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, tower);
+    el('path', { d: `M${sx - 10} 120 V280`, stroke: '#f1e8d3', 'stroke-width': 2 }, tower);
+  }
   el('rect', { x: 700, y: 300, width: 200, height: FLOOR - 300, fill: '#fffefb' }, tower);
-  el('path', { d: 'M684 304 L800 170 L916 304Z', fill: '#ffffff' }, tower);
-  el('rect', { x: 792, y: 130, width: 16, height: 46, fill: '#fffefb' }, tower);
-  el('path', { d: 'M800 112 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1Z', fill: 'url(#fgold)' }, tower);
-  el('circle', { cx: 800, cy: 400, r: 66, fill: '#f7f0de' }, tower);
+  el('path', { d: 'M694 292 L800 236 L906 292Z', fill: '#ffffff' }, tower);
+  el('path', { d: 'M716 286 L800 244 L884 286', stroke: IRON, 'stroke-width': 1, fill: 'none' }, tower);
+  el('circle', { cx: 800, cy: 270, r: 9, fill: 'none', stroke: IRON, 'stroke-width': 1.4 }, tower);
+  el('path', { d: 'M800 214 l4 9 10 1 -7.5 6.6 2.2 9.8 -8.7 -5.2 -8.7 5.2 2.2 -9.8 -7.5 -6.6 10 -1Z', fill: 'url(#fgold)' }, tower);
+  el('rect', { x: 688, y: 290, width: 224, height: 14, fill: '#ffffff' }, tower);
+  for (let x = 692; x < 908; x += 16) el('rect', { x, y: 304, width: 8, height: 6, fill: '#f3ead6' }, tower);
+  // 철골 기둥과 리벳
+  for (const cx of [707, 893]) {
+    el('rect', { x: cx - 7, y: 304, width: 14, height: FLOOR - 304, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, tower);
+    for (let y = 318; y < FLOOR - 6; y += 20) el('circle', { cx, cy: y, r: 1.6, fill: IRON }, tower);
+  }
+  // 톱니 창
+  el('circle', { cx: 800, cy: 400, r: 70, fill: '#f7f0de', stroke: IRON, 'stroke-width': 1.2 }, tower);
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; el('circle', { cx: 800 + Math.cos(a) * 76, cy: 400 + Math.sin(a) * 76, r: 1.8, fill: IRON }, tower); }
+  // 압력계 두 개
+  fx2.needles = [];
+  for (const gx of [748, 852]) gauge(tower, gx, 506, 15, IRON);
+  // 옆 발코니(캣워크)와 난간
+  for (const y of [478, 600]) for (const [a, b] of [[640, 700], [900, 960]]) {
+    el('rect', { x: a, y, width: b - a, height: 6, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, tower);
+    el('path', { d: `M${a} ${y - 20} H${b}` + Array.from({ length: Math.floor((b - a) / 10) + 1 }, (_, i) => ` M${a + i * 10} ${y - 20} V${y}`).join(''), stroke: IRON, 'stroke-width': 1 }, tower);
+    const bx = a === 640 ? a : b;
+    el('path', { d: `M${bx} ${y + 6} L${a === 640 ? 700 : 900} ${y + 30}`, stroke: IRON, 'stroke-width': 1.2 }, tower);
+  }
   el('rect', { x: 686, y: 616, width: 28, height: 48, rx: 4, fill: '#f2ead6' }, tower);
   el('rect', { x: 886, y: 616, width: 28, height: 48, rx: 4, fill: '#f2ead6' }, tower);
   el('rect', { x: 686, y: 748, width: 28, height: 40, rx: 4, fill: '#f2ead6' }, tower);
-  el('path', { d: 'M760 812 V720 a40 40 0 0 1 80 0 V812Z', fill: '#f4ecd8' }, tower);
-  const tl = el('text', { x: 800, y: 530, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#1b2340', 'letter-spacing': '1' }, tower); tl.textContent = '선물 창고';
-  const tc = el('text', { x: 800, y: 556, 'text-anchor': 'middle', 'font-size': 12, fill: '#9a8a62', 'letter-spacing': '1.5' }, tower);
+  // 보일러
+  el('rect', { x: 726, y: 692, width: 148, height: 104, rx: 50, fill: '#fbf6ea', stroke: IRON, 'stroke-width': 1.2 }, tower);
+  for (const bx of [756, 844]) { el('path', { d: `M${bx} 694 V794`, stroke: IRON, 'stroke-width': 1 }, tower); for (let y = 702; y < 790; y += 11) el('circle', { cx: bx + 4, cy: y, r: 1.4, fill: IRON }, tower); }
+  el('circle', { cx: 800, cy: 744, r: 27, fill: '#ffffff', stroke: IRON, 'stroke-width': 2 }, tower);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; el('circle', { cx: 800 + Math.cos(a) * 22, cy: 744 + Math.sin(a) * 22, r: 1.5, fill: IRON }, tower); }
+  el('circle', { cx: 800, cy: 744, r: 10, fill: '#ffd98a', opacity: .9, filter: 'url(#og)' }, tower);
+  el('circle', { cx: 800, cy: 744, r: 7, fill: '#ffe9b5' }, tower);
+  // 오른쪽 배관과 밸브 바퀴
+  el('path', { d: 'M922 612 V770 Q 922 798 900 798', stroke: IRON, 'stroke-width': 11, fill: 'none' }, tower);
+  el('path', { d: 'M922 612 V770 Q 922 798 900 798', stroke: '#fffdf8', 'stroke-width': 8, fill: 'none' }, tower);
+  const tl = el('text', { x: 800, y: 552, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#1b2340', 'letter-spacing': '1' }, tower); tl.textContent = '선물 창고';
+  const tc = el('text', { x: 800, y: 574, 'text-anchor': 'middle', 'font-size': 12, fill: '#9a8a62', 'letter-spacing': '1.5' }, tower);
   tc.textContent = `${POSTS.length} gifts`; tower._count = tc;
-  // 탑의 큰 톱니
+  // 굴뚝 연기 (뭉게뭉게)
+  const smoke = el('g', { class: 'fade', style: '--d:1.4s' }, g);
+  for (const sx of [748, 852]) for (let i = 0; i < 4; i++) {
+    const c = el('g', { class: 'cloud' }, smoke);
+    c.style.animationDelay = (i * 1.6 + (sx > 800 ? .8 : 0)) + 's';
+    for (const [dx, dy, r] of [[-12, 0, 14], [10, -4, 17], [0, -16, 15], [22, 6, 10]]) el('circle', { cx: sx + dx, cy: 46 + dy, r, fill: '#ffffff', stroke: '#eee4cc', 'stroke-width': 1 }, c);
+  }
+  // 톱니들
   gearAt(g, 800, 400, 54, 12, 'gear', '.35s');
   gearAt(g, 846, 448, 22, 8, 'gear rev fast', '.4s');
+  wheelAt(g, 922, 690, 15, 'gear', '.5s', IRON);
 
   // 기계 두 대
   machine(g, 110, 'mlops-drift', '.1s');
@@ -964,19 +1045,91 @@ function gearAt(parent, x, y, R, teeth, cls, d) {
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; el('path', { d: `M${x + Math.cos(a) * R * .16} ${y + Math.sin(a) * R * .16} L${x + Math.cos(a) * R * .45} ${y + Math.sin(a) * R * .45}`, stroke: '#e2b85a', 'stroke-width': 1.5 }, g); }
 }
 
+function bigWindow(parent, x, IRON) {
+  const R = 150, T = 330, Bm = 548;
+  // 장식 띠 바탕
+  el('path', { d: `M${x - R - 34} ${T} A${R + 34} ${R + 34} 0 0 1 ${x + R + 34} ${T} V${Bm} H${x - R - 34}Z`, fill: '#fffdf6', filter: 'url(#fps)' }, parent);
+  el('path', { d: `M${x - R} ${Bm} V${T} A${R} ${R} 0 0 1 ${x + R} ${T} V${Bm}Z`, fill: 'url(#win)' }, parent);
+  for (let i = 0; i < 26; i++) {
+    const a = Math.random() * Math.PI, rr = Math.random() * R;
+    const sx = Math.random() < .55 ? x + Math.cos(a) * rr : x - R + Math.random() * R * 2;
+    const sy = Math.random() < .55 ? T - Math.sin(a) * rr : T + Math.random() * (Bm - T - 10);
+    el('circle', { cx: sx, cy: sy, r: rand(.6, 1.8), fill: i % 4 ? '#fff' : '#ffe3a0', opacity: rand(.5, 1) }, parent);
+  }
+  // 격자
+  let d = '';
+  for (let vx = x - R + 25; vx < x + R; vx += 25) d += ` M${vx} ${T} V${Bm}`;
+  for (let hy = T + 27; hy < Bm; hy += 27) d += ` M${x - R} ${hy} H${x + R}`;
+  for (const rr of [62, 108]) d += ` M${x - rr} ${T} A${rr} ${rr} 0 0 1 ${x + rr} ${T}`;
+  for (let i = 1; i < 12; i++) { const a = Math.PI * i / 12; d += ` M${x} ${T} L${x - Math.cos(a) * R} ${T - Math.sin(a) * R}`; }
+  el('path', { d, stroke: '#fffdf6', 'stroke-width': 2.4, fill: 'none' }, parent);
+  el('path', { d: `M${x - R} ${Bm} V${T} A${R} ${R} 0 0 1 ${x + R} ${T} V${Bm}Z M${x - R} ${T} H${x + R}`, stroke: '#fffdf6', 'stroke-width': 7, fill: 'none' }, parent);
+  // 철 장식: 두 줄 테두리 사이에 X 격자와 꽃 장식
+  const r1 = R + 8, r2 = R + 28;
+  el('path', { d: `M${x - r1} ${T} A${r1} ${r1} 0 0 1 ${x + r1} ${T} M${x - r2} ${T} A${r2} ${r2} 0 0 1 ${x + r2} ${T}`, stroke: IRON, 'stroke-width': 1.6, fill: 'none' }, parent);
+  let z = '';
+  const n = 36;
+  for (let i = 0; i <= n; i++) {
+    const a = Math.PI * i / n, rr = i % 2 ? r2 - 3 : r1 + 3;
+    z += `${i ? ' L' : 'M'}${x - Math.cos(a) * rr} ${T - Math.sin(a) * rr}`;
+  }
+  el('path', { d: z, stroke: IRON, 'stroke-width': 1, fill: 'none', opacity: .8 }, parent);
+  for (let i = 1; i < 6; i++) {
+    const a = Math.PI * i / 6, rm = (r1 + r2) / 2, cx = x - Math.cos(a) * rm, cy = T - Math.sin(a) * rm;
+    el('circle', { cx, cy, r: 8, fill: '#fffdf6', stroke: IRON, 'stroke-width': 1.3 }, parent);
+    for (let k = 0; k < 6; k++) { const b = k / 6 * Math.PI * 2; el('circle', { cx: cx + Math.cos(b) * 4.2, cy: cy + Math.sin(b) * 4.2, r: 1.6, fill: 'none', stroke: IRON, 'stroke-width': .8 }, parent); }
+    el('circle', { cx, cy, r: 1.6, fill: IRON }, parent);
+  }
+  // 쐐기돌과 창턱
+  el('path', { d: `M${x - 13} ${T - r2 - 6} H${x + 13} L${x + 9} ${T - R + 2} H${x - 9}Z`, fill: '#ffffff', stroke: IRON, 'stroke-width': 1, filter: 'url(#fps)' }, parent);
+  el('rect', { x: x - R - 18, y: Bm, width: 2 * R + 36, height: 12, fill: '#ffffff', filter: 'url(#fps)' }, parent);
+  for (const bx of [x - R, x - 40, x + 40, x + R]) el('path', { d: `M${bx - 8} ${Bm + 12} h16 l-4 14 h-8Z`, fill: '#fbf6ea', stroke: IRON, 'stroke-width': .8 }, parent);
+}
+
+function gauge(parent, x, y, r, IRON) {
+  el('circle', { cx: x, cy: y, r: r + 3, fill: '#fbf3df', stroke: IRON, 'stroke-width': 1.4 }, parent);
+  el('circle', { cx: x, cy: y, r, fill: '#ffffff' }, parent);
+  for (let i = 0; i <= 8; i++) { const a = Math.PI * (.75 + i / 8 * 1.5); el('path', { d: `M${x + Math.cos(a) * r * .72} ${y + Math.sin(a) * r * .72} L${x + Math.cos(a) * r * .9} ${y + Math.sin(a) * r * .9}`, stroke: i > 6 ? '#d0605e' : '#9a8a62', 'stroke-width': 1 }, parent); }
+  const nd = el('path', { d: `M${x} ${y} L${x} ${y - r * .8}`, stroke: '#1b2340', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, parent);
+  el('circle', { cx: x, cy: y, r: 2, fill: '#1b2340' }, parent);
+  fx2.needles.push({ el: nd, x, y, k: rand(.6, 1.6), p: rand(0, 6) });
+}
+
+function wheelAt(parent, x, y, R, cls, d, IRON) {
+  const wrap = el('g', { class: 'pop', style: `--d:${d}` }, parent);
+  const g = el('g', { class: cls, filter: 'url(#fps)' }, wrap);
+  el('circle', { cx: x, cy: y, r: R, fill: 'none', stroke: IRON, 'stroke-width': 3 }, g);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; el('path', { d: `M${x} ${y} L${x + Math.cos(a) * R} ${y + Math.sin(a) * R}`, stroke: IRON, 'stroke-width': 1.6 }, g); }
+  el('circle', { cx: x, cy: y, r: R * .2, fill: IRON }, g);
+}
+
 function machine(parent, cx, key, d) {
-  const s = SERIES[key];
+  const s = SERIES[key], IRON = '#d4a64a';
   const g = el('g', { class: 'pop', style: `--d:${d}`, filter: 'url(#fp)' }, parent);
   const dir = cx < 800 ? 1 : -1;
+  // 피스톤 (지붕 위에서 오르내림)
+  const px = cx - dir * 34;
+  el('rect', { x: px - 9, y: 470, width: 18, height: 60, rx: 2, fill: '#fffefb', stroke: IRON, 'stroke-width': .8 }, g);
+  const rod = el('g', { class: 'piston' }, g);
+  el('rect', { x: px - 2.5, y: 430, width: 5, height: 48, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, rod);
+  el('rect', { x: px - 8, y: 424, width: 16, height: 8, rx: 2, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, rod);
   el('rect', { x: cx - 86, y: 600, width: 172, height: FLOOR - 600, rx: 6, fill: '#fffefb' }, g);
+  el('rect', { x: cx - 80, y: 606, width: 160, height: FLOOR - 612, rx: 4, fill: 'none', stroke: IRON, 'stroke-width': .8, 'stroke-dasharray': '1 9', 'stroke-linecap': 'round' }, g);
   el('path', { d: `M${cx - 60} 600 L${cx - 30} 520 H${cx + 30} L${cx + 60} 600Z`, fill: '#ffffff' }, g);
+  el('path', { d: `M${cx - 50} 590 L${cx - 26} 528 H${cx + 26} L${cx + 50} 590`, stroke: IRON, 'stroke-width': .8, fill: 'none' }, g);
   el('rect', { x: cx + dir * 30 - 10, y: 470, width: 20, height: 60, fill: '#fffefb' }, g);
+  for (const y of [482, 506]) el('rect', { x: cx + dir * 30 - 12, y, width: 24, height: 4, fill: '#f6eedb', stroke: IRON, 'stroke-width': .5 }, g);
   el('rect', { x: cx + dir * 86 - (dir > 0 ? 0 : 20), y: 668, width: 20, height: 40, rx: 3, fill: '#f2ead6' }, g);
   el('rect', { x: cx + dir * 86 - (dir > 0 ? 0 : 20), y: 754, width: 20, height: 34, rx: 3, fill: '#f2ead6' }, g);
-  el('circle', { cx, cy: 660, r: 18, fill: s.color, opacity: .9 }, g);
-  el('circle', { cx: cx - 5, cy: 655, r: 6, fill: '#fff', opacity: .7 }, g);
+  // 둥근 점검창과 압력계
+  el('circle', { cx: cx - dir * 22, cy: 660, r: 20, fill: '#fbf3df', stroke: IRON, 'stroke-width': 1.4 }, g);
+  el('circle', { cx: cx - dir * 22, cy: 660, r: 14, fill: s.color, opacity: .9 }, g);
+  el('circle', { cx: cx - dir * 22 - 4, cy: 655, r: 4.5, fill: '#fff', opacity: .7 }, g);
+  gauge(g, cx + dir * 34, 656, 12, IRON);
   for (let i = 0; i < 3; i++) el('rect', { x: cx - 50 + i * 36, y: 712, width: 28, height: 6, rx: 3, fill: i === 1 ? s.color : '#efe6cf' }, g);
   const t = el('text', { x: cx, y: 770, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: '#6b6656' }, g); t.textContent = '선물 포장기';
+  // 플라이휠
+  wheelAt(parent, cx - dir * 70, 572, 24, 'gear fast', d, IRON);
   const smoke = el('g', { class: 'fade', style: '--d:1.2s' }, parent);
   for (let i = 0; i < 3; i++) {
     const c = el('circle', { class: 'puff', cx: cx + dir * 30, cy: 462, r: 10 + i * 2, fill: '#ffffff', stroke: '#efe6cf' }, smoke);
@@ -1056,6 +1209,17 @@ function buildOrbs() {
 fsvg.addEventListener('click', () => { orbs.forEach(o => { if (o.pinned) { o.pinned = false; o.g.classList.remove('sel'); o.r.paused = false; } }); hideTip(); });
 
 function factoryFrame(dt) {
+  fx2.t += dt;
+  const ft = fx2.t;
+  if (fx2.trolley) {
+    const x = 1210 + Math.sin(ft * .4) * 210;
+    fx2.trolley.setAttribute('transform', `translate(${x} 0)`);
+    fx2.hook.setAttribute('transform', `rotate(${-Math.cos(ft * .4) * 7} 0 146)`);
+  }
+  for (const n of fx2.needles) {
+    const a = Math.sin(ft * n.k + n.p) * 50 + Math.sin(ft * 9 * n.k) * 4 + 20;
+    n.el.setAttribute('transform', `rotate(${a} ${n.x} ${n.y})`);
+  }
   for (const r of RAILS) {
     if (!r.posts || !r.posts.length) continue;
     if (!r.paused) r.t += dt * r.speed;
