@@ -118,9 +118,16 @@
   .f-head h2 { margin: .4em 0 .25em; font: 700 clamp(22px, 2.6vw, 34px)/1.1 Georgia, serif; }
   .f-head p { margin: 0; font-size: 14px; color: #6b6656; }
   .f-btns { position: absolute; right: clamp(14px, 3vw, 40px); top: clamp(14px, 3vh, 34px); z-index: 2; display: flex; gap: 8px; }
+  /* 폴드·세로 폰: 위에서 아래로 내려 보는 긴 화면 */
+  #factory.scroll { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: flex-start; }
+  #factory.scroll .f-head { position: relative; left: auto; top: auto; margin: max(12px, env(safe-area-inset-top)) 14px 0; display: inline-block; }
+  #factory.scroll svg { position: relative; inset: auto; display: block; width: 100%; height: auto; max-width: 1100px; margin: auto; flex: none; }
+  #factory.scroll::after { content: ""; display: block; height: calc(84px + env(safe-area-inset-bottom)); }
+  #factory.scroll .f-btns { position: fixed; top: auto; right: 50%; transform: translateX(50%); bottom: calc(16px + env(safe-area-inset-bottom)); }
+  #factory.scroll .f-btns a, #factory.scroll .f-btns button { box-shadow: 0 3px 0 #e6dcc4, 0 8px 20px rgba(60, 45, 10, .18); }
   .f-btns a, .f-btns button {
     font: 500 14px/1 inherit; font-family: inherit; color: var(--ink); text-decoration: none; cursor: pointer;
-    padding: 10px 16px; border-radius: 999px; border: 1px solid #d9cfb6; background: #fffdf7;
+    padding: 10px 16px; border-radius: 999px; border: 1px solid #d9cfb6; background: #fffdf7; white-space: nowrap;
     box-shadow: 0 3px 0 #e6dcc4; transition: transform .15s, box-shadow .15s;
   }
   .f-btns a:hover, .f-btns button:hover { transform: translateY(-1px); box-shadow: 0 4px 0 #e6dcc4; }
@@ -147,7 +154,6 @@
     .hint { font-size: 12px; }
     .title p { display: none; }
     .f-head p { display: none; }
-    .f-btns { top: auto; bottom: 22px; right: 50%; transform: translateX(50%); }
     .skip { font-size: 12px; padding: 7px 12px; }
   }
 </style>
@@ -175,11 +181,11 @@
   </defs>
 
   <!-- 달 -->
-  <g id="moon" data-depth="0.15">
+  <g id="moon" data-depth="0.15"><g id="moonPos">
     <circle cx="1300" cy="170" r="150" fill="url(#moonGlow)"/>
     <circle cx="1300" cy="170" r="64" fill="#fbfaf2" filter="url(#paper)"/>
     <circle cx="1278" cy="152" r="10" fill="#eceadf"/><circle cx="1322" cy="190" r="7" fill="#eceadf"/><circle cx="1312" cy="140" r="5" fill="#eceadf"/>
-  </g>
+  </g></g>
 
   <g id="far" data-depth="0.3"><g class="sway b"></g></g>
   <g id="sky" data-depth="0.5"></g>
@@ -641,55 +647,104 @@ const lab = el('text', { x: 0, y: -232, 'text-anchor': 'middle', 'font-size': 15
 lab.textContent = 'open me';
 
 // ---------------------------------------------------------------- 산타와 루돌프
+let santaDeer = [];
 const santa = el('g', { id: 'santa', class: 'clickable', tabindex: 0, role: 'button', 'aria-label': '산타 (누르면 선물이 쏟아져요)' }, skyG);
 const sInner = el('g', { filter: 'url(#paper)' }, santa);
 (function drawSanta(g) {
-  const W = '#ffffff', L = '#d8dcea';
-  // 고삐 (금색 실)
-  el('path', { d: 'M104 22 Q 150 6 196 18 M104 26 Q 170 30 262 16', stroke: '#e2b85a', 'stroke-width': 1.6, fill: 'none' }, g);
-  // 루돌프 두 마리
-  for (const [ox, lead] of [[176, false], [246, true]]) {
-    const r = el('g', { transform: `translate(${ox} 0)` }, g);
-    el('path', { d: 'M-14 30 L-20 52 M-6 31 L-2 52 M12 30 L6 50 M20 28 L26 48', stroke: W, 'stroke-width': 4, 'stroke-linecap': 'round' }, r);
-    el('ellipse', { cx: 2, cy: 24, rx: 26, ry: 11, fill: W }, r);
-    el('path', { d: 'M20 20 Q 28 4 32 -4 L40 -2 Q 34 10 28 24Z', fill: W }, r);
-    el('ellipse', { cx: 38, cy: -5, rx: 9, ry: 6, fill: W, transform: 'rotate(18 38 -5)' }, r);
-    el('path', { d: 'M32 -10 Q 26 -24 18 -30 M27 -20 L20 -20 M36 -10 Q 40 -26 48 -32 M41 -22 L48 -20', stroke: W, 'stroke-width': 2.6, 'stroke-linecap': 'round', fill: 'none' }, r);
-    el('path', { d: 'M-24 22 Q -32 18 -30 28', stroke: W, 'stroke-width': 4, 'stroke-linecap': 'round', fill: 'none' }, r);
-    if (lead) el('circle', { cx: 47, cy: -3, r: 3.6, fill: '#ff6b6b', filter: 'url(#glow)' }, r);
-  }
-  // 썰매
-  el('path', { d: 'M-4 64 L112 64 Q 126 64 128 54', stroke: W, 'stroke-width': 3.5, fill: 'none', 'stroke-linecap': 'round' }, g);
-  el('path', { d: 'M18 52 L18 64 M86 52 L86 64', stroke: W, 'stroke-width': 3 }, g);
-  el('path', { d: 'M0 20 L96 20 Q 112 20 112 8 L118 8 Q 120 52 88 52 L12 52 Q 0 52 0 40Z', fill: W }, g);
-  el('path', { d: 'M8 30 H100', stroke: L, 'stroke-width': 1.4 }, g);
-  // 선물 자루
-  el('path', { d: 'M6 22 Q 0 -6 22 -8 Q 40 -8 36 20Z', fill: W }, g);
-  el('path', { d: 'M18 -8 Q 22 -16 28 -10', stroke: L, 'stroke-width': 1.5, fill: 'none' }, g);
-  // 산타
-  el('path', { d: 'M44 22 Q 42 -6 60 -6 Q 78 -6 76 22Z', fill: W }, g);
-  el('circle', { cx: 62, cy: -14, r: 9, fill: W }, g);
-  el('path', { d: 'M53 -18 Q 60 -40 76 -30 L 70 -18Z', fill: W }, g);
-  el('circle', { cx: 78, cy: -30, r: 3.2, fill: W }, g);
-  el('path', { d: 'M56 -8 Q 62 4 70 -8', fill: L }, g);
-  el('path', { d: 'M74 4 Q 90 0 100 14', stroke: W, 'stroke-width': 5, 'stroke-linecap': 'round', fill: 'none' }, g);
+  const W = '#ffffff', L = '#d5dae8', GOLD = '#e2b85a';
+  // 루돌프 넷: 한 줄로 날며 조금씩 높아진다. 맨 앞이 빨간 코.
+  const DEER = [[150, 2], [206, -5], [262, -12], [318, -19]];
+  // 고삐: 산타 손에서 사슴들까지
+  el('path', { d: `M92 -4 Q 150 -18 ${DEER[3][0] + 34} ${DEER[3][1] - 10}`, stroke: GOLD, 'stroke-width': 1.2, fill: 'none' }, g);
+  el('path', { d: `M116 14 ${DEER.map(([x, y]) => `L${x + 16} ${y + 2}`).join(' ')}`, stroke: GOLD, 'stroke-width': 1.6, fill: 'none' }, g);
+  santaDeer = [];
+  DEER.forEach(([ox, oy], i) => {
+    const r = el('g', { transform: `translate(${ox} ${oy}) scale(.86)` }, g);
+    const legs = (pivot, a, b) => {
+      const lg = el('g', {}, r);
+      el('path', { d: a, stroke: W, 'stroke-width': 3.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, lg);
+      el('path', { d: b, stroke: W, 'stroke-width': 3.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, lg);
+      return lg;
+    };
+    const back = legs([-18, 4], 'M-18 4 L -32 12 L -44 9', 'M-13 6 L -25 17 L -37 18');
+    const front = legs([18, 4], 'M18 4 L 31 12 L 40 6', 'M13 6 L 24 18 L 34 16');
+    el('path', { d: 'M-26 0 C -26 -10 -12 -14 4 -13 C 16 -12 24 -10 28 -4 C 31 2 26 8 16 9 C 4 11 -14 11 -22 7 C -27 5 -27 3 -26 0Z', fill: W }, r);
+    el('path', { d: 'M-27 -2 l-7 -5 l2 8z', fill: W }, r);
+    el('path', { d: 'M17 -10 C 23 -18 29 -26 35 -31 L 42 -28 C 38 -22 32 -12 28 -2Z', fill: W }, r);
+    el('path', { d: 'M33 -32 C 37 -37 44 -36 50 -32 C 54 -30 55 -27 52 -25.5 C 47 -24.5 42 -25.5 38 -24.5 C 34 -24 31 -28 33 -32Z', fill: W }, r);
+    el('path', { d: 'M35 -32 l-8 -3 l5 6z', fill: W }, r);
+    el('path', { d: 'M37 -34 C 35 -42 31 -48 24 -52 M32 -44 L 25 -45 M29 -49 L 31 -56 M42 -34 C 44 -44 48 -50 55 -54 M46 -44 L 53 -42 M51 -50 L 49 -57', stroke: W, 'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none' }, r);
+    el('path', { d: 'M20 -6 Q 24 2 18 8', stroke: GOLD, 'stroke-width': 2, fill: 'none' }, r);
+    el('circle', { cx: 21, cy: 2, r: 1.8, fill: GOLD }, r);
+    if (i === DEER.length - 1) el('circle', { cx: 53, cy: -27, r: 3.4, fill: '#ff6b6b', filter: 'url(#glow)' }, r);
+    santaDeer.push({ front, back, p: i * .7 });
+  });
+  // 썰매 날: 앞뒤가 동그랗게 말린다
+  el('path', { d: 'M-10 34 C -16 36 -14 44 -6 44 L 110 44 C 124 44 130 36 126 28 C 123 22 115 25 118 31', stroke: W, 'stroke-width': 3.2, fill: 'none', 'stroke-linecap': 'round' }, g);
+  el('path', { d: 'M14 32 L 10 44 M42 32 V44 M72 32 V44 M98 28 L 104 44', stroke: W, 'stroke-width': 2.6 }, g);
+  // 선물 자루와 삐져나온 선물
+  el('rect', { x: 6, y: -50, width: 12, height: 12, rx: 1, fill: W, transform: 'rotate(-12 12 -44)' }, g);
+  el('path', { d: 'M12 -50 V-38 M6 -44 H18', stroke: GOLD, 'stroke-width': 1.6, transform: 'rotate(-12 12 -44)' }, g);
+  el('rect', { x: 19, y: -54, width: 10, height: 10, rx: 1, fill: W, transform: 'rotate(14 24 -49)' }, g);
+  el('path', { d: 'M24 -54 V-44 M19 -49 H29', stroke: '#ef8f9f', 'stroke-width': 1.4, transform: 'rotate(14 24 -49)' }, g);
+  el('path', { d: 'M2 -6 C -4 -30 10 -42 22 -40 C 36 -38 40 -22 34 -6Z', fill: W }, g);
+  el('path', { d: 'M10 -38 Q 20 -33 30 -37', stroke: L, 'stroke-width': 1.6, fill: 'none' }, g);
+  // 산타: 몸, 허리띠, 수염, 모자, 고삐를 쥔 팔
+  el('path', { d: 'M36 12 C 34 -8 42 -20 55 -20 C 67 -20 73 -10 73 12Z', fill: W }, g);
+  el('path', { d: 'M38 0 H72', stroke: L, 'stroke-width': 2.2 }, g);
+  el('rect', { x: 52, y: -3, width: 6, height: 6, rx: 1, fill: 'none', stroke: GOLD, 'stroke-width': 1.4 }, g);
+  el('circle', { cx: 57, cy: -28, r: 8.5, fill: W }, g);
+  el('path', { d: 'M49 -27 C 48 -14 55 -9 61 -11 C 67 -13 67 -22 65 -27 C 61 -23 53 -23 49 -27Z', fill: W, stroke: L, 'stroke-width': 1 }, g);
+  el('path', { d: 'M48 -31 C 48 -43 58 -47 66 -41 C 72 -37 76 -33 81 -35 L 79 -29 C 73 -31 67 -33 65 -31Z', fill: W }, g);
+  el('path', { d: 'M47 -31 Q 57 -36 67 -31', stroke: L, 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' }, g);
+  el('circle', { cx: 81, cy: -33, r: 3.6, fill: W }, g);
+  el('path', { d: 'M64 -13 C 74 -11 81 -8 89 -4', stroke: W, 'stroke-width': 7, 'stroke-linecap': 'round', fill: 'none' }, g);
+  el('path', { d: 'M82 -8 l3 6', stroke: L, 'stroke-width': 1.6 }, g);
+  el('circle', { cx: 91, cy: -3, r: 4.6, fill: W }, g);
+  // 썰매 몸통: 뒤는 높은 등받이, 앞은 말린 장식
+  el('path', { d: 'M2 -12 C 2 -20 14 -20 16 -12 L 18 10 L 84 10 C 96 10 100 0 100 -8 C 100 -20 114 -22 118 -14 C 121 -8 116 -2 110 -6 C 108 16 100 30 78 32 L 16 32 C 6 32 0 24 0 14Z', fill: W }, g);
+  el('path', { d: 'M24 22 C 34 14 46 28 56 20 C 64 14 72 24 66 28 M76 20 C 84 16 92 22 98 14', stroke: L, 'stroke-width': 1.5, fill: 'none' }, g);
+  el('path', { d: 'M6 14 C 6 22 10 28 18 28 L 76 28', stroke: GOLD, 'stroke-width': 1.2, fill: 'none' }, g);
+  el('circle', { cx: 112, cy: -13, r: 2.2, fill: GOLD }, g);
 })(sInner);
 const bubble = el('g', { opacity: 0 }, santa);
-el('rect', { x: 20, y: -86, width: 110, height: 34, rx: 17, fill: '#fff', filter: 'url(#paperSoft)' }, bubble);
-el('path', { d: 'M56 -53 L50 -40 L68 -53Z', fill: '#fff' }, bubble);
-const bt = el('text', { x: 75, y: -63, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#1b2340', 'font-family': 'Georgia, serif', 'font-style': 'italic' }, bubble);
+el('rect', { x: 66, y: -96, width: 110, height: 34, rx: 17, fill: '#fff', filter: 'url(#paperSoft)' }, bubble);
+el('path', { d: 'M90 -63 L76 -48 L104 -63Z', fill: '#fff' }, bubble);
+const bt = el('text', { x: 121, y: -73, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#1b2340', 'font-family': 'Georgia, serif', 'font-style': 'italic' }, bubble);
 bt.textContent = 'Ho ho ho!';
 
-// 산타 비행
-const LOOP = 26;                 // 화면 한 번 가로지르는 데 걸리는 초
-const X0 = -320, X1 = 1900;
-const VX = (X1 - X0) / LOOP;
+// 산타 비행. 화면 비율에 따라 보이는 범위(viewBox)와 비행 경로가 바뀐다.
+const VX = 85;                   // 초당 이동 거리
+let X0 = -320, X1 = 1900, LOOP = (X1 - X0) / VX, SKY_Y = 250, SANTA_S = 1.2;
+const VB = { x: 0, y: 0, w: 1600, h: 900 };
+function layoutScene() {
+  const a = innerWidth / innerHeight;
+  if (a >= 1.3) Object.assign(VB, { x: 0, y: 0, w: 1600, h: 900 });
+  else {
+    // 세로 화면: 마을 가운데를 잘라 보여 주고 하늘을 위로 길게 늘린다
+    const w = Math.max(640, Math.min(1600, 760 + (a - .45) / .85 * 640));
+    const h = w / a;
+    Object.assign(VB, { x: 800 - w / 2, y: 900 - h, w, h });
+  }
+  scene.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
+  const tall = a < 1.3;
+  X0 = VB.x - 340; X1 = VB.x + VB.w + 40; LOOP = (X1 - X0) / VX;
+  SKY_Y = tall ? Math.min(250, 900 - VB.h * .55) : 250;
+  SANTA_S = tall ? 1.2 + (1.3 - a) * .55 : 1.2;
+  const mx = tall ? VB.x + VB.w * .76 : 1300, my = tall ? VB.y + VB.h * .2 : 170;
+  document.getElementById('moonPos').setAttribute('transform', `translate(${mx - 1300} ${my - 170})`);
+}
+layoutScene();
+addEventListener('resize', () => {
+  layoutScene();
+  if (factoryOpen && factoryBuilt !== pickLayout().key) buildFactory();
+});
 let santaT = 4, santaPos = { x: 0, y: 0 }, hop = 0;
 const dropped = new Set();
 function santaAt(t) {
   const u = (t % LOOP) / LOOP;
   const x = X0 + (X1 - X0) * u;
-  const y = 250 + Math.sin(u * Math.PI * 4) * 42 + Math.sin(u * Math.PI * 9) * 10;
+  const y = SKY_Y + Math.sin(u * Math.PI * 4) * 42 + Math.sin(u * Math.PI * 9) * 10;
   return { x, y, loop: Math.floor(t / LOOP) };
 }
 
@@ -784,7 +839,12 @@ function frame(now) {
     hop = Math.max(0, hop - dt * 2.2);
     const hopY = -Math.sin(hop * Math.PI) * 26;
     const wob = Math.sin(t * 7) * 1.6 + Math.cos(s.x / 140) * 3;   // 종이 인형처럼 덜컥덜컥
-    santa.setAttribute('transform', `translate(${s.x} ${s.y + hopY}) rotate(${wob} 120 30) scale(1.2)`);
+    for (const d of santaDeer) {
+      const a = Math.sin(t * 7 + d.p) * 13;
+      d.front.setAttribute('transform', `rotate(${a} 18 4)`);
+      d.back.setAttribute('transform', `rotate(${-a} -18 4)`);
+    }
+    santa.setAttribute('transform', `translate(${s.x} ${s.y + hopY}) rotate(${wob} 160 10) scale(${SANTA_S})`);
     // 집 위를 지날 때 선물 떨어뜨리기
     for (let i = 0; i < HOUSES.length; i++) {
       const h = HOUSES[i], key = s.loop + ':' + i;
@@ -854,7 +914,7 @@ async function openGift() {
   const r = gift.getBoundingClientRect();
   factory.style.setProperty('--cx', (r.left + r.width / 2) + 'px');
   factory.style.setProperty('--cy', (r.bottom - 40) + 'px');
-  if (!factoryBuilt) buildFactory();
+  if (factoryBuilt !== pickLayout().key) buildFactory();
   void factory.offsetWidth;
   factory.classList.add('open');
   factoryOpen = true;
@@ -885,11 +945,70 @@ const RAILS = [
   { key: 'llmops-assistant', start: [1404, 690], d: 'M1404 690 C 1336 690 1330 520 1270 502 C 1200 482 1218 642 1150 642 C 1080 642 1096 300 1178 282 C 1258 264 1250 402 1170 402 C 1062 402 1066 250 1004 262 C 944 274 962 640 900 640', speed: 46, sign: [1350, 248] },
   { key: 'notes', start: [196, 772], d: 'M196 772 C 306 772 330 738 430 738 S 584 772 700 772', speed: 30, sign: [440, 700] },
 ];
+// 화면 비율마다 공장 배치를 따로 둔다. 부품(탑·기계·창·크레인)은 원래 좌표로 그리고 옮기기만 한다.
+// wide: PC·가로 태블릿 / fold: 폴드 펼친 화면·세로 태블릿(거의 정사각형) / tall: 세로로 긴 폰·폴드 접은 화면
+function mirrorPath(d, W) {
+  let i = 0;
+  return d.replace(/-?\d+(\.\d+)?/g, n => (i++ % 2 === 0 ? String(W - +n) : n));
+}
+const FOLD_A = 'M196 1038 C 262 1038 300 960 286 890 C 272 820 130 830 112 750 C 94 670 210 610 296 650 C 372 686 372 560 296 548 C 222 536 230 626 300 610 C 372 594 380 470 300 430 C 220 390 110 430 96 350 C 82 270 200 230 284 268 C 366 306 394 420 372 540 C 352 660 400 800 372 900 C 356 960 404 988 450 988';
+const LAYOUTS = {
+  wide: {
+    key: 'wide', w: 1600, h: 900, floor: 812, scroll: false,
+    pilasters: [140, 520, 1080, 1460], windows: [[330, 0], [1270, 0]], shelves: [0, 0], crane: [0, 0, 210],
+    tower: [0, 0], machines: [['mlops-drift', 110, 0, 0], ['llmops-assistant', 1490, 0, 0]],
+    pipes: [[196, 700], [900, 1404]], platforms: [],
+    rails: {
+      'mlops-drift': { d: RAILS[0].d, sign: [250, 248] },
+      'llmops-assistant': { d: RAILS[1].d, sign: [1350, 248] },
+      'notes': { d: RAILS[2].d, sign: [440, 700] },
+    },
+  },
+  fold: {
+    key: 'fold', w: 1100, h: 1250, floor: 1160, scroll: true,
+    pilasters: [30, 550, 1070], windows: [[290, 100], [810, 100]], shelves: null, crane: [-400, 60, 200],
+    tower: [-250, 348], machines: [['mlops-drift', 110, 0, 348], ['llmops-assistant', 1490, -500, 348]],
+    pipes: [[196, 450], [650, 904]], platforms: [],
+    rails: {
+      'mlops-drift': { d: FOLD_A, sign: [200, 176] },
+      'llmops-assistant': { d: mirrorPath(FOLD_A, 1100), sign: [900, 176] },
+      'notes': { d: 'M196 1120 C 290 1120 300 1088 350 1088 S 420 1120 450 1120', sign: [322, 1046] },
+    },
+  },
+  tall: {
+    key: 'tall', w: 800, h: 1700, floor: 1650, scroll: true,
+    pilasters: [24, 776], windows: [[400, 0]], shelves: null, crane: [-760, 0, 170],
+    tower: [-400, 838], machines: [['mlops-drift', 110, 0, -252], ['llmops-assistant', 1490, -800, 188]],
+    pipes: [[0, 300], [500, 800]], platforms: [[0, 236, 560], [566, 800, 1000]],
+    rails: {
+      'mlops-drift': { d: 'M196 438 C 290 438 300 330 390 330 C 490 330 510 470 600 470 C 690 470 720 360 650 330 C 580 300 560 410 640 420 C 720 430 700 530 560 560 C 430 590 320 600 250 690 C 170 780 110 860 160 940 C 210 1020 280 1000 270 1080 C 260 1160 130 1200 120 1290 C 110 1380 200 1400 230 1440 C 250 1470 270 1478 300 1478', sign: [116, 636] },
+      'llmops-assistant': { d: 'M604 878 C 540 878 520 960 560 1040 C 600 1120 760 1080 760 1170 C 760 1260 640 1250 620 1200 C 600 1150 700 1140 700 1210 C 700 1290 560 1300 560 1370 C 560 1430 640 1440 600 1470 C 580 1480 540 1478 500 1478', sign: [682, 1588] },
+      'notes': { d: 'M-30 1610 C 80 1610 120 1580 180 1580 S 260 1610 300 1610', sign: [128, 1530] },
+    },
+  },
+};
+function pickLayout() {
+  const a = innerWidth / innerHeight;
+  return LAYOUTS[a >= 1.15 ? 'wide' : a >= .62 ? 'fold' : 'tall'];
+}
+let LAYOUT = LAYOUTS.wide;
+function legFloor(x, y) {
+  let f = LAYOUT.floor;
+  for (const [a, b, py] of LAYOUT.platforms) if (x >= a && x <= b && py > y + 10 && py < f) f = py;
+  return f;
+}
 let orbs = [];
 const fx2 = { trolley: null, hook: null, needles: [], t: 0 };
 
 function buildFactory() {
-  factoryBuilt = true;
+  const L = LAYOUT = pickLayout();
+  factoryBuilt = L.key;
+  orbs = []; fx2.needles = []; fx2.trolley = null;
+  fsvg.innerHTML = '';
+  fsvg.setAttribute('viewBox', `0 0 ${L.w} ${L.h}`);
+  factory.classList.toggle('scroll', L.scroll);
+  for (const r of RAILS) { r.d = L.rails[r.key].d; r.sign = L.rails[r.key].sign; }
+  const LF = L.floor;
   const g = fsvg;
   el('defs', {}, g).innerHTML = `
     <filter id="fp" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#6b5420" flood-opacity=".22"/></filter>
@@ -903,20 +1022,20 @@ function buildFactory() {
   // ---- 벽: 벽돌 무늬, 처마 장식, 벽기둥
   const IRON = '#d4a64a';
   const wall = el('g', { class: 'fade', style: '--d:.2s' }, g);
-  el('rect', { x: -400, y: 104, width: 2400, height: FLOOR - 104, fill: 'url(#brick)' }, wall);
+  el('rect', { x: -400, y: 104, width: 2400, height: LF - 104, fill: 'url(#brick)' }, wall);
   el('rect', { x: -400, y: 88, width: 2400, height: 16, fill: '#fffdf6', filter: 'url(#fps)' }, wall);
   for (let x = -400; x < 2000; x += 22) el('rect', { x, y: 104, width: 11, height: 8, fill: '#f3ead6' }, wall);
   el('path', { d: 'M-400 116 H2000', stroke: IRON, 'stroke-width': 1, opacity: .45 }, wall);
-  for (const x of [140, 520, 1080, 1460]) {
-    el('rect', { x: x - 14, y: 116, width: 28, height: FLOOR - 116, fill: '#fffaf0', filter: 'url(#fps)' }, wall);
+  for (const x of L.pilasters) {
+    el('rect', { x: x - 14, y: 116, width: 28, height: LF - 116, fill: '#fffaf0', filter: 'url(#fps)' }, wall);
     el('rect', { x: x - 19, y: 116, width: 38, height: 12, fill: '#fffdf6' }, wall);
-    el('path', { d: `M${x - 8} 140 V${FLOOR - 10} M${x + 8} 140 V${FLOOR - 10}`, stroke: '#efe5cf', 'stroke-width': 1.2 }, wall);
+    el('path', { d: `M${x - 8} 140 V${LF - 10} M${x + 8} 140 V${LF - 10}`, stroke: '#efe5cf', 'stroke-width': 1.2 }, wall);
   }
   // ---- 큰 아치 창: 격자 유리, 철 장식 띠, 쐐기돌
-  for (const x of [330, 1270]) bigWindow(wall, x, IRON);
+  for (const [x, dy] of L.windows) bigWindow(el('g', { transform: `translate(${x - 330} ${dy})` }, wall), 330, IRON);
 
   // ---- 선물 선반 (왼쪽 벽)
-  const shelves = el('g', { class: 'fade', style: '--d:.7s', opacity: .9 }, g);
+  const shelves = el('g', { class: 'fade', style: '--d:.7s', opacity: .9, transform: L.shelves ? `translate(${L.shelves[0]} ${L.shelves[1]})` : '', display: L.shelves ? 'inline' : 'none' }, g);
   for (let row = 0; row < 3; row++) {
     const x0 = 540, y = 160 + row * 42;
     el('rect', { x: x0, y: y + 14, width: 120, height: 5, fill: '#e7dcc0' }, shelves);
@@ -929,7 +1048,8 @@ function buildFactory() {
   }
 
   // ---- 천장 크레인 (오른쪽): 선물 상자를 매달고 오간다
-  const crane = el('g', { class: 'fade', style: '--d:1.3s' }, g);
+  const crane = el('g', { class: 'fade', style: '--d:1.3s', transform: `translate(${L.crane[0]} ${L.crane[1]})` }, g);
+  fx2.amp = L.crane[2];
   el('rect', { x: 960, y: 132, width: 500, height: 14, fill: '#ffffff', stroke: IRON, 'stroke-width': 1, filter: 'url(#fps)' }, crane);
   let truss = 'M960 132';
   for (let x = 960; x < 1460; x += 14) truss += ` L${x + 7} 146 L${x + 14} 132`;
@@ -946,17 +1066,29 @@ function buildFactory() {
   el('path', { d: 'M0 226 V248 M-14 235 H14', stroke: '#fff', 'stroke-width': 3 }, fx2.hook);
 
   // ---- 바닥과 바닥 배관
-  el('rect', { x: -400, y: FLOOR, width: 2400, height: 200, fill: '#fffdf8', filter: 'url(#fp)' }, g);
-  el('path', { d: `M-400 ${FLOOR} H2000`, stroke: '#eadfc4', 'stroke-width': 2 }, g);
+  el('rect', { x: -400, y: LF, width: 2400, height: 400, fill: '#fffdf8', filter: 'url(#fp)' }, g);
+  el('path', { d: `M-400 ${LF} H2000`, stroke: '#eadfc4', 'stroke-width': 2 }, g);
+  for (const [a, b, py] of L.platforms) {
+    const pg = el('g', { class: 'fade', style: '--d:.4s', filter: 'url(#fps)' }, g);
+    for (const x of [a + 14, b - 14]) {
+      el('rect', { x: x - 6, y: py, width: 12, height: LF - py, fill: '#ffffff', stroke: IRON, 'stroke-width': .8 }, pg);
+      for (let y = py + 14; y < LF; y += 20) el('circle', { cx: x, cy: y, r: 1.4, fill: IRON }, pg);
+    }
+    el('rect', { x: a, y: py, width: b - a, height: 22, fill: '#ffffff', stroke: IRON, 'stroke-width': 1 }, pg);
+    let z = `M${a} ${py + 22}`;
+    for (let x = a; x < b; x += 16) z += ` L${x + 8} ${py + 4} L${x + 16} ${py + 22}`;
+    el('path', { d: z, stroke: IRON, 'stroke-width': .8, fill: 'none', opacity: .7 }, pg);
+  }
   const pipes = el('g', { class: 'fade', style: '--d:.6s', filter: 'url(#fps)' }, g);
-  for (const [a, b] of [[196, 700], [900, 1404]]) {
-    el('path', { d: `M${a} 798 H${b}`, stroke: IRON, 'stroke-width': 12, 'stroke-linecap': 'butt' }, pipes);
-    el('path', { d: `M${a} 798 H${b}`, stroke: '#fffdf8', 'stroke-width': 9 }, pipes);
-    for (let x = a + 40; x < b; x += 90) el('rect', { x: x - 3, y: 789, width: 6, height: 18, rx: 1, fill: '#fff', stroke: IRON, 'stroke-width': 1 }, pipes);
+  for (const [a, b] of L.pipes) {
+    el('path', { d: `M${a} ${LF - 14} H${b}`, stroke: IRON, 'stroke-width': 12, 'stroke-linecap': 'butt' }, pipes);
+    el('path', { d: `M${a} ${LF - 14} H${b}`, stroke: '#fffdf8', 'stroke-width': 9 }, pipes);
+    for (let x = a + 40; x < b; x += 90) el('rect', { x: x - 3, y: LF - 23, width: 6, height: 18, rx: 1, fill: '#fff', stroke: IRON, 'stroke-width': 1 }, pipes);
   }
 
   // ---- 가운데: 증기 탑 (선물 창고)
-  const tower = el('g', { class: 'pop', style: '--d:.25s', filter: 'url(#fp)' }, g);
+  const TW = el('g', { transform: `translate(${L.tower[0]} ${L.tower[1]})` }, g);
+  const tower = el('g', { class: 'pop', style: '--d:.25s', filter: 'url(#fp)' }, TW);
   // 굴뚝 두 개와 연기
   for (const sx of [748, 852]) {
     el('rect', { x: sx - 17, y: 72, width: 34, height: 230, fill: '#fffefb' }, tower);
@@ -1006,24 +1138,21 @@ function buildFactory() {
   const tc = el('text', { x: 800, y: 574, 'text-anchor': 'middle', 'font-size': 12, fill: '#9a8a62', 'letter-spacing': '1.5' }, tower);
   tc.textContent = `${POSTS.length} gifts`; tower._count = tc;
   // 굴뚝 연기 (뭉게뭉게)
-  const smoke = el('g', { class: 'fade', style: '--d:1.4s' }, g);
+  const smoke = el('g', { class: 'fade', style: '--d:1.4s' }, TW);
   for (const sx of [748, 852]) for (let i = 0; i < 4; i++) {
     const c = el('g', { class: 'cloud' }, smoke);
     c.style.animationDelay = (i * 1.6 + (sx > 800 ? .8 : 0)) + 's';
     for (const [dx, dy, r] of [[-12, 0, 14], [10, -4, 17], [0, -16, 15], [22, 6, 10]]) el('circle', { cx: sx + dx, cy: 46 + dy, r, fill: '#ffffff', stroke: '#eee4cc', 'stroke-width': 1 }, c);
   }
   // 톱니들
-  gearAt(g, 800, 400, 54, 12, 'gear', '.35s');
-  gearAt(g, 846, 448, 22, 8, 'gear rev fast', '.4s');
-  wheelAt(g, 922, 690, 15, 'gear', '.5s', IRON);
+  gearAt(TW, 800, 400, 54, 12, 'gear', '.35s');
+  gearAt(TW, 846, 448, 22, 8, 'gear rev fast', '.4s');
+  wheelAt(TW, 922, 690, 15, 'gear', '.5s', IRON);
+  gearAt(TW, 640, 760, 20, 8, 'gear fast', '.45s');
+  gearAt(TW, 960, 760, 30, 10, 'gear rev', '.45s');
 
   // 기계 두 대
-  machine(g, 110, 'mlops-drift', '.1s');
-  machine(g, 1490, 'llmops-assistant', '.15s');
-  gearAt(g, 196, 548, 26, 9, 'gear rev', '.3s');
-  gearAt(g, 1404, 548, 26, 9, 'gear', '.3s');
-  gearAt(g, 640, 760, 20, 8, 'gear fast', '.45s');
-  gearAt(g, 960, 760, 30, 10, 'gear rev', '.45s');
+  L.machines.forEach(([key, cx, dx, dy], i) => machine(el('g', { transform: `translate(${dx} ${dy})` }, g), cx, key, (.1 + i * .05) + 's'));
 
   // 레일
   RAILS.forEach((r, i) => drawRail(g, r, .5 + i * .25));
@@ -1130,6 +1259,7 @@ function machine(parent, cx, key, d) {
   const t = el('text', { x: cx, y: 770, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: '#6b6656' }, g); t.textContent = '선물 포장기';
   // 플라이휠
   wheelAt(parent, cx - dir * 70, 572, 24, 'gear fast', d, IRON);
+  gearAt(parent, cx + dir * 86, 548, 26, 9, dir > 0 ? 'gear rev' : 'gear', '.3s');
   const smoke = el('g', { class: 'fade', style: '--d:1.2s' }, parent);
   for (let i = 0; i < 3; i++) {
     const c = el('circle', { class: 'puff', cx: cx + dir * 30, cy: 462, r: 10 + i * 2, fill: '#ffffff', stroke: '#efe6cf' }, smoke);
@@ -1147,7 +1277,8 @@ function drawRail(parent, r, d) {
   const legs = el('g', { class: 'fade', style: `--d:${d + .6}s` }, grp);
   for (let l = 60; l < r.len - 40; l += 130) {
     const p = path.getPointAtLength(l);
-    if (p.y < FLOOR - 60) el('path', { d: `M${p.x} ${p.y + 6} V${FLOOR}`, stroke: '#f1ebdb', 'stroke-width': 3 }, legs);
+    const f = legFloor(p.x, p.y);
+    if (p.y < f - 60 && f - p.y < 420) el('path', { d: `M${p.x} ${p.y + 6} V${f}`, stroke: '#f1ebdb', 'stroke-width': 3 }, legs);
   }
   el('path', { class: 'rail-base', d: r.d, fill: 'none', stroke: '#ffffff', 'stroke-width': 12, 'stroke-linecap': 'round', filter: 'url(#fp)', style: `--len:${r.len};--d:${d}s` }, grp);
   el('path', { class: 'rail-ties fade', d: r.d, fill: 'none', stroke: s.color, 'stroke-width': 3, 'stroke-dasharray': '3 9', style: `--d:${d + 1}s` }, grp);
@@ -1212,7 +1343,7 @@ function factoryFrame(dt) {
   fx2.t += dt;
   const ft = fx2.t;
   if (fx2.trolley) {
-    const x = 1210 + Math.sin(ft * .4) * 210;
+    const x = 1210 + Math.sin(ft * .4) * fx2.amp;
     fx2.trolley.setAttribute('transform', `translate(${x} 0)`);
     fx2.hook.setAttribute('transform', `rotate(${-Math.cos(ft * .4) * 7} 0 146)`);
   }
