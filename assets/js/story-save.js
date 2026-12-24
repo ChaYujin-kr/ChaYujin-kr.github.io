@@ -1,8 +1,8 @@
 /*
- * 스토리 게임 진행 저장 (games/<이름>/index.html, 목록은 _tabs/games.html).
+ * 게임 진행 저장 (games/<이름>/index.html, 목록은 _tabs/games.html).
  * 사용자 데이터: 이 브라우저에만 저장(localStorage "story:<이름>"). 서버로 보내지 않는다.
- *   { v:1, data: 이어 할 진행(없으면 null), ends: [{id, t}] 본 결말, at: 마지막으로 한 시각 }
- * 게임 페이지: <script src="/assets/js/story-save.js" data-game="이름" data-total="결말 수"></script>
+ *   { v:1, data: 이어 할 진행(없으면 null), ends: [{id, t}] 본 결말(학습 게임은 해결한 문제), at: 마지막으로 한 시각 }
+ * 게임 페이지: <script src="/assets/js/story-save.js" data-game="이름" data-total="결말 수" data-unit="결말"></script>
  *   → window.SG 로 저장하고, 화면 맨 위에 목록 링크·본 결말 수·처음부터 버튼을 붙인다.
  * 저장이 막혔거나 값이 깨져 있어도 게임은 처음부터 정상으로 시작한다.
  * 순수 함수는 _tests/story-save.test.mjs 에서 테스트한다.
@@ -42,6 +42,8 @@
         if (!r.ends.some((e) => e.id === endId)) r.ends.push({ id: endId, t: title });
         return write({ ...r, data: null });
       },
+      /** 자체 저장이 있는 게임: 해결한 목록과 하는 중인지만 맞춰 둔다. */
+      sync: (ends, playing) => write({ v: 1, data: playing ? {} : null, ends }),
       works: () => ok,
     };
   }
@@ -77,7 +79,10 @@
     return { playing: !!rec.data, seen, total, all: total > 0 && seen === total, ends: rec.ends.map((e) => e.t) };
   }
 
-  const api = { read, open, replay, status };
+  /** "본 결말 1/8", "해결한 문제 3/25" */
+  const label = (unit, seen, total) => `${unit === "결말" ? "본" : "해결한"} ${unit} ${seen}/${total}`;
+
+  const api = { read, open, replay, status, label };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.StorySave = api;
 
@@ -88,6 +93,7 @@
   const id = me && me.dataset.game;
   if (!id) return;
   const total = Number(me.dataset.total) || 0;
+  const unit = me.dataset.unit || "결말";
   const store = open(storage, id);
   let resumed = !!store.load();
   const css = document.createElement("style");
@@ -102,15 +108,16 @@
   root.SG = Object.assign(store, {
     /** 화면 맨 위 줄. ownRestart: 게임에 처음부터 버튼이 이미 있으면 true */
     bar({ ownRestart = false } = {}) {
-      const bar = document.createElement("nav");
+      const bar = document.createElement("div"); // nav 요소를 꾸미는 게임이 있어 div로 둔다
       bar.className = "sg-bar";
-      bar.setAttribute("aria-label", "스토리 게임");
-      bar.innerHTML = '<a href="/games/">← 스토리 게임 목록</a><span class="sg-note" role="status"></span><button type="button" hidden>처음부터</button>';
+      bar.setAttribute("role", "navigation");
+      bar.setAttribute("aria-label", "게임");
+      bar.innerHTML = '<a href="/games/">← 게임 목록</a><span class="sg-note" role="status"></span><button type="button" hidden>처음부터</button>';
       const note = bar.querySelector(".sg-note"), btn = bar.querySelector("button");
       const paint = () => {
         const n = store.ends().length;
         note.textContent = !store.works() ? "이 브라우저에서는 진행이 저장되지 않습니다"
-          : (resumed && store.load() ? "지난번에 이어서 · " : "") + `본 결말 ${n}/${total}`;
+          : (resumed && store.load() ? "지난번에 이어서 · " : "") + label(unit, n, total);
         btn.hidden = ownRestart || !store.load();
       };
       let armed = 0;
@@ -120,7 +127,7 @@
         btn.textContent = "한 번 더 누르면 처음부터";
         setTimeout(() => { btn.textContent = "처음부터"; }, 4000);
       };
-      for (const k of ["save", "clear", "end"]) { const f = store[k]; store[k] = (...a) => { const r = f(...a); if (k !== "save") resumed = false; paint(); return r; }; }
+      for (const k of ["save", "clear", "end", "sync"]) { const f = store[k]; store[k] = (...a) => { const r = f(...a); if (k === "clear" || k === "end") resumed = false; paint(); return r; }; }
       if (parseFloat(getComputedStyle(document.body).paddingLeft) > 0) bar.style.paddingInline = "0"; // 본문에 이미 옆 여백이 있는 게임
       document.body.prepend(bar);
       paint();

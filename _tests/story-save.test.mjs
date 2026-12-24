@@ -22,6 +22,16 @@ test("저장: 이어 할 진행과 본 결말이 따로 남음", () => {
   assert.equal(T.open(st, "b").load(), null);
 });
 
+test("저장: 자체 저장이 있는 게임은 상태만 맞춤", () => {
+  const st = mem(), g = T.open(st, "a");
+  g.sync([{ id: "d1", t: "하나" }], true);
+  assert.deepEqual(T.status(T.read(st, "a"), 25), { playing: true, seen: 1, total: 25, all: false, ends: ["하나"] });
+  g.sync([], false);
+  assert.equal(T.status(T.read(st, "a"), 25).playing, false);
+  assert.equal(T.label("결말", 1, 8), "본 결말 1/8");
+  assert.equal(T.label("문제", 3, 25), "해결한 문제 3/25");
+});
+
 test("저장: 깨진 값·막힌 저장소에서도 빈 기록으로 시작", () => {
   for (const bad of ["{", "null", "[]", "3", '{"v":9}', '{"v":1,"data":"x","ends":{"a":1}}', '{"v":1,"ends":[null,{"id":1}]}'])
     assert.deepEqual({ ...T.read(mem({ "story:a": bad }), "a"), at: 0 }, { v: 1, data: null, ends: [], at: 0 });
@@ -55,7 +65,7 @@ test("재생: 지금 선택지에 없는 값이 나오면 거기서부터 버림
 
 test("목록(_data/games.yml)과 게임 페이지의 이름·결말 수가 같음", () => {
   const yml = readFileSync(new URL("../_data/games.yml", import.meta.url), "utf8");
-  const list = [...yml.matchAll(/- slug: (\S+)[\s\S]*?endings: (\d+)/g)].map((m) => [m[1], m[2]]);
+  const list = [...yml.matchAll(/- slug: (\S+)[\s\S]*?total: (\d+)/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(list.map((x) => x[0]).sort(), readdirSync(new URL("../games/", import.meta.url)).sort());
   for (const [slug, n] of list) {
     const html = readFileSync(new URL(`../games/${slug}/index.html`, import.meta.url), "utf8");

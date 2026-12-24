@@ -283,7 +283,7 @@ html:root[data-bs-theme=dark] .rec-card { background: #1c1c1e; border-color: #2c
 .post-new-link { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .9rem; font-size: .9rem; font-weight: 600; border: 1px solid var(--main-border-color, #d0d7de); border-radius: 999px; color: var(--text-color, inherit); }
 .post-new-link:hover { background: var(--sidebar-hover-bg, rgba(0, 0, 0, .05)); text-decoration: none; }
 
-/* 스토리 게임 목록 (_tabs/games.html) */
+/* 게임 목록 (_tabs/games.html) */
 .game-lib { margin-top: 1.25rem; align-items: stretch; }
 .game-card { min-width: 0; display: flex; flex-direction: column; border-top: 1px solid var(--main-border-color, #d0d7de); padding-top: .25rem; }
 .game-card .series-desc { flex: 1; }

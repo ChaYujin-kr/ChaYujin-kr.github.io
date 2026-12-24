@@ -1,6 +1,7 @@
 ---
 # 시리즈 라이브러리. 시리즈마다 표지·제목·소개만 보이고, 글 목록은 토글 안에 있다.
 # 시리즈 정보는 _data/series.yml, 묶음은 글 머리말의 series 값. 최근 글이 있는 시리즈가 앞에 온다.
+# 게임 묶음은 _data/game_series.yml, 글 시리즈 뒤에 온다.
 title: 시리즈
 icon: fas fa-layer-group
 order: 1
@@ -56,4 +57,26 @@ order: 1
     </div>
   </section>
 {%- endif %}
+
+{%- comment -%} 게임 묶음: _data/game_series.yml + _data/games.yml {%- endcomment -%}
+{%- for gs in site.data.game_series -%}
+  {%- assign games = site.data.games | where: "series", gs.key -%}
+  {%- assign gs_url = "/games/#" | append: gs.key | relative_url %}
+  <section class="series-card" id="{{ gs.key }}">
+    <a class="series-thumb" href="{{ gs_url }}" aria-label="{{ gs.title | escape }} 목록 보기" style="background-image: url('{{ gs.image | relative_url }}')"></a>
+    <div class="series-body">
+      <h2 class="series-title"><a href="{{ gs_url }}">{{ gs.title | escape }}</a></h2>
+      <p class="series-desc">{{ gs.description | escape }}</p>
+      <p class="series-meta">게임 {{ games.size }}개</p>
+      <details class="series-posts">
+        <summary>게임 목록</summary>
+        <ol>
+        {%- for g in games %}
+          <li><a href="{{ '/games/' | append: g.slug | append: '/' | relative_url }}">{{ g.title | escape }}</a></li>
+        {%- endfor %}
+        </ol>
+      </details>
+    </div>
+  </section>
+{%- endfor %}
 </div>
