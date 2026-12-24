@@ -27,34 +27,6 @@ def save(n, defs, body, grain=.16, H=H):
         f'{rect(0,0,W,H,"url(#vig)")}<rect width="{W}" height="{H}" filter="url(#grain)" opacity="{grain}" style="mix-blend-mode:overlay"/></svg>')
 
 # ── 팥의 인술: 경단 꼬치를 칼처럼 멘 꼬마 닌자
-def ninja():
-    R = random.Random(4)
-    d = lin('sky', (0, '#5a1420'), (1, '#c8434a')) + rad('moon', (0, '#fff6df'), (.8, '#ffe3b4'), (1, '#ffd59a')) + lin('hood', (0, '#4a1a26'), (1, '#260c14')) \
-      + rad('pk', (0, '#ffd3dc'), (1, '#f08fa6'), cx='35%', cy='30%', r='75%') + rad('wh', (0, '#ffffff'), (1, '#e9dcc6'), cx='35%', cy='30%', r='75%') + rad('gr', (0, '#cfe7a4'), (1, '#7fae4e'), cx='35%', cy='30%', r='75%')
-    b = rect(0, 0, W, H, 'url(#sky)') + circ(600, 315, 330, '#ffcf8f', opacity=.35, filter='url(#b30)') + circ(600, 300, 268, 'url(#moon)')
-    b += path('M0 630V520Q160 440 330 540T640 560T930 520T1200 500V630Z', '#7a1f2b') + path('M0 630V580Q220 520 420 590T820 590T1200 560V630Z', '#4d111b')
-    # 지붕
-    for x, s in ((130, 1), (1070, -1)):
-        b += g(path('M-190 0Q-110 -20 -70 -78H70Q110 -20 190 0Z', '#2b0a12') + rect(-110, 0, 220, 140, '#3a0e18') + rect(-22, 22, 44, 58, '#ffc46b') + line('M0 22V80M-22 50H22', '#3a0e18', 5), transform=f'translate({x} 520) scale({s} 1)')
-    def dango(rot):
-        return g(rect(-8, -462, 16, 800, '#d9a45b', rx=8) + ''.join(circ(0, y, 62, f'url(#{c})') + ell(-20, y - 26, 16, 10, '#fff', opacity=.55) for y, c in ((-372, 'pk'), (-262, 'wh'), (-152, 'gr'))), transform=f'translate(600 330) rotate({rot})')
-    b += dango(48) + dango(-48)
-    # 몸, 목도리
-    b += path('M395 640Q400 500 510 470H690Q800 500 805 640Z', '#341019') + path('M520 474L600 590L680 474Z', '#f3e4cf') + path('M520 474L608 600L575 640H470Z', '#4a1a26')
-    b += path('M700 470Q850 450 960 520Q1010 550 1080 520Q1020 610 930 580Q820 540 700 540Z', '#ffb43c') + path('M470 452Q600 520 730 452L736 505Q600 575 464 505Z', '#ffcb5c')
-    # 머리
-    b += ell(600, 320, 192, 172, 'url(#hood)') + path('M420 300Q600 250 780 300Q788 380 700 408Q600 428 500 408Q412 380 420 300Z', '#ffe0c2')
-    b += path('M409 292Q600 212 791 292L784 246Q600 160 416 246Z', '#e8dcc8') + g(ell(0, 0, 44, 32, '#8c2233') + ell(-10, -9, 14, 7, '#c9566a') + path('M-12 4Q0 12 14 2', stroke='#fff', stroke_width=5, stroke_linecap='round'), transform='translate(600 224) rotate(-8)')
-    b += path('M420 262Q340 230 300 270Q350 262 392 300Z', '#e8dcc8') + path('M420 270Q350 290 336 340Q370 300 412 296Z', '#cdbfa8')
-    for x in (528, 672):
-        b += ell(x, 345, 32, 41, '#2a0c12') + ell(x, 356, 25, 27, '#a8344a') + ell(x, 350, 15, 19, '#2a0c12') + circ(x - 11, 330, 12, '#fff') + circ(x + 11, 364, 6, '#fff')
-    b += line('M492 296Q522 282 552 298M648 298Q678 282 708 296', '#5a2430', 9) + ell(480, 385, 25, 12, '#ff9c94', opacity=.8) + ell(720, 385, 25, 12, '#ff9c94', opacity=.8)
-    b += path('M420 372Q600 428 780 372Q760 490 600 494Q440 490 420 372Z', 'url(#hood)') 
-    for _ in range(34):
-        x, y, s, r = R.randint(0, W), R.randint(0, H), R.uniform(.5, 1.5), R.randint(0, 360)
-        b += path('M0 0C8 -14 26 -14 30 0C26 14 8 14 0 0Z', R.choice(['#ffd7de', '#ffb7c5', '#fff0ee']), transform=f'translate({x} {y}) rotate({r}) scale({s:.2f})', opacity=.92)
-    save('red-bean-ninja', d, b)
-
 # ── 판테온의 도도: 둥근 천장의 빛 아래 도도새와 황금 도토리
 def dodo():
     d = rad('bg', (0, '#51678f'), (.35, '#24314f'), (1, '#090d18'), cx='50%', cy='12%', r='90%') + lin('beam', (0, '#fff3c9', .85), (1, '#ffe9a8', .04)) + lin('body', (0, '#8fa3bf'), (1, '#3e4d6b')) \
@@ -112,42 +84,6 @@ def orderbook():
     save('black-orderbook', d, b)
 
 # ── 온실의 회전목마: 밤 온실 속에서 빛나는 회전목마
-def horse(x, y, s, body, mane, sad, gh=False):
-    p = rect(-5, -330, 10, 560, '#f3cf7a' if not gh else '#e8fff4')
-    p += path('M-86 -8Q-60 -46 -6 -38Q36 -34 56 -62L70 -122Q78 -150 106 -152L112 -172L122 -150Q150 -132 164 -100Q168 -84 152 -82Q134 -84 122 -96Q116 -60 104 -20Q98 14 78 26L104 62L88 104L74 98L82 68L46 34Q0 44 -44 32L-60 66L-34 104L-50 112L-80 70L-78 26Q-100 14 -86 -8Z', body)
-    p += path('M-50 26L-96 62L-122 100L-134 90L-112 50L-84 12ZM60 24L122 44L140 86L126 92L110 60L58 40Z', body)
-    p += path('M106 -152Q74 -156 60 -118Q40 -80 30 -44Q56 -50 66 -74Q60 -92 78 -98Q74 -118 92 -124Q92 -142 106 -152Z', mane) + path('M-86 -10Q-132 -20 -140 40Q-128 26 -116 36Q-112 10 -84 10Z', mane)
-    p += path('M-34 -44Q0 -62 36 -48L30 -6Q0 8 -30 -6Z', sad) + line('M-30 -6Q0 8 30 -6', '#f3cf7a', 5) + line('M112 -96L104 -44M128 -140L118 -98L152 -86', '#f3cf7a', 5) + circ(132, -122, 5, '#1d2b26')
-    return g(p, transform=f'translate({x} {y}) scale({s})')
-def carousel():
-    R = random.Random(5)
-    d = lin('bg', (0, '#0d2a2a'), (1, '#1d4a3c')) + rad('glow', (0, '#ffe7a0', .95), (.5, '#ffc25c', .45), (1, '#ffb040', 0)) + lin('floor', (0, '#f0c470'), (1, '#8a5a24')) + lin('cream', (0, '#fffaf0'), (1, '#e6cfa8')) + lin('gh', (0, '#d9fff0', .75), (1, '#a6efd6', .25))
-    b = rect(0, 0, W, H, 'url(#bg)') + ell(600, 350, 620, 400, 'url(#glow)')
-    gl = ''
-    for x in range(60, 1200, 90): gl += f'M{x} 630V{int(60+((x-600)/560)**2*250)}'
-    gl += 'M20 630V310Q180 40 600 20Q1020 40 1180 310V630M20 330H1180M20 480H1180M90 200H1110'
-    b += line(gl, '#bfe8d6', 5, opacity=.42)
-    # 지붕
-    b += rect(560, 160, 80, 380, '#e2b45c') + rect(574, 160, 14, 380, '#fff1c4')
-    b += horse(300, 400, .8, '#c9a2a0', '#7d3f46', '#2f6e5d') + horse(918, 392, .8, '#8fb0c4', '#33566d', '#a8433f')
-    n = 10; pts = [250 + i * 70 for i in range(n + 1)]
-    for i in range(n): b += path(f'M600 34L{pts[i]-0} 172H{pts[i+1]}Z', '#c23b3f' if i % 2 else '#fff3dc')
-    for i in range(n): b += path(f'M{pts[i]} 172H{pts[i+1]}V200A35 30 0 0 1 {pts[i]} 200Z', '#fff3dc' if i % 2 else '#c23b3f')
-    b += rect(240, 164, 720, 14, '#f3cf7a', rx=7) + circ(600, 30, 15, '#f3cf7a')
-    for x in range(262, 960, 45): b += circ(x, 171, 16, '#fff2b0', opacity=.7, filter='url(#b4)') + circ(x, 171, 7, '#fffbe2')
-    b += horse(600, 400, 1.22, 'url(#cream)', '#d8963c', '#b8323a')
-    b += ell(600, 560, 430, 46, 'url(#floor)') + path('M170 560A430 46 0 0 0 1030 560V590A430 46 0 0 1 170 590Z', '#a8433f') + ''.join(circ(200 + i * 100, 588 + 26 * (1 - ((i - 4) / 4) ** 2), 6, '#fff2b0') for i in range(9))
-    # 얼굴 없는 아이
-    b += g(ell(0, -118, 27, 31, 'url(#gh)') + path('M-26 -84H26L44 0H-44Z', 'url(#gh)') + line('M-14 0V34M14 0V34M-28 -70L-46 -20M28 -70L62 -104', '#c9f7e6', 11, opacity=.6), transform='translate(1048 566) scale(1.15)') + ell(1048, 480, 70, 110, '#bfffe6', opacity=.22, filter='url(#b12)')
-    for x0, sg in ((0, 1), (1200, -1)):
-        for i in range(26):
-            x, y, r = x0 + sg * R.randint(-10, 210 if sg > 0 else 90), R.randint(400, 640), R.randint(-80, 80)
-            b += path('M0 0C20 -26 62 -22 84 0C62 22 20 26 0 0Z', R.choice(['#0f3a30', '#17513f', '#1f6a4c', '#0b2c27']), transform=f'translate({x} {y}) rotate({r}) scale({sg} 1)')
-        for i in range(6):
-            x, y = x0 + sg * R.randint(20, 170 if sg > 0 else 80), R.randint(440, 610)
-            b += circ(x, y, 21, '#f4a6a8') + circ(x, y, 14, '#e4777f') + circ(x - 2, y - 2, 6, '#b8444f')
-    save('greenhouse-carousel', d, b)
-
 # ── 명주 반 필: 두 사람이 나눠 쥔 비단
 def silk():
     R = random.Random(2)
@@ -198,36 +134,6 @@ def consent():
     save('consent-stack', d, b)
 
 # ── 머피의 법칙: 버터 바른 쪽으로 GPU에 떨어지는 토스트
-def murphy():
-    R = random.Random(6)
-    d = lin('bg', (0, '#0a1038'), (1, '#2438a0')) + lin('gpu', (0, '#33447f'), (1, '#131c47')) + rad('fire', (0, '#fff6b0'), (.35, '#ffc83a'), (.7, '#f0532d'), (1, '#e8452c', 0)) + lin('crust', (0, '#e0913f'), (1, '#8f4a18')) + lin('but', (0, '#fff29a'), (1, '#ffcf33')) + rad('fan', (0, '#4fc1c6'), (.3, '#1c2a63'), (1, '#0b1236'))
-    b = rect(0, 0, W, H, 'url(#bg)')
-    for i in range(13): b += line(f'M{i*100} 0V{630}', '#5a70ea', 1.5, opacity=.25)
-    for i in range(7): b += line(f'M0 {i*100}H1200', '#5a70ea', 1.5, opacity=.25)
-    b += ell(600, 430, 380, 190, '#ff5a2c', opacity=.5, filter='url(#b30)')
-    # 불꽃
-    for x, s, c in ((430, 1.0, '#f0532d'), (770, 1.05, '#f0532d'), (520, 1.25, '#ff8a2c'), (690, 1.2, '#ff8a2c'), (600, 1.35, '#ffc83a')):
-        b += path('M0 0C-70 -20 -76 -90 -36 -136C-34 -106 -14 -100 -10 -120C-6 -160 6 -180 26 -204C22 -160 72 -120 66 -56C62 -14 34 2 0 0Z', c, transform=f'translate({x} 462) scale({s})')
-    b += path('M600 462C552 446 552 398 590 356C592 386 616 380 622 350C658 396 656 450 600 462Z', '#fff6b0')
-    # 그래픽카드
-    b += path('M170 440H1030L1090 600H110Z', '#060a22', opacity=.6, filter='url(#b12)')
-    b += rect(150, 440, 900, 156, 'url(#gpu)', rx=22) + rect(150, 440, 900, 156, 'none', rx=22, stroke='#6f86ff', stroke_width=4) + rect(150, 578, 900, 7, '#4fc1c6') + rect(118, 424, 26, 190, '#a9b6e6', rx=5) + rect(330, 596, 420, 20, '#f2c14a')
-    for x in range(338, 745, 18): b += rect(x, 596, 5, 20, '#131c47')
-    for x in (300, 600, 900):
-        b += circ(x, 517, 66, '#080d2a') + circ(x, 517, 60, 'url(#fan)')
-        for a in range(0, 360, 45): b += path('M0 -12Q26 -34 20 -56Q-6 -56 -12 -14Z', '#8fa2f5' if x != 600 else '#ff9a6a', transform=f'translate({x} 517) rotate({a})', opacity=.85)
-        b += circ(x, 517, 15, '#dfe6ff' if x != 600 else '#ffe08a')
-    # 토스트
-    for x, y, l in ((420, 40, 90), (470, 10, 60), (770, 20, 100), (730, 90, 50), (390, 160, 60), (820, 170, 60)): b += line(f'M{x} {y}v{l}', '#dfe6ff', 6, opacity=.5)
-    t = path('M-150 34Q-176 -4 -146 -36Q-120 -60 0 -60Q120 -60 146 -36Q176 -4 150 34Q0 62 -150 34Z', 'url(#crust)') + path('M-138 38Q0 66 138 38Q150 58 126 66Q0 88 -126 66Q-150 58 -138 38Z', '#ffe2a8')
-    t += path('M-116 66Q0 88 116 64Q124 80 108 88Q98 92 96 116Q92 138 80 116Q76 96 50 98Q34 100 32 142Q26 172 14 142Q12 102 -14 100Q-42 98 -44 120Q-52 140 -60 116Q-64 94 -92 92Q-124 86 -116 66Z', 'url(#but)')
-    t += g(ell(-46, -10, 12, 16, '#3a1a08') + ell(46, -10, 12, 16, '#3a1a08') + circ(-42, -16, 5, '#fff') + circ(50, -16, 5, '#fff') + ell(0, 18, 14, 18, '#3a1a08') + line('M-66 -38L-34 -46M66 -38L34 -46', '#3a1a08', 7))
-    b += g(t, transform='translate(600 176) rotate(-9) scale(1.18)')
-    for _ in range(46):
-        a = R.uniform(-math.pi, 0); r = R.uniform(150, 420); x, y = 600 + r * 1.1 * math.cos(a), 450 + r * .8 * math.sin(a)
-        b += circ(round(x), round(y), round(R.uniform(2, 6), 1), R.choice(['#ffe08a', '#ff8a4a', '#f7e463']), opacity=round(R.uniform(.5, 1), 2))
-    save('murphy', d, b)
-
 # ── 새벽 당직: 붉은 경보가 뜬 모니터 앞의 부엉이
 def owl():
     R = random.Random(3)
@@ -258,5 +164,5 @@ def owl():
     save('night-duty', d, b)
 
 if __name__ == '__main__':
-    for f in (ninja, dodo, orderbook, carousel, silk, consent, murphy, owl): f()
+    for f in (dodo, orderbook, silk, consent, owl): f()
     import scenes  # 게임 속 장면 그림

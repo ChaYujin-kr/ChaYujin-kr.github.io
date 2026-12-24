@@ -101,7 +101,6 @@ body {
 }
 .arch::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--line); }
 .arch > * { position: relative; background: var(--bg); }
-.arch:hover { transform: translateY(-3px); }
 .arch .nm { font-family: var(--f-display); font-weight: 700; font-size: 18px; }
 .arch .ln { font-size: 13px; color: var(--muted); line-height: 1.5; }
 .arch .new { font-size: 12px; color: var(--rose); }
@@ -400,8 +399,10 @@ body {
     SG.clear();
     cur = { v: 'title' };
     stage.innerHTML = `<div class="title-wrap">
+      <div class="eyebrow">시나리오 게임 · 조향사의 사흘</div>
       <h1 class="title">온실의 회전목마</h1>
-      <img class="art" src="/assets/img/games/greenhouse-carousel.jpg" width="1200" height="630" alt="유리 온실 속에서 빛나는 회전목마">
+      ${PHOTO}
+      <div class="photo-cap">"1958년 8월, 온실." 사진 뒷면의 연필 글씨</div>
       <p class="lede">"1958년 8월, 우리 온실의 냄새를 다시 맡고 싶어요." 조향사인 당신에게 온 편지다.</p>
       <p class="hint">사흘 동안 향을 모아, 마지막 날 세 가지를 고르세요.</p>
       <div class="actions"><button class="btn" data-act="start">헤일 하우스로 간다</button></div>
@@ -433,8 +434,6 @@ body {
       }).join('')}</div>`);
   }
 
-  const pic = (f, alt) => `<img class="art" src="/assets/img/games/${f}.jpg" width="1200" height="${f.includes('/') ? 480 : 630}" alt="${alt}">`;
-  const PIC = { s1: () => PHOTO, g2: () => pic('scenes/greenhouse-carousel-rose', '보일러 뒤의 흰 덩굴장미'), c1: () => pic('greenhouse-carousel', '회전목마'), c2: () => pic('scenes/greenhouse-carousel-tin', '토피 포장지가 든 깡통'), k1: () => pic('scenes/greenhouse-carousel-tea', '장미차') };
   function visit(pid) {
     const p = placeById(pid);
     const b = nextBeat(p);
@@ -445,7 +444,7 @@ body {
     got.forEach(id => S.notes.push(id));
     S.t++;
     show('scene', `<div class="place-label">${esc(label)} · ${esc(p.nm)}</div>
-      ${PIC[beat.id] ? PIC[beat.id]() : ''}<h2 class="scene-title">${esc(beat.title)}</h2>
+      <h2 class="scene-title">${esc(beat.title)}</h2>
       <div class="story">${beat.body.map(line).join('')}</div>
       ${got.length ? `<div class="got fade" style="${reduce ? '' : 'animation-delay:' + Math.min(beat.body.length, 10) * 110 + 'ms'}">채집한 향 ${got.map(chip).join('')}</div>` : ''}
       <div class="actions"><button class="btn" data-act="after">${S.t >= 12 ? '하루를 마친다' : S.t % 4 === 0 ? '하루를 마친다' : '다른 곳으로 간다'}</button></div>`);

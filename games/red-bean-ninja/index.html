@@ -75,7 +75,7 @@ body {
 
 .btns { display: grid; gap: 9px; margin-top: 22px; max-width: 62ch; }
 .b { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 4px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, transform .15s; }
-.b:hover:not(:disabled) { border-color: var(--azuki); transform: translateY(-2px); }
+.b:hover:not(:disabled) { border-color: var(--azuki); }
 .b:focus-visible, .big:focus-visible, .dg:focus-visible, .flip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .b.main { background: var(--azuki); color: var(--mochi); border-color: var(--azuki); font-family: var(--f-display); font-size: 18px; }
 .b .t { font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -210,7 +210,6 @@ body {
     if (it.k === 'm') return `<div class="memo fade"${st}>${esc(it.t)}</div>`;
     return `<p class="fade"${st}>${esc(it.t)}</p>`;
   }
-  const pic = (f, alt) => `<img class="art" src="/assets/img/games/scenes/red-bean-ninja-${f}.jpg" width="1200" height="480" alt="${esc(alt)}">`;
   let BTN = [], loop = null, keyH = null;
   function stopGame() { if (loop) cancelAnimationFrame(loop); loop = null; keyH = null; }
   function scene(o) {
@@ -219,7 +218,7 @@ body {
     SG.save({ S });
     $('phase').textContent = o.phase || $('phase').textContent;
     BTN = o.btns || [];
-    stage.innerHTML = (o.place ? `<div class="place">${esc(o.place)}</div>` : '') + (o.pic ? pic(o.pic, o.title) : '') + `<h2 class="title">${esc(o.title)}</h2>` +
+    stage.innerHTML = (o.place ? `<div class="place">${esc(o.place)}</div>` : '') + `<h2 class="title">${esc(o.title)}</h2>` +
       `<div class="story">${(o.lines || []).map(line).join('')}</div>` + (o.html || '') +
       `<div class="btns">${BTN.map((b, i) => `<button class="b ${b.main ? 'main' : ''}" data-b="${i}"><span>${esc(b.t)}</span><span class="t">${esc(b.tag || '')}</span></button>`).join('')}</div>`;
     side();
@@ -243,8 +242,9 @@ body {
     BTN = [{ fn: prologue }];
     $('phase').textContent = '입학 2년 차 봄';
     stage.innerHTML = `<div class="hero">
-      <img class="art" src="/assets/img/games/red-bean-ninja.jpg" width="1200" height="630" alt="당고 꼬치를 멘 꼬마 닌자">
+      <div class="eb">화과자 경연 시나리오 게임 · 미니게임 세 판</div>
       <h1>팥의 인술</h1>
+      <div class="trio" aria-hidden="true"><i style="background:#F5B3C2"></i><i style="background:#FBF7EE"></i><i style="background:#9CC27A"></i></div>
       <p>수리검은 꼴찌, 팥은 최고! 닌자 학교 화과자 경연에 나가자.</p>
       <div class="btns" style="margin-top:4px"><button class="b main" data-b="0"><span>입학식 강당으로</span><span class="t">4월</span></button></div>
     </div>`;
@@ -265,7 +265,7 @@ body {
   }
   function pro2(r) {
     S.a = r;
-    scene({ id: 'pro2', pic: 'yard', place: '카게야마 학원 · 대강당', title: '짝 발표', lines: [
+    scene({ id: 'pro2', place: '카게야마 학원 · 대강당', title: '짝 발표', lines: [
       r.startsWith('...') ? s('시로', r) : n(r),
       n('경연 날. 할머니가 손을 흔든다.')
     ], btns: [{ t: '1라운드 시작', main: true, tag: '팥 앙금', fn: r1Intro }] });
@@ -334,7 +334,7 @@ body {
 
   // ---------- 밤 ----------
   function night() {
-    scene({ id: 'night', pic: 'night', phase: '경연 첫날 밤', place: '학원 조리실 · 자정', title: '그림자 걸음', lines: [
+    scene({ id: 'night', phase: '경연 첫날 밤', place: '학원 조리실 · 자정', title: '그림자 걸음', lines: [
       n(''),
       n('자정의 조리실. 시로가 혼자 당고를 빚는다.'),
       n('"시로앙도, 5월 말 폐업."')
@@ -346,7 +346,7 @@ body {
   }
   function night2(prac) {
     S.a = prac;
-    scene({ id: 'night2', pic: 'night', place: '학원 조리실 · 자정', title: '그림자 걸음', lines: [
+    scene({ id: 'night2', place: '학원 조리실 · 자정', title: '그림자 걸음', lines: [
       n(''),
       s('시로', '우리 가게, 이번 달까지야.'),
       s('시로', '아빠한테 보여 주고 싶어. 우리 팥은 안 졌다고.'),
@@ -450,7 +450,7 @@ body {
   // ---------- 3라운드: 도라야끼 ----------
   function r3Intro(pre) {
     const coop = S.f >= 3;
-    scene({ id: 'r3', pic: 'dorayaki', phase: '3라운드', place: '경연 · 3라운드', title: '도라야끼', lines: [
+    scene({ id: 'r3', phase: '3라운드', place: '경연 · 3라운드', title: '도라야끼', lines: [
       ...pre,
       n(''),
       coop ? s('시로', '오른쪽 팬은 내가 볼게. ...같이 굽자.') : s('시로', '...네가 알아서 해.'),
@@ -508,7 +508,7 @@ body {
   }
   function r3Done(sc) {
     S.r[2] = sc;
-    scene({ id: 'r3done', pic: 'dorayaki', place: '경연 · 3라운드 결과', title: `도라야끼 ${sc}점`, lines: [
+    scene({ id: 'r3done', place: '경연 · 3라운드 결과', title: `도라야끼 ${sc}점`, lines: [
       S.f >= 3 ? n('두 장이 꼭 맞물린다.') : n('시로는 말없이 앙금만 바른다.'),
       n('')
     ], btns: [{ t: '결과 발표', main: true, fn: ending }] });
@@ -550,7 +550,7 @@ body {
     const rows = rivals.map(r => ({ nm: r[0], sc: r[1], out: r[2] })).concat([{ nm: '시로 · 아즈키', sc: tot, me: true }]).sort((a, b) => (a.out - b.out) || (b.sc - a.sc));
     SG.end(E[0].split(' · ')[1], E[0].split(' · ')[1]);
     BTN = [{ fn: title }];
-    stage.innerHTML = `${F ? pic('dorayaki', '도라야끼') : ''}<div class="end-card"><span class="lbl">${E[0]}</span><h2>${esc(E[1])}</h2></div>
+    stage.innerHTML = `<div class="end-card"><span class="lbl">${E[0]}</span><h2>${esc(E[1])}</h2></div>
       <table class="board"><tbody>${rows.map(r => `<tr class="${r.me ? 'me' : ''} ${r.out ? 'out' : ''}"><td>${esc(r.nm)}${r.out ? ' (실격)' : ''}</td><td>${r.sc}</td></tr>`).join('')}</tbody></table>
       <div class="story" style="margin-top:18px">${E[2].map(line).join('')}</div>
       <div class="btns"><button class="b" data-b="0"><span>처음부터 다시</span><span class="t">4월</span></button></div>`;

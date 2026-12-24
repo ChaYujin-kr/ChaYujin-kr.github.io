@@ -8,30 +8,6 @@ def put(n, d, b): save('scenes/' + n, d, b, H=480)
 os.makedirs(os.path.join(OUT, 'scenes'), exist_ok=True)
 def steam(x, y, s=1): return line(f'M{x} {y}q{-16*s} {-26*s} 0 {-50*s}t0 {-50*s}', '#fff', 7 * s, opacity=.4)
 
-# 팥의 인술 ─ 한밤의 조리실
-d, b = bg((0, '#1b0f22'), (1, '#4a1c2c'))
-b += rect(790, 50, 260, 220, '#101436', rx=8) + circ(960, 120, 42, '#fff0c8') + line('M920 50V270M790 160H1050', '#6b3341', 12) + rect(790, 50, 260, 220, 'none', rx=8, stroke='#6b3341', stroke_width=14)
-b += glow(420, 170, 230, '#ffb457', .55) + line('M420 0V90', '#2a1019', 8) + path('M350 90H490L470 180H370Z', '#ffd98c') + line('M350 90H490M370 180H470', '#8c3a2a', 9)
-b += rect(0, 350, W, 130, '#7a3b2c') + rect(0, 350, W, 12, '#b5654a')
-b += path('M560 480Q560 270 690 270Q820 270 820 480Z', '#e9e1ee') + ell(690, 220, 68, 72, '#1f1420') + path('M622 206H758V228H622Z', '#fff') + path('M756 212Q810 210 830 250Q790 238 756 230Z', '#fff')
-for x, c in ((170, '#f7a9ba'), (240, '#fffaf0'), (310, '#a8cc78'), (205, '#fffaf0'), (275, '#f7a9ba')): b += circ(x, 330 if x in (170, 240, 310) else 280, 36, c) + ell(x - 10, (330 if x in (170, 240, 310) else 280) - 14, 9, 6, '#fff', opacity=.6)
-b += rect(110, 356, 260, 14, '#d9a45b', rx=7) + g(rect(-75, -40, 150, 80, '#fff8e6', rx=3) + line('M-55 -18H50M-55 0H40M-55 18H10', '#a58a7a', 6), transform='translate(500 410) rotate(-6)')
-put('red-bean-ninja-night', d, b)
-# 경연 마당
-R = random.Random(7); d, b = bg((0, '#ffd9c7'), (1, '#f6a79f')); b += circ(960, 110, 64, '#fff6df')
-b += path('M0 330Q300 230 620 310T1200 270V480H0Z', '#d97f80') + rect(0, 380, W, 100, '#a8564e')
-for x, y in ((80, 40), (190, 10), (300, 60), (20, 120), (410, 20), (140, 100)): b += circ(x, y, 86, '#ffc3cf') + circ(x + 40, y + 24, 54, '#ffdfe5')
-b += path('M60 400Q110 260 100 90H150Q150 260 190 400Z', '#6a3434')
-for i in range(4):
-    x = 330 + i * 220; b += path(f'M{x-90} 210H{x+90}L{x+76} 260H{x-76}Z', ['#8c2233', '#fff3df'][i % 2]) + rect(x - 82, 255, 8, 170, '#6a3434') + rect(x + 74, 255, 8, 170, '#6a3434') + rect(x - 92, 372, 184, 30, '#e0b07a', rx=4) + path(f'M{x-42} 330H{x+42}L{x+32} 372H{x-32}Z', '#4a2a2e') + ell(x, 330, 42, 9, '#8c2233') + steam(x, 318, .7)
-for _ in range(40): b += ell(R.randint(0, W), R.randint(0, H), 8, 5, '#fff0f2', opacity=.9, transform='')
-put('red-bean-ninja-yard', d, b)
-# 도라야끼
-d, b = bg((0, '#7a2230'), (1, '#c2513f')); d += lin('dk', (0, '#d98f3e'), (1, '#8a4518')); b += glow(600, 220, 280, '#ffcf6b', .5) + ell(600, 420, 430, 44, '#4d111b') + ell(600, 405, 400, 38, '#f3e4cf')
-for x, y, s in ((360, 330, .9), (840, 330, .9), (600, 250, 1.25)):
-    b += g(path('M-150 40Q-140 84 0 88Q140 84 150 40Z', 'url(#dk)') + path('M-150 18Q0 74 150 18L148 48Q0 98 -148 48Z', '#5a1220') + path('M-152 22Q-140 -72 0 -76Q140 -72 152 22Q0 66 -152 22Z', 'url(#dk)') + ell(-50, -34, 50, 14, '#ffdf9e', opacity=.45, transform='rotate(-14 -50 -34)'), transform=f'translate({x} {y}) scale({s})')
-b += steam(520, 140) + steam(600, 120) + steam(680, 140); put('red-bean-ninja-dorayaki', d, b)
-
 # 판테온의 도도 ─ 달빛 아래 콩 아홉 알
 d, b = bg((0, '#0b1122'), (1, '#2b3a5e')); d += lin('bm', (0, '#fff6d0', .8), (1, '#fff0b8', .08))
 b += path('M520 0H680L900 480H300Z', 'url(#bm)', filter='url(#b12)') + ell(600, 380, 330, 76, '#8fa3cc', opacity=.35) + ell(600, 380, 330, 76, 'none', stroke='#dfe8ff', stroke_width=4, opacity=.5)
@@ -69,24 +45,6 @@ b += glow(600, 330, 190, '#ff3a2a', .4) + circ(600, 330, 142, '#23282f') + circ(
 b += path('M330 480L342 330Q345 280 380 276Q415 280 418 330L430 480Z', '#030303') + circ(380, 250, 24, '#030303') + rect(0, 448, W, 32, '#e6edf5')
 for _ in range(120): b += circ(R.randint(0, W), R.randint(0, H), R.choice([2, 3, 4]), '#fff', opacity=round(R.uniform(.4, .95), 2))
 put('black-orderbook-bunker', d, b)
-
-# 온실의 회전목마 ─ 보일러 뒤 흰 장미
-R = random.Random(3); d, b = bg((0, '#bfe3d2'), (1, '#3f7a62')); b += line(' '.join(f'M{x} 0V480' for x in range(80, 1200, 130)) + 'M0 150H1200M0 300H1200', '#f2fff8', 7, opacity=.6)
-b += rect(130, 210, 270, 270, '#4a3a33', rx=30) + rect(110, 190, 310, 40, '#6a4a3a', rx=12) + circ(265, 350, 54, '#2a1d19') + circ(265, 350, 40, '#8a4a2a') + line('M330 190V0', '#4a3a33', 44) + line('M150 250V440M380 250V440', '#8a4a2a', 5, opacity=.6)
-b += line('M470 480C540 380 480 300 600 250S760 150 900 180S1080 120 1150 40', '#4a3a28', 17) + line('M600 250C640 200 620 150 680 90M900 180C930 240 1000 260 1040 320', '#4a3a28', 9)
-for _ in range(46): t = R.random(); x = 480 + t * 660; y = 440 - t * 370 + R.randint(-50, 60); b += path('M0 0C14 -18 40 -16 54 0C40 14 14 18 0 0Z', R.choice(['#2f6a45', '#4a8a55', '#1f4f38']), transform=f'translate({x:.0f} {y:.0f}) rotate({R.randint(0,360)})')
-for x, y, r in ((690, 100, 1.1), (850, 190, 1.45), (1040, 320, 1.1)): b += g(''.join(ell(0, -26, 23, 30, '#fffdf4', stroke='#e3d8bd', stroke_width=2, transform=f'rotate({a})') for a in range(0, 360, 60)) + ''.join(ell(0, -12, 13, 18, '#fff6dd', stroke='#e3d0a5', stroke_width=2, transform=f'rotate({a})') for a in range(30, 390, 72)) + circ(0, 0, 9, '#eec76a'), transform=f'translate({x} {y}) scale({r})')
-b += g(rect(-62, -23, 124, 46, '#a9b3b5', rx=6) + '<text x="0" y="10" text-anchor="middle" font-family="serif" font-size="28" font-weight="700" fill="#3a4446">ROSIE</text>', transform='translate(610 330) rotate(-8)') + line('M560 300L580 270', '#8a9496', 4); put('greenhouse-carousel-rose', d, b)
-# 장미차
-d, b = bg((0, '#f6e3d0'), (1, '#e0a9a0')); b += rect(720, 30, 330, 250, '#d6efe2', rx=10) + line('M885 30V280M720 155H1050', '#fff', 12) + rect(720, 30, 330, 250, 'none', rx=10, stroke='#fff', stroke_width=16) + rect(0, 360, W, 120, '#a8625a') + rect(0, 360, W, 9, '#fff3e4')
-b += ell(400, 392, 190, 20, '#6a2f35', opacity=.35) + path('M270 210Q240 390 330 392H470Q560 390 530 210Z', '#fffaf2') + ell(400, 210, 130, 24, '#f0ddcb') + path('M330 200Q400 150 470 200Z', '#fffaf2') + circ(400, 166, 14, '#c2606e') + path('M528 260Q600 250 640 190L664 200Q640 320 534 330Z', '#fffaf2') + path('M272 250Q180 240 186 310Q194 368 288 356', stroke='#fffaf2', stroke_width=22)
-b += ''.join(circ(x, y, 22, '#e58a96') + circ(x, y, 13, '#c2606e') for x, y in ((370, 300), (430, 310), (400, 270))) + ell(850, 398, 150, 20, '#fffaf2') + path('M760 300H940Q936 392 850 394Q764 392 760 300Z', '#fffaf2') + ell(850, 302, 90, 18, '#a8432f') + path('M936 316Q990 312 984 346Q976 374 920 368', stroke='#fffaf2', stroke_width=14) + steam(820, 280) + steam(880, 280) + ell(850, 300, 17, 8, '#f0a3ab')
-put('greenhouse-carousel-tea', d, b)
-# 안장 밑의 깡통
-d, b = bg((0, '#33281f'), (1, '#6e4a2c')); d += lin('tn', (0, '#d9c08a'), (1, '#8a6a35')); b += glow(600, 230, 300, '#ffcf7a', .5) + ''.join(line(f'M0 {y}Q600 {y+14} 1200 {y}', '#241a13', 4, opacity=.6) for y in range(60, 480, 90))
-b += ell(600, 400, 330, 36, '#000', opacity=.4) + rect(330, 230, 540, 160, 'url(#tn)', rx=24) + rect(330, 300, 540, 16, '#a8433f') + ell(600, 236, 270, 46, '#5a4322') + g(rect(-270, -26, 540, 52, 'url(#tn)', rx=24), transform='translate(640 92) rotate(-9)')
-for x, y, r, c in ((470, 216, -14, '#f0c14a'), (560, 206, 10, '#e2573f'), (420, 236, 20, '#5aa58a')): b += g(rect(-34, -21, 68, 42, c, rx=10) + path('M-34 0L-62 -20V20ZM34 0L62 -20V20Z', c), transform=f'translate({x} {y}) rotate({r})')
-b += g(rect(-80, -52, 160, 104, '#fdf3dc', rx=4) + '<text x="0" y="8" text-anchor="middle" font-family="serif" font-size="30" font-style="italic" fill="#5a3a22">R.Q. &amp; M.H.</text>' + line('M-50 26H50', '#a8433f', 4), transform='translate(720 196) rotate(8)') + line('M620 236C650 200 690 250 640 252S600 214 640 216', '#6a3a1e', 12); put('greenhouse-carousel-tin', d, b)
 
 # 명주 반 필 ─ 감 말리는 처마
 d, b = bg((0, '#ffe7bd'), (1, '#f2b37a')); b += circ(930, 130, 80, '#fff6dd') + path('M0 330Q260 210 520 300T1200 250V480H0Z', '#c98a5a') + path('M0 0H1200V66Q600 96 0 66Z', '#4a3a3a') + ''.join(circ(x, 74, 17, '#6a5555') for x in range(16, 1200, 42)) + rect(90, 80, 34, 400, '#7a4a30') + rect(1080, 80, 34, 400, '#7a4a30')

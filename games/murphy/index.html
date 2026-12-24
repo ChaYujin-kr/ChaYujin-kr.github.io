@@ -730,7 +730,7 @@ function home(){
   const chs=CH.map((c,i)=>`<section class="ch"><h2>${i+1}장 · ${esc(c[0])}<small>${esc(c[1])}</small></h2><div class="days">${DAYS.filter(D=>D.ch===i).map(D=>{
     const ok=D.pre.every(done);
     return `<a class="dc${done(D.d)?" done":""}${D.d===nx?" next":""}" href="#day-${D.d}"><span class="st">${done(D.d)?starStr(starsOf(D.d)):""}</span><div class="n">DAY ${D.d} ${D.d===nx?"· 다음 추천":""}</div><div class="t">${esc(D.t)}</div><div class="m">${sevTag(D.sev)} ${D.pre.length?(ok?"선행 완료":"선행 DAY "+D.pre.join(", ")):"시작점"}</div></a>`;}).join("")}</div></section>`).join("");
-  app.innerHTML=`<section class="hero"><div><img class="art" src="/assets/img/games/murphy.jpg" width="1200" height="630" alt="불타는 그래픽카드 위로 떨어지는 토스트"><h1>머피의 법칙</h1><p>LLM 서빙 장애를 미리 터뜨려 보고 풀어 보세요.</p>
+  app.innerHTML=`<section class="hero"><div><h1>머피의 법칙</h1><p>LLM 서빙 장애를 미리 터뜨려 보고 풀어 보세요.</p>
   <div class="prog"><div><b>${cnt}<span style="font-size:18px;color:var(--mute)"> / 25</span></b><span>해결한 날</span></div><div><b>${st}<span style="font-size:18px;color:var(--mute)"> / 75</span></b><span>별</span></div>${nx?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#day-${nx}">DAY ${nx} ${P.cur?"이어서 풀기":"시작"}</a>`:""}</div></div>
   <div class="heat">${cells}<div class="lg"><span><em style="background:#1d2a66"></em>미해결</span><span><em style="background:var(--blue)"></em>★</span><span><em style="background:var(--teal)"></em>★★</span><span><em style="background:var(--yel)"></em>★★★</span><span><em style="background:var(--red)"></em>다음 추천</span></div></div></section>
   ${chs}<p class="foot">수치와 로그는 학습용 가상 시뮬레이션이에요. 실제 값은 부하 테스트로 정하세요.</p>`;
