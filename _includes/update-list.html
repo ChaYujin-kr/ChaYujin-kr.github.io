@@ -1,0 +1,45 @@
+<!-- 최근 업데이트 5개. 테마의 update-list를 바꾼 것: 시리즈명을 함께 보이고, 시간대와 무관하게 실제 시각으로 비교한다.
+     새 글은 작성일, 고친 글은 마지막 수정일 기준. 게임은 묶음마다 한 줄(_data/games.yml의 가장 늦은 date). -->
+{% assign all_list = '' | split: '' %}
+{% for post in site.posts %}
+  {% capture elem %}{{ post.last_modified_at | default: post.date | date: '%s' }}::post::{{ forloop.index0 }}{% endcapture %}
+  {% assign all_list = all_list | push: elem %}
+{% endfor %}
+{% for gs in site.data.game_series %}
+  {% assign latest = site.data.games | where: 'series', gs.key | sort: 'date' | last %}
+  {% if latest %}
+    {% capture elem %}{{ latest.date | date: '%s' }}::game::{{ forloop.index0 }}{% endcapture %}
+    {% assign all_list = all_list | push: elem %}
+  {% endif %}
+{% endfor %}
+{% assign all_list = all_list | sort | reverse %}
+
+{% if all_list.size > 0 %}
+  <section id="access-lastmod">
+    <h2 class="panel-heading">{{- site.data.locales[include.lang].panel.lastmod -}}</h2>
+    <ul class="content list-unstyled ps-0 pb-1 ms-1 mt-2">
+      {% for entry in all_list limit: 5 %}
+        {% assign part = entry | split: '::' %}
+        {% assign index = part[2] | plus: 0 %}
+        {% if part[1] == 'game' %}
+          {% assign gs = site.data.game_series[index] %}
+          {% assign games = site.data.games | where: 'series', gs.key %}
+          {% assign newest = games | reverse | sort: 'date' | last %}
+          {% assign rest = games.size | minus: 1 %}
+          {% assign group = gs.title %}
+          {% assign url = '/games/#' | append: gs.key %}
+          {% capture title %}{{ newest.title }}{% if rest > 0 %} 외 {{ rest }}편{% endif %}{% endcapture %}
+        {% else %}
+          {% assign post = site.posts[index] %}
+          {% assign group = post.series_title %}
+          {% assign url = post.url %}
+          {% assign title = post.title %}
+        {% endif %}
+        <li>
+          <a href="{{ url | relative_url }}"><span class="lastmod-series">[{{ group | escape }}]</span> <span class="lastmod-title">{{ title | escape }}</span></a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <!-- #access-lastmod -->
+{% endif %}

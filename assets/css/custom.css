@@ -283,7 +283,7 @@ html:root[data-bs-theme=dark] .rec-card { background: #1c1c1e; border-color: #2c
 .post-new-link { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .9rem; font-size: .9rem; font-weight: 600; border: 1px solid var(--main-border-color, #d0d7de); border-radius: 999px; color: var(--text-color, inherit); }
 .post-new-link:hover { background: var(--sidebar-hover-bg, rgba(0, 0, 0, .05)); text-decoration: none; }
 
-/* 게임 목록 (_tabs/games.html) */
+/* 게임 목록 (games.html) */
 .game-lib { margin-top: 1.25rem; align-items: stretch; }
 .game-card { min-width: 0; display: flex; flex-direction: column; border-top: 1px solid var(--main-border-color, #d0d7de); padding-top: .25rem; }
 .game-card .series-desc { flex: 1; }
@@ -291,3 +291,22 @@ html:root[data-bs-theme=dark] .rec-card { background: #1c1c1e; border-color: #2c
 .content .game-go.on { background: var(--link-color, #0b5cad); color: var(--main-bg, #fff) !important; }
 .game-go:focus-visible { outline: 3px solid var(--link-color, #0b5cad); outline-offset: 3px; }
 @media (prefers-contrast: more) { .game-card { border-color: currentColor; } }
+/* 아카이브: 제목 앞 [시리즈명] */
+#archives .archive-series { color: var(--text-muted-color); margin-right: .2rem; }
+/* 좁은 화면에서는 [시리즈명]을 제목 윗줄에 두어 제목이 잘리지 않게. 날짜·세로선·점은 왼쪽 여백에 고정 */
+@media (max-width: 575.98px) {
+  #archives ul li { position: relative; padding: .55rem 0 .55rem 102px; line-height: 1.4; white-space: normal; overflow: visible; }
+  #archives ul li::before { position: absolute; float: none; top: 0; bottom: 0; left: 77px; height: auto; }
+  #archives ul:last-child li:last-child::before { bottom: 50%; height: auto; }
+  #archives li .date { position: absolute; right: auto; top: .55rem; }
+  #archives li .date.day { left: 4px; }
+  #archives li .date.month { left: 30px; width: auto; }
+  #archives li a { display: block; margin: 0; top: 0; }
+  #archives li a::before { position: absolute; float: none; top: .4rem; left: -27px; }
+  #archives .archive-series { display: block; margin: 0; font-size: .85rem; }
+}
+/* 최근 업데이트: 윗줄 [시리즈명], 아랫줄 제목 */
+#access-lastmod li { margin-bottom: .55rem; line-height: 1.45; }
+#access-lastmod li a { display: block; }
+#access-lastmod li span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#access-lastmod .lastmod-series { font-size: .8rem; color: var(--text-muted-color); }

@@ -88,9 +88,10 @@ test("자동 표지: 특수 문자를 이스케이프하고 긴 문구는 글자
 });
 
 test("검사: 필수 값, 주소 형식, 중복", () => {
-  const ok = { title: "제목", body: "본문", slug: "my-post", description: "요약", series: { mode: "none" }, image: { mode: "none" } };
+  const ok = { title: "제목", body: "본문", slug: "my-post", description: "요약", series: { mode: "existing", key: "mlops-drift" }, image: { mode: "none" } };
   const known = { seriesKeys: ["mlops-drift"], postUrls: ["/posts/taken/"] };
   assert.deepEqual(W.validate(ok, known), []);
+  assert.deepEqual(W.validate({ ...ok, tags: [] }, known), ["태그를 하나 이상 입력하세요."]);
   assert.equal(W.validate({ ...ok, title: " " }, known).length, 1);
   assert.equal(W.validate({ ...ok, body: "" }, known).length, 1);
   for (const slug of ["", "한글", "Upper", "a--b", "-a", "a b"]) assert.equal(W.validate({ ...ok, slug }, known).length, 1, slug);
@@ -102,13 +103,14 @@ test("검사: 시리즈와 썸네일", () => {
   const base = { title: "제목", body: "본문", slug: "my-post", description: "", image: { mode: "none" } };
   const known = { seriesKeys: ["mlops-drift"], postUrls: [] };
   assert.deepEqual(W.validate({ ...base, series: { mode: "existing", key: "mlops-drift" } }, known), []);
+  assert.deepEqual(W.validate({ ...base, series: { mode: "none" } }, known), ["시리즈를 선택하세요."]); // 모든 글은 시리즈에 속한다
   assert.equal(W.validate({ ...base, series: { mode: "existing", key: "nope" } }, known).length, 1);
   assert.deepEqual(W.validate({ ...base, series: { mode: "new", key: "new-one", title: "새 시리즈" } }, known), []);
   assert.equal(W.validate({ ...base, series: { mode: "new", key: "mlops-drift", title: "겹침" } }, known).length, 1);
   assert.equal(W.validate({ ...base, series: { mode: "new", key: "새", title: "" } }, known).length, 2);
-  assert.deepEqual(W.validate({ ...base, series: { mode: "none" }, image: { mode: "upload", type: "image/png", size: 1000 } }, known), []);
-  assert.equal(W.validate({ ...base, series: { mode: "none" }, image: { mode: "upload", type: "application/pdf", size: 1000 } }, known).length, 1);
-  assert.equal(W.validate({ ...base, series: { mode: "none" }, image: { mode: "upload", type: "image/png", size: 3 * 1024 * 1024 } }, known).length, 1);
+  assert.deepEqual(W.validate({ ...base, series: { mode: "existing", key: "mlops-drift" }, image: { mode: "upload", type: "image/png", size: 1000 } }, known), []);
+  assert.equal(W.validate({ ...base, series: { mode: "existing", key: "mlops-drift" }, image: { mode: "upload", type: "application/pdf", size: 1000 } }, known).length, 1);
+  assert.equal(W.validate({ ...base, series: { mode: "existing", key: "mlops-drift" }, image: { mode: "upload", type: "image/png", size: 3 * 1024 * 1024 } }, known).length, 1);
 });
 
 test("base64: 한글이 깨지지 않는다", () => {
@@ -298,9 +300,9 @@ test("올릴 파일 계획: 수정은 원래 경로에, 썸네일 유지면 글 
 });
 
 test("검사: 수정 중에는 자기 주소가 이미 있어도 된다", () => {
-  const s = { title: "제목", body: "본문", slug: "taken", description: "", series: { mode: "none" }, image: { mode: "keep" } };
-  assert.equal(W.validate(s, { seriesKeys: [], postUrls: ["/posts/taken/"] }).length, 1);
-  assert.deepEqual(W.validate(s, { seriesKeys: [], postUrls: ["/posts/taken/"], editing: true }), []);
+  const s = { title: "제목", body: "본문", slug: "taken", description: "", series: { mode: "existing", key: "mlops-drift" }, image: { mode: "keep" } };
+  assert.equal(W.validate(s, { seriesKeys: ["mlops-drift"], postUrls: ["/posts/taken/"] }).length, 1);
+  assert.deepEqual(W.validate(s, { seriesKeys: ["mlops-drift"], postUrls: ["/posts/taken/"], editing: true }), []);
 });
 
 test("저장소 파일 읽기: 토큰이 없으면 인증 헤더를 보내지 않고, sha를 함께 돌려준다", async () => {
@@ -341,11 +343,11 @@ test("올릴 파일 계획: 본문 이미지는 글과 같은 커밋에, 요약�
 });
 
 test("검사: 본문이 가리키는 이미지가 브라우저에 없으면 막는다", () => {
-  const s = { title: "제목", body: "본문", slug: "p", description: "", series: { mode: "none" }, image: { mode: "none" }, missingUploads: ["gone-9.png"] };
-  const errors = W.validate(s, { seriesKeys: [], postUrls: [] });
+  const s = { title: "제목", body: "본문", slug: "p", description: "", series: { mode: "existing", key: "mlops-drift" }, image: { mode: "none" }, missingUploads: ["gone-9.png"] };
+  const errors = W.validate(s, { seriesKeys: ["mlops-drift"], postUrls: [] });
   assert.equal(errors.length, 1);
   assert.match(errors[0], /gone-9\.png/);
-  assert.deepEqual(W.validate({ ...s, missingUploads: [] }, { seriesKeys: [], postUrls: [] }), []);
+  assert.deepEqual(W.validate({ ...s, missingUploads: [] }, { seriesKeys: ["mlops-drift"], postUrls: [] }), []);
 });
 
 /* ── 임시 저장 글 목록 ── */

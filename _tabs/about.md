@@ -1,7 +1,7 @@
 ---
 # the default layout is 'page'
 icon: fas fa-info-circle
-order: 6
+order: 4
 ---
 
 ## 안녕하세요, 차유진입니다
