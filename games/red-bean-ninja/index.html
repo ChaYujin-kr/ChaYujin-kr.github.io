@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>팥의 인술 · 스토리 게임</title>
+<meta name="description" content="닌자 학원 꼴찌 아즈키와 1등 시로가 한 조가 되어 봄 화과자 경연에 나간다. 팥 앙금, 삼색 당고, 도라야끼 미니게임 세 판과 결말 네 개.">
+<link rel="canonical" href="https://chayujin-kr.github.io/games/red-bean-ninja/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="팥의 인술">
+<meta property="og:description" content="닌자 학원 꼴찌 아즈키와 1등 시로가 한 조가 되어 봄 화과자 경연에 나간다. 팥 앙금, 삼색 당고, 도라야끼 미니게임 세 판과 결말 네 개.">
+<meta property="og:url" content="https://chayujin-kr.github.io/games/red-bean-ninja/">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: 화과자점 노렌(천 가림막) 아래 조리대. 가운데에 이야기와 미니게임, 옆에 점수판과 우정 당고 꼬치.
+   팥색, 벚꽃 분홍, 쑥 초록, 찹쌀 흰색. */
+:root {
+  --bg: #F3EEE8;
+  --surface: #FFFDF9;
+  --surface-2: #EFE6DC;
+  --ink: #2B1C1A;
+  --muted: #76625C;
+  --line: #DCCDC0;
+  --azuki: #7A2E2A;
+  --sakura: #F2A7B8;
+  --yomogi: #7FA35B;
+  --mochi: #FBF7EE;
+  --gold: #D99A3C;
+  --f-display: 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --f-body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1A1214; --surface: #241A1C; --surface-2: #2E2224; --ink: #F3E9E2; --muted: #B59E96; --line: #3E2F30;
+    --azuki: #C8605A; --sakura: #E98FA4; --yomogi: #8DB466; --mochi: #EDE6D8; --gold: #E5AE55; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1A1214; --surface: #241A1C; --surface-2: #2E2224; --ink: #F3E9E2; --muted: #B59E96; --line: #3E2F30;
+  --azuki: #C8605A; --sakura: #E98FA4; --yomogi: #8DB466; --mochi: #EDE6D8; --gold: #E5AE55; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.app { max-width: 1060px; margin: 0 auto; display: grid; gap: 16px; }
+.noren { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; height: 74px; }
+.noren span { background: var(--azuki); border-radius: 0 0 6px 6px; display: grid; place-items: end center; padding-bottom: 10px; color: var(--mochi); font-family: var(--f-display); font-size: clamp(16px, 3.6vw, 24px); }
+.noren span:nth-child(odd) { height: 92%; }
+.sub { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.sub b { color: var(--azuki); font-weight: 700; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 28px clamp(18px, 4vw, 40px); min-width: 0; scroll-margin-top: 12px; }
+.place { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; letter-spacing: .04em; }
+.title { font-family: var(--f-display); font-weight: 400; font-size: clamp(26px, 4vw, 34px); margin: 0 0 16px; line-height: 1.2; text-wrap: balance; }
+.story { display: grid; gap: 12px; max-width: 62ch; }
+.story p { margin: 0; font-size: 16px; line-height: 1.85; word-break: keep-all; }
+.say { display: grid; grid-template-columns: 4.4em minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.say .who { font-family: var(--f-display); font-size: 15px; color: var(--muted); text-align: right; }
+.say .who.w-s { color: var(--yomogi); }
+.say .who.w-a { color: var(--azuki); }
+.say .who.w-t { color: var(--gold); }
+.say p { font-weight: 500; }
+.memo { font-size: 14px; line-height: 1.7; background: var(--surface-2); border-radius: 4px; padding: 11px 14px; white-space: pre-line; word-break: keep-all; }
+.fade { animation: rise .45s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+.btns { display: grid; gap: 9px; margin-top: 22px; max-width: 62ch; }
+.b { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 4px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, transform .15s; }
+.b:hover:not(:disabled) { border-color: var(--azuki); transform: translateY(-2px); }
+.b:focus-visible, .big:focus-visible, .dg:focus-visible, .flip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.b.main { background: var(--azuki); color: var(--mochi); border-color: var(--azuki); font-family: var(--f-display); font-size: 18px; }
+.b .t { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.b.main .t { color: var(--mochi); opacity: .8; }
+
+/* 미니게임 공통 */
+.game { margin-top: 18px; display: grid; gap: 14px; max-width: 62ch; }
+.howto { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+.big { font-family: var(--f-display); font-size: 22px; padding: 14px 20px; border-radius: 6px; border: 0; background: var(--azuki); color: var(--mochi); cursor: pointer; justify-self: start; }
+.big:disabled { opacity: .4; cursor: default; }
+.result { font-family: var(--f-display); font-size: 20px; min-height: 1.4em; }
+.result.good { color: var(--yomogi); }
+.result.bad { color: var(--azuki); }
+.steps { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.steps span { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.steps span.on { border-color: var(--azuki); color: var(--azuki); }
+.steps span.done { background: var(--surface-2); }
+
+/* 냄비 게이지 */
+.pot { display: grid; gap: 8px; }
+.gauge { position: relative; height: 34px; border-radius: 17px; background: linear-gradient(90deg, var(--surface-2), var(--line)); overflow: hidden; border: 1.5px solid var(--line); }
+.gauge .zone { position: absolute; top: 0; bottom: 0; background: var(--yomogi); opacity: .85; }
+.gauge .needle { position: absolute; top: -2px; bottom: -2px; width: 6px; margin-left: -3px; background: var(--azuki); border-radius: 3px; box-shadow: 0 0 0 2px var(--surface); }
+.gauge-l { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+/* 당고 */
+.dangos { display: flex; gap: 14px; flex-wrap: wrap; }
+.dg { width: 84px; height: 84px; border-radius: 50%; border: 3px solid var(--ink); cursor: pointer; font-family: var(--f-display); font-size: 15px; color: #3A2724; transition: transform .1s, box-shadow .1s; }
+.dg.p { background: #F5B3C2; }
+.dg.w { background: #FBF7EE; }
+.dg.g { background: #9CC27A; }
+.dg.lit { transform: scale(1.12); box-shadow: 0 0 0 6px var(--gold); }
+.dg:disabled { cursor: default; }
+.skewer { display: flex; align-items: center; gap: 4px; min-height: 30px; }
+.skewer::before { content: ""; width: 26px; height: 4px; background: var(--gold); border-radius: 2px; }
+.skewer i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); display: block; }
+.skewer i.p { background: #F5B3C2; } .skewer i.w { background: #FBF7EE; } .skewer i.g { background: #9CC27A; }
+
+/* 도라야끼 */
+.pans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pan { background: var(--surface-2); border-radius: 6px; padding: 14px; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.pan .cake { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--ink); }
+.pan .lbl { font-size: 13px; color: var(--muted); }
+.pan .bar { width: 100%; height: 12px; border-radius: 6px; background: var(--bg); position: relative; overflow: hidden; border: 1px solid var(--line); }
+.pan .bar .z { position: absolute; top: 0; bottom: 0; left: 62%; width: 18%; background: var(--yomogi); opacity: .7; }
+.pan .bar .f { position: absolute; top: 0; bottom: 0; left: 0; background: var(--gold); }
+.flip { font-family: var(--f-display); font-size: 17px; padding: 10px 16px; border-radius: 6px; border: 0; background: var(--azuki); color: var(--mochi); cursor: pointer; width: 100%; }
+.flip:disabled { opacity: .4; cursor: default; }
+@media (max-width: 420px) { .pans { grid-template-columns: minmax(0, 1fr); } .dg { width: 72px; height: 72px; } }
+
+/* 사이드 */
+.aside { display: grid; gap: 14px; min-width: 0; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; display: grid; gap: 10px; }
+.box h3 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 16px; }
+.score { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; font-size: 14px; }
+.score span:nth-child(even) { font-family: var(--f-display); font-size: 17px; font-variant-numeric: tabular-nums; }
+.score .tot { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 700; }
+.friend { display: flex; align-items: center; gap: 3px; }
+.friend::before { content: ""; width: 30px; height: 4px; background: var(--gold); border-radius: 2px; }
+.friend i { width: 24px; height: 24px; border-radius: 50%; border: 2px dashed var(--line); display: block; }
+.friend i.on { border-style: solid; border-color: var(--ink); }
+.friend i.on:nth-child(3n+1) { background: #F5B3C2; } .friend i.on:nth-child(3n+2) { background: #FBF7EE; } .friend i.on:nth-child(3n) { background: #9CC27A; }
+.fnote { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+/* 타이틀 */
+.hero { display: grid; gap: 16px; }
+.hero h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(48px, 10vw, 92px); line-height: 1; margin: 0; color: var(--azuki); }
+.hero .eb { font-size: 13px; color: var(--muted); letter-spacing: .1em; }
+.hero p { margin: 0; font-size: 16px; line-height: 1.85; max-width: 58ch; word-break: keep-all; }
+.kw { display: flex; flex-wrap: wrap; gap: 6px; }
+.kw span { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.trio { display: flex; gap: 10px; align-items: center; }
+.trio i { width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--ink); display: block; }
+.trio::before { content: ""; width: 40px; height: 6px; background: var(--gold); border-radius: 3px; order: 4; }
+.end-card { display: grid; gap: 6px; padding-bottom: 16px; border-bottom: 2px dashed var(--line); margin-bottom: 18px; }
+.end-card .lbl { font-size: 12.5px; color: var(--azuki); letter-spacing: .1em; }
+.end-card h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 6vw, 46px); margin: 0; line-height: 1.15; }
+.board { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+.board td { padding: 7px 6px; border-bottom: 1px solid var(--line); }
+.board td:last-child { text-align: right; font-family: var(--f-display); font-size: 17px; font-variant-numeric: tabular-nums; }
+.board tr.me td { color: var(--azuki); font-weight: 700; }
+.board tr.out td { color: var(--muted); text-decoration: line-through; }
+
+@media (max-width: 520px) { .say { grid-template-columns: minmax(0, 1fr); gap: 1px; } .say .who { text-align: left; } }
+@media (prefers-reduced-motion: reduce) { .fade { animation: none; } .b, .dg { transition: none; } }
+</style>
+</head>
+<body>
+<script src="/assets/js/story-save.js" data-game="red-bean-ninja" data-total="4"></script>
+<div class="app">
+  <div class="noren" aria-hidden="true"><span>팥</span><span>의</span><span>인</span><span>술</span><span>· 影</span></div>
+  <div class="sub"><span>카게야마 학원 2학년 · <b>벚꽃 화과자 경연</b></span><span id="phase">입학 2년 차 봄</span></div>
+  <div class="layout">
+    <main class="stage" id="stage" aria-live="polite"></main>
+    <aside class="aside">
+      <section class="box">
+        <h3>점수판</h3>
+        <div class="score" id="score"></div>
+      </section>
+      <section class="box">
+        <h3>시로와의 우정</h3>
+        <div class="friend" id="friend"></div>
+        <div class="fnote" id="fnote"></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  let S = fresh();
+  function fresh() { return { scene: 'title', f: 0, r: [null, null, null], fl: {} }; }
+  const n = t => ({ k: 'n', t }), s = (w, t) => ({ k: 's', w, t }), m = t => ({ k: 'm', t });
+  const FR = d => { S.f = Math.max(0, Math.min(5, S.f + d)); };
+
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const whoCls = w => w === '시로' ? 'w-s' : w === '아즈키' ? 'w-a' : w === '모치즈키 선생' ? 'w-t' : '';
+  function line(it, i) {
+    const st = reduce ? '' : ` style="animation-delay:${Math.min(i, 10) * 90}ms"`;
+    if (it.k === 's') return `<div class="say fade"${st}><span class="who ${whoCls(it.w)}">${esc(it.w)}</span><p>${esc(it.t)}</p></div>`;
+    if (it.k === 'm') return `<div class="memo fade"${st}>${esc(it.t)}</div>`;
+    return `<p class="fade"${st}>${esc(it.t)}</p>`;
+  }
+  let BTN = [], loop = null, keyH = null;
+  function stopGame() { if (loop) cancelAnimationFrame(loop); loop = null; keyH = null; }
+  function scene(o) {
+    stopGame();
+    if (o.id) S.scene = o.id;
+    SG.save({ S });
+    $('phase').textContent = o.phase || $('phase').textContent;
+    BTN = o.btns || [];
+    stage.innerHTML = (o.place ? `<div class="place">${esc(o.place)}</div>` : '') + `<h2 class="title">${esc(o.title)}</h2>` +
+      `<div class="story">${(o.lines || []).map(line).join('')}</div>` + (o.html || '') +
+      `<div class="btns">${BTN.map((b, i) => `<button class="b ${b.main ? 'main' : ''}" data-b="${i}"><span>${esc(b.t)}</span><span class="t">${esc(b.tag || '')}</span></button>`).join('')}</div>`;
+    side();
+    if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  }
+  stage.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b && BTN[+b.dataset.b]) BTN[+b.dataset.b].fn(); });
+  document.addEventListener('keydown', e => { if (keyH && !e.altKey && !e.ctrlKey && !e.metaKey) keyH(e); });
+
+  function side() {
+    const nm = ['1R 팥 앙금', '2R 삼색 당고', '3R 도라야끼'];
+    const tot = S.r.reduce((a, v) => a + (v || 0), 0);
+    $('score').innerHTML = nm.map((x, i) => `<span>${x}</span><span>${S.r[i] == null ? '–' : S.r[i] + ' / 9'}</span>`).join('') + `<span class="tot">합계</span><span class="tot">${tot} / 27</span>`;
+    $('friend').innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="${i < S.f ? 'on' : ''}"></i>`).join('');
+    $('fnote').textContent = S.f >= 3 ? '시로가 마지막 라운드에서 팬 하나를 맡아 준다.' : S.f >= 2 ? '시로가 당고 순서를 옆에서 한 번 더 읊어 준다.' : '아직은 서로 등만 보고 있다.';
+  }
+
+  // ---------- 이야기 ----------
+  function title() {
+    S = fresh();
+    SG.clear();
+    BTN = [{ fn: prologue }];
+    $('phase').textContent = '입학 2년 차 봄';
+    stage.innerHTML = `<div class="hero">
+      <div class="eb">화과자 경연 시나리오 게임 · 미니게임 세 판</div>
+      <h1>팥의 인술</h1>
+      <div class="trio" aria-hidden="true"><i style="background:#F5B3C2"></i><i style="background:#FBF7EE"></i><i style="background:#9CC27A"></i></div>
+      <p>산속 지도에 없는 학교, 카게야마 학원은 닌자를 길러 낸다. 닌자의 일곱 가지 변장 가운데 하나가 상인이라서, 2학년은 봄마다 화과자 경연을 치른다. 당신은 수리검 꼴찌 아즈키. 할머니가 역 앞에서 도라야끼 노점을 한다. 올해 짝은 학년 1등, 무뚝뚝한 시로다.</p>
+      <div class="kw"><span>팥</span><span>당고</span><span>도라야끼</span><span>닌자</span><span>학교</span><span>경연</span><span>우정</span></div>
+      <p style="color:var(--muted);font-size:14px">세 라운드 모두 직접 손을 쓰는 미니게임입니다. 라운드 사이 이야기에서 시로와 어떻게 지내는지에 따라 시로가 경연을 도와줍니다. 키보드로도 할 수 있습니다.</p>
+      <div class="btns" style="margin-top:4px"><button class="b main" data-b="0"><span>입학식 강당으로</span><span class="t">4월</span></button></div>
+    </div>`;
+    side();
+  }
+
+  function prologue() {
+    scene({ id: 'prologue', phase: '경연 일주일 전', place: '카게야마 학원 · 대강당', title: '짝 발표', lines: [
+      s('모치즈키 선생', '올해 벚꽃 경연은 2인 1조다. 1라운드 팥 앙금, 2라운드 삼색 당고, 3라운드 도라야끼. 손님 혀를 속일 수 있어야 진짜 과자 장수다. 진짜 과자 장수가 될 수 있어야 진짜 닌자고.'),
+      s('모치즈키 선생', '짝은 성적순으로 묶었다. 1등과 꼴찌, 2등과 뒤에서 둘째.'),
+      n('강당 맨 앞줄에서 하얀 머리띠를 한 학생이 돌아본다. 시로. 손이 학원에서 제일 빠르다. 마을의 오래된 화과자점 시로앙도가 시로네 집이다.'),
+      s('시로', '발목만 잡지 마.')
+    ], btns: [
+      { t: '"우리 할머니 팥은 마을에서 제일이야. 나도 그 팥 먹고 컸어."', fn: () => { FR(1); pro2('...그럼 증명해 봐.'); } },
+      { t: '"...응. 노력할게."', fn: () => pro2('시로는 대답 없이 돌아선다.') },
+      { t: '"너야말로 앙금 태우지 마."', fn: () => { S.fl.spark = true; pro2('시로의 입꼬리가 아주 조금 올라간다. "재밌네."'); } }
+    ] });
+  }
+  function pro2(r) {
+    S.a = r;
+    scene({ id: 'pro2', place: '카게야마 학원 · 대강당', title: '짝 발표', lines: [
+      r.startsWith('...') ? s('시로', r) : n(r),
+      n('일주일 뒤, 경연 날. 학원 마당에 조리대 열 개가 늘어선다. 마을 사람들이 손님 역할로 초대됐다. 할머니도 맨 앞줄에 앉아 손을 흔든다.')
+    ], btns: [{ t: '1라운드 시작', main: true, tag: '팥 앙금', fn: r1Intro }] });
+  }
+
+  // ---------- 1라운드: 팥 ----------
+  const POT = [
+    { nm: '팥 삶기', hint: '팥알이 터지지 않을 만큼. 손가락으로 누르면 으깨질 때 불을 끈다.', z: [.52, .7], sp: .55 },
+    { nm: '설탕 넣기', hint: '설탕은 세 번에 나눠서. 두 번째 설탕이 녹아드는 순간.', z: [.27, .42], sp: .75 },
+    { nm: '졸이기', hint: '주걱으로 바닥에 그은 길이 천천히 닫힐 때. 짧은 순간이다.', z: [.72, .82], sp: 1.0 }
+  ];
+  function r1Intro() {
+    scene({ id: 'r1', phase: '1라운드', place: '경연 · 1라운드', title: '팥 앙금', lines: [
+      n('팥 앙금은 불 조절이 전부다. 삶고, 설탕을 넣고, 졸인다. 할머니는 늘 "팥은 귀로 삶는다"고 했다. 끓는 소리가 바뀌는 순간을 들으라고.'),
+      m('냄비 바늘이 초록 칸에 들어왔을 때 [불 끄기]를 누른다. 스페이스바도 된다.\n초록 칸 한가운데일수록 점수가 높다. 세 단계, 단계마다 0~3점.')
+    ], btns: [{ t: '냄비 앞에 선다', main: true, fn: () => potGame(0, []) }] });
+  }
+  function potGame(step, pts) {
+    if (step >= POT.length) return r1Done(pts.reduce((a, b) => a + b, 0));
+    const P = POT[step];
+    scene({ id: 'r1', place: `경연 · 1라운드 · ${step + 1}/3`, title: P.nm, lines: [n(P.hint)], html: `
+      <div class="game">
+        <div class="steps">${POT.map((x, i) => `<span class="${i === step ? 'on' : i < step ? 'done' : ''}">${x.nm}${i < step ? ' ' + pts[i] + '점' : ''}</span>`).join('')}</div>
+        <div class="pot">
+          <div class="gauge"><div class="zone" style="left:${P.z[0] * 100}%;width:${(P.z[1] - P.z[0]) * 100}%"></div><div class="needle" id="needle"></div></div>
+          <div class="gauge-l"><span>덜 됨</span><span>지나침</span></div>
+        </div>
+        <button class="big" id="stop">불 끄기</button>
+        <div class="result" id="res" aria-live="assertive"></div>
+      </div>` });
+    let p = 0, dir = 1, last = performance.now(), done = false;
+    const needle = $('needle');
+    const sp = P.sp * (reduce ? .6 : 1);
+    function tick(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      p += dir * sp * dt;
+      if (p >= 1) { p = 1; dir = -1; } if (p <= 0) { p = 0; dir = 1; }
+      needle.style.left = (p * 100) + '%';
+      loop = requestAnimationFrame(tick);
+    }
+    loop = requestAnimationFrame(tick);
+    const stop = () => {
+      if (done) return; done = true;
+      cancelAnimationFrame(loop); loop = null;
+      const [a, b] = P.z, c = (a + b) / 2, w = b - a;
+      let sc = 0, msg;
+      if (p >= a && p <= b) { sc = Math.abs(p - c) <= w / 4 ? 3 : 2; msg = sc === 3 ? '딱 좋다. 할머니가 고개를 끄덕인다.' : '좋다. 조금만 더 정확했으면.'; }
+      else if (p >= a - .07 && p <= b + .07) { sc = 1; msg = p < a ? '조금 일렀다. 덜 익은 냄새.' : '조금 늦었다. 바닥이 눌었다.'; }
+      else { msg = p < a ? '너무 일렀다. 팥이 딱딱하다.' : '너무 늦었다. 탄내가 난다.'; }
+      const r = $('res'); r.textContent = `${sc}점 · ${msg}`; r.className = 'result ' + (sc >= 2 ? 'good' : 'bad');
+      $('stop').disabled = true;
+      keyH = null;
+      setTimeout(() => potGame(step + 1, pts.concat(sc)), 1300);
+    };
+    $('stop').onclick = stop;
+    keyH = e => { if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); stop(); } };
+  }
+  function r1Done(sc) {
+    S.r[0] = sc;
+    let L;
+    if (sc >= 7) { FR(1); L = [n('시로가 숟가락으로 앙금을 떠 맛본다. 한참 말이 없다.'), s('시로', '...할머니 팥, 진짜네.')]; }
+    else if (sc >= 4) L = [n('시로가 앙금을 맛보고 짧게 말한다.'), s('시로', '그럭저럭. 당고에서 만회해.')];
+    else L = [n('앙금이 조금 거칠다. 시로가 맛을 보고 잠시 멈춘다.'), s('시로', '괜찮아. 거친 앙금은 당고 소로 쓰면 티 안 나.'), n('의외로 다정한 말이다.')];
+    scene({ id: 'r1done', place: '경연 · 1라운드 결과', title: `팥 앙금 ${sc}점`, lines: L, btns: [{ t: '그날 밤', main: true, fn: night }] });
+  }
+
+  // ---------- 밤 ----------
+  function night() {
+    scene({ id: 'night', phase: '경연 첫날 밤', place: '학원 조리실 · 자정', title: '그림자 걸음', lines: [
+      n('잠이 오지 않는다. 당신은 연습 삼아 그림자 걸음으로 조리실에 숨어든다. 발소리 없이, 마룻바닥 이음새만 밟는다. 수리검은 꼴찌여도 이건 꽤 한다.'),
+      n('조리실에 불이 켜져 있다. 시로가 혼자 당고를 빚고 있다. 손이 무섭게 빠르다. 그런데 어깨가 떨린다.'),
+      n('작업대 위에 편지가 한 장 놓여 있다. "시로앙도 폐업 안내. 5월 말일."')
+    ], btns: [
+      { t: '일부러 기척을 내고 들어간다. "같이 연습해도 돼?"', fn: () => { FR(2); S.fl.practice = true; night2(true); } },
+      { t: '"그 편지, 경연에서 이기면 해결돼?"', fn: () => { FR(1); night2(false); } },
+      { t: '그림자 걸음으로 조용히 기숙사에 돌아간다', fn: () => scene({ id: 'night3', place: '기숙사 · 새벽', title: '그림자 걸음', lines: [n('침대에 누워도 그 떨리던 어깨가 눈앞에 남는다. 당신은 아무것도 못 본 사람처럼 아침을 맞는다.')], btns: [{ t: '2라운드', main: true, tag: '삼색 당고', fn: r2Intro }] }) }
+    ] });
+  }
+  function night2(prac) {
+    S.a = prac;
+    scene({ id: 'night2', place: '학원 조리실 · 자정', title: '그림자 걸음', lines: [
+      n('시로가 놀라서 돌아본다. 눈가가 빨갛다. 잠깐 화를 낼 것 같더니 한숨을 쉰다.'),
+      s('시로', '우리 가게, 이번 달까지야. 역 앞에 프랜차이즈 생기고 손님이 반으로 줄었어. 아빠는 이제 팥 안 삶아.'),
+      s('시로', '우승해도 가게는 못 살려. 상금도 얼마 안 되고. 그냥... 아빠한테 보여 주고 싶어. 우리 집 팥은 아직 안 졌다고.'),
+      ...(prac ? [
+        n('둘은 새벽 두 시까지 당고를 빚는다. 시로는 경단 크기를 손가락 두 마디로 맞추는 법을 알려 주고, 당신은 할머니 식으로 반죽에 두부를 조금 섞는 법을 알려 준다.'),
+        s('시로', '분홍, 하양, 초록. 봄 벚꽃, 남은 눈, 올라오는 쑥. 순서를 노래처럼 외우면 안 틀려.')
+      ] : [n('시로는 편지를 접어 앞치마 주머니에 넣는다. "내일 당고, 틀리지 마."')])
+    ], btns: [{ t: '2라운드', main: true, tag: '삼색 당고', fn: r2Intro }] });
+  }
+
+  // ---------- 2라운드: 당고 ----------
+  const COL = ['p', 'w', 'g'], CNM = { p: '분홍', w: '하양', g: '초록' };
+  function r2Intro() {
+    const help = S.f >= 2;
+    scene({ id: 'r2', phase: '2라운드', place: '경연 · 2라운드', title: '삼색 당고', lines: [
+      n('벚꽃 구경에 들고 가는 삼색 당고. 분홍, 하양, 초록. 오늘은 순서가 문제다. 모치즈키 선생이 꼬치 순서를 한 번 보여 주고, 그대로 꿰어야 한다. 닌자의 기억술 시험을 겸한다.'),
+      m(`당고가 빛나는 순서를 기억했다가 같은 순서로 누른다. 키보드 1·2·3도 된다.\n꼬치는 세 개. 3알, 4알, 5알. 하나 성공할 때마다 3점.${help ? '\n시로가 옆에서 한 번 더 보여 달라고 선생님께 부탁해 준다. 꼬치마다 [다시 보기] 1회.' : ''}`)
+    ], btns: [{ t: '꼬치를 든다', main: true, fn: () => dango(0, 0) }] });
+  }
+  function dango(lv, pts) {
+    const lens = [3, 4, 5];
+    if (lv >= 3) return r2Done(pts);
+    const seq = Array.from({ length: lens[lv] }, () => COL[Math.floor(Math.random() * 3)]);
+    const help = S.f >= 2;
+    scene({ id: 'r2', place: `경연 · 2라운드 · 꼬치 ${lv + 1}/3`, title: `${lens[lv]}알 꼬치`, lines: [n('잘 봐라.')], html: `
+      <div class="game">
+        <div class="dangos">${COL.map((c, i) => `<button class="dg ${c}" data-c="${c}" disabled>${i + 1}<br>${CNM[c]}</button>`).join('')}</div>
+        <div class="skewer" id="sk"></div>
+        ${help ? '<button class="b" id="again" disabled style="max-width:220px"><span>시로: "한 번 더요!"</span><span class="t">다시 보기</span></button>' : ''}
+        <div class="result" id="res" aria-live="assertive"></div>
+      </div>` });
+    const btns = [...stage.querySelectorAll('.dg')];
+    let input = [], accepting = false, usedAgain = false, timers = [];
+    const setEnabled = v => { btns.forEach(b => { b.disabled = !v; }); accepting = v; };
+    function play() {
+      setEnabled(false);
+      const step = reduce ? 750 : 620;
+      seq.forEach((c, i) => {
+        timers.push(setTimeout(() => { const b = btns[COL.indexOf(c)]; b.classList.add('lit'); timers.push(setTimeout(() => b.classList.remove('lit'), step * .6)); }, 500 + i * step));
+      });
+      timers.push(setTimeout(() => { setEnabled(true); stage.querySelector('.story p').textContent = '이제 꿰어라.'; const a = $('again'); if (a && !usedAgain) a.disabled = false; }, 500 + seq.length * step));
+    }
+    function press(c) {
+      if (!accepting) return;
+      input.push(c);
+      $('sk').innerHTML = input.map(x => `<i class="${x}"></i>`).join('');
+      const i = input.length - 1;
+      if (input[i] !== seq[i]) {
+        setEnabled(false); const a = $('again'); if (a) a.disabled = true;
+        const r = $('res'); r.textContent = `틀렸다. 정답은 ${seq.map(x => CNM[x]).join(' · ')}`; r.className = 'result bad';
+        keyH = null; setTimeout(() => dango(lv + 1, pts), 1700); return;
+      }
+      if (input.length === seq.length) {
+        setEnabled(false); const a = $('again'); if (a) a.disabled = true;
+        const r = $('res'); r.textContent = '+3점 · 꼬치 완성!'; r.className = 'result good';
+        keyH = null; setTimeout(() => dango(lv + 1, pts + 3), 1100);
+      }
+    }
+    btns.forEach(b => { b.onclick = () => press(b.dataset.c); });
+    const ag = $('again');
+    if (ag) ag.onclick = () => { if (usedAgain) return; usedAgain = true; ag.disabled = true; input = []; $('sk').innerHTML = ''; stage.querySelector('.story p').textContent = '시로가 한 번 더 보여 달라고 했다. 잘 봐라.'; play(); };
+    keyH = e => { const k = { '1': 'p', '2': 'w', '3': 'g' }[e.key]; if (k) press(k); };
+    const origStop = stopGame;
+    play();
+    // 장면이 바뀌면 남은 타이머 정리
+    const cleanup = () => timers.forEach(clearTimeout);
+    stage.addEventListener('click', function once(e) { if (e.target.closest('[data-b]')) { cleanup(); stage.removeEventListener('click', once); } });
+  }
+  function r2Done(sc) {
+    S.r[1] = sc;
+    scene({ id: 'r2done', place: '경연 · 2라운드 결과', title: `삼색 당고 ${sc}점`, lines: [
+      sc >= 6 ? n('꼬치 위의 당고가 봄 같다. 손님 자리의 할머니가 박수를 친다.') : n('색 순서가 몇 군데 어긋났다. 그래도 맛은 좋다고 마을 아이가 말한다.'),
+      n('3라운드 준비 시간. 당신 조리대의 설탕 단지 뚜껑이 미묘하게 비뚤어져 있다. 옆 조리대의 카라스 형제가 슬쩍 시선을 피한다.')
+    ], btns: [
+      { t: '손끝에 찍어 맛을 본다. 닌자 수업 첫 줄은 "의심하라"', fn: () => salt(true) },
+      { t: '시간이 없다. 그냥 쓴다', fn: () => salt(false) }
+    ] });
+  }
+  function salt(tasted) {
+    S.a = tasted;
+    let L, b;
+    if (tasted) {
+      S.fl.detected = true;
+      L = [n('짜다. 소금이다. 누군가 바꿔치기했다.')];
+      b = [
+        { t: '모치즈키 선생에게 알린다', fn: () => { S.fl.reported = true; r3Intro([n('모치즈키 선생이 카라스 형제 조리대의 소금 봉투를 찾아낸다. "변장술은 손님을 속이는 거지 동료를 속이는 게 아니다." 카라스 형제 실격.')]); } },
+        { t: '조용히 예비 설탕으로 바꾸고 넘어간다', fn: () => r3Intro([n('당신은 예비 설탕을 꺼낸다. 카라스 형제는 당신이 눈치챈 걸 모른다.')]) }
+      ];
+    } else if (S.f >= 2) {
+      S.fl.detected = true;
+      L = [n('반죽에 설탕을 붓기 직전, 시로가 당신 손목을 잡는다.'), s('시로', '잠깐. 냄새가 달라. 이거 소금이야.'), n('시로가 예비 설탕을 내민다. 당신이 고맙다고 하자 시로는 귀만 빨개진다.')];
+      b = [{ t: '3라운드로', main: true, fn: () => r3Intro([]) }];
+    } else {
+      S.fl.salted = true;
+      L = [n('설탕을 붓고 반죽을 젓는다. 뭔가 이상하다는 느낌은, 이미 늦었을 때 든다.')];
+      b = [{ t: '3라운드로', main: true, fn: () => r3Intro([]) }];
+    }
+    scene({ id: 'salt', place: '경연 · 3라운드 준비', title: '설탕 단지', lines: L, btns: b });
+  }
+
+  // ---------- 3라운드: 도라야끼 ----------
+  function r3Intro(pre) {
+    const coop = S.f >= 3;
+    scene({ id: 'r3', phase: '3라운드', place: '경연 · 3라운드', title: '도라야끼', lines: [
+      ...pre,
+      n('마지막은 도라야끼. 징을 닮아서 붙은 이름이다. 둥근 카스텔라 반죽 두 장 사이에 팥 앙금.'),
+      coop ? s('시로', '팬 두 개. 오른쪽은 내가 볼게. 넌 왼쪽만 봐. ...같이 굽자.') : s('시로', '...네가 알아서 해. 난 앙금 바를게.'),
+      m(`반죽이 금빛 칸(초록)에 들어왔을 때 [뒤집기]. 한 팬에 두 번, 앞면과 뒷면.\n금빛 칸이면 2점, 근처면 1점, 끝까지 두면 탄다.\n키보드 1은 왼쪽 팬, 2는 오른쪽 팬.${coop ? '\n오른쪽 팬은 시로가 맡는다.' : ''}${S.fl.salted ? '\n반죽에 소금이 들어갔다. 3점 감점.' : ''}`)
+    ], btns: [{ t: '불을 켠다', main: true, fn: pans }] });
+  }
+  function pans() {
+    const coop = S.f >= 3;
+    scene({ id: 'r3', place: '경연 · 3라운드', title: '도라야끼 굽기', lines: [], html: `
+      <div class="game">
+        <div class="pans">
+          ${[0, 1].map(i => `<div class="pan"><div class="lbl">${i === 0 ? '왼쪽 팬 · 아즈키' : '오른쪽 팬 · ' + (coop ? '시로' : '아즈키')}</div>
+            <div class="cake" id="cake${i}"></div><div class="lbl" id="side${i}">앞면</div>
+            <div class="bar"><div class="z"></div><div class="f" id="fill${i}"></div></div>
+            <button class="flip" id="flip${i}" ${coop && i === 1 ? 'disabled' : ''}>${coop && i === 1 ? '시로가 굽는 중' : '뒤집기 (' + (i + 1) + ')'}</button></div>`).join('')}
+        </div>
+        <div class="result" id="res" aria-live="assertive"></div>
+      </div>` });
+    const speed = [.2, .27].map(v => v * (reduce ? .7 : 1));
+    const st = [0, 1].map(i => ({ p: 0, side: 0, done: false, pts: [] }));
+    let last = performance.now();
+    const cakeColor = p => p < .62 ? `hsl(42, 70%, ${92 - p * 30}%)` : p < .8 ? `hsl(34, 75%, ${70 - (p - .62) * 60}%)` : `hsl(22, 55%, ${60 - (p - .8) * 160}%)`;
+    function scoreOf(p) { return p >= .62 && p <= .8 ? 2 : (p >= .5 && p < .62) || (p > .8 && p < .95) ? 1 : 0; }
+    function flip(i, auto) {
+      const P = st[i]; if (P.done) return;
+      const sc = auto === 'perfect' ? 2 : scoreOf(P.p);
+      P.pts.push(sc);
+      const r = $('res'); r.textContent = `${i === 0 ? '왼쪽' : '오른쪽'} ${P.side === 0 ? '앞면' : '뒷면'}: ${sc === 2 ? '금빛!' : sc === 1 ? '나쁘지 않다' : P.p >= 1 ? '탔다…' : '덜 익었다'} (+${sc})`; r.className = 'result ' + (sc === 2 ? 'good' : sc === 0 ? 'bad' : '');
+      if (P.side === 0) { P.side = 1; P.p = 0; $('side' + i).textContent = '뒷면'; }
+      else { P.done = true; $('flip' + i).disabled = true; $('side' + i).textContent = '완성'; }
+      if (st.every(x => x.done)) {
+        cancelAnimationFrame(loop); loop = null; keyH = null;
+        const all = st[0].pts.concat(st[1].pts);
+        let sc2 = all.reduce((a, b) => a + b, 0) + (all.every(x => x >= 1) ? 1 : 0);
+        if (S.fl.salted) sc2 = Math.max(0, sc2 - 3);
+        setTimeout(() => r3Done(sc2), 1200);
+      }
+    }
+    function tick(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      st.forEach((P, i) => {
+        if (P.done) return;
+        P.p += speed[i] * dt;
+        if (coop && i === 1 && P.p >= .71) { flip(1, 'perfect'); return; }
+        if (P.p >= 1) { P.p = 1; flip(i); return; }
+        $('fill' + i).style.width = (P.p * 100) + '%';
+        $('cake' + i).style.background = cakeColor(P.p);
+      });
+      if (loop !== null) loop = requestAnimationFrame(tick);
+    }
+    loop = requestAnimationFrame(tick);
+    $('flip0').onclick = () => flip(0);
+    if (!coop) $('flip1').onclick = () => flip(1);
+    keyH = e => { if (e.key === '1') flip(0); if (e.key === '2' && !coop) flip(1); };
+  }
+  function r3Done(sc) {
+    S.r[2] = sc;
+    scene({ id: 'r3done', place: '경연 · 3라운드 결과', title: `도라야끼 ${sc}점`, lines: [
+      S.f >= 3 ? n('두 사람이 구운 반죽 사이에 앙금을 바른다. 시로가 한 장, 당신이 한 장. 모양이 조금 다른데 맞물리니까 꼭 맞는다.') : n('당신은 두 팬을 오가며 굽는다. 시로는 말없이 앙금을 바른다. 손은 빠른데 서로 눈이 마주치지 않는다.'),
+      n('모치즈키 선생이 심사표를 걷는다. 마당이 조용해진다.')
+    ], btns: [{ t: '결과 발표', main: true, fn: ending }] });
+  }
+
+  // ---------- 엔딩 ----------
+  function ending() {
+    S.scene = 'end';
+    const tot = S.r.reduce((a, b) => a + (b || 0), 0);
+    const rivals = [['카라스 형제', 19, !!S.fl.reported], ['하나비 조', 17, false], ['미즈키 조', 15, false]];
+    const best = Math.max(...rivals.filter(r => !r[2]).map(r => r[1]));
+    const win = tot > best;
+    const F = S.f >= 3;
+    let E;
+    if (win && F) E = ['ENDING · 두 장 사이', '도라야끼는 두 장이 있어야 한다', [
+      s('모치즈키 선생', '우승, 시로와 아즈키 조.'),
+      n('시로가 당신을 본다. 그리고 처음으로 소리 내서 웃는다.'),
+      n('그날 저녁, 시로의 아버지가 마당 구석에서 우승한 도라야끼를 한 입 먹는다. 오래 씹는다. 다음 날 아침, 시로앙도 굴뚝에서 팥 삶는 냄새가 난다.'),
+      n('가게는 5월에 닫지 않았다. 주말마다 역 앞 할머니 노점과 시로앙도가 도라야끼를 반씩 나눠 판다. 한 장은 시로네 반죽, 한 장은 할머니 반죽. 손님들은 그게 제일 맛있다고 한다.')
+    ]];
+    else if (win) E = ['ENDING · 혼자 받은 상장', '1등, 그리고 빈자리', [
+      s('모치즈키 선생', '우승, 시로와 아즈키 조.'),
+      n('박수가 쏟아진다. 시로는 상장을 당신에게 넘기고 고개만 숙인다.'),
+      n('5월 말, 시로앙도는 문을 닫았다. 시로는 2학기에 다른 학원으로 옮긴다는 소식만 남겼다.'),
+      n('당신의 책상 서랍에는 상장이 있다. 공동 수상인데 이름 하나만 또렷하게 기억나는 상장.')
+    ]];
+    else if (F) E = ['ENDING · 축제의 노점', '지고 나서 같이 먹은 도라야끼', [
+      s('모치즈키 선생', `우승은 ${rivals.find(r => !r[2] && r[1] === best)[0]}.`),
+      n('시로가 어깨를 으쓱한다. "졌네." 그런데 별로 분해 보이지 않는다.'),
+      n('그 주말, 마을 벚꽃 축제에 노점 하나가 생긴다. 간판에는 서툰 붓글씨로 "시로앙도 × 아즈키". 경연에서 쓰다 남은 앙금으로 구운 도라야끼는 오후 세 시에 다 팔린다.'),
+      n('시로의 아버지가 노점 앞에 줄을 선다. 시로는 아버지 몫을 제일 잘 구워진 걸로 고른다.')
+    ]];
+    else E = ['ENDING · 다시 삶는 팥', '팥은 다시 삶으면 된다', [
+      s('모치즈키 선생', `우승은 ${rivals.find(r => !r[2] && r[1] === best)[0]}.`),
+      n('시로는 조리대를 정리하고 먼저 떠난다. 인사도 없이.'),
+      n('할머니가 노점으로 돌아가는 길에 당신 어깨를 두드린다. "팥은 덜 익으면 다시 삶으면 돼. 사람도 그래."'),
+      n('다음 날 아침, 당신은 시로네 가게 앞에 도라야끼 두 개를 두고 온다. 쪽지 한 장과 함께. "내년엔 같이 굽자."')
+    ]];
+    const rows = rivals.map(r => ({ nm: r[0], sc: r[1], out: r[2] })).concat([{ nm: '시로 · 아즈키', sc: tot, me: true }]).sort((a, b) => (a.out - b.out) || (b.sc - a.sc));
+    SG.end(E[0].split(' · ')[1], E[0].split(' · ')[1]);
+    BTN = [{ fn: title }];
+    stage.innerHTML = `<div class="end-card"><span class="lbl">${E[0]}</span><h2>${esc(E[1])}</h2></div>
+      <table class="board"><tbody>${rows.map(r => `<tr class="${r.me ? 'me' : ''} ${r.out ? 'out' : ''}"><td>${esc(r.nm)}${r.out ? ' (실격)' : ''}</td><td>${r.sc}</td></tr>`).join('')}</tbody></table>
+      <div class="story" style="margin-top:18px">${E[2].map(line).join('')}</div>
+      <div class="btns"><button class="b" data-b="0"><span>처음부터 다시</span><span class="t">4월</span></button></div>`;
+    $('phase').textContent = '경연 이후';
+    side();
+    if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  const RES = { prologue, pro2: () => pro2(String(S.a)), r1: r1Intro, r1done: night, night, night2: () => night2(!!S.a), night3: r2Intro, r2: r2Intro, r2done: () => r2Done(S.r[1] || 0), salt: () => salt(!!S.a), r3: r3Intro.bind(null, []), r3done: ending, end: ending };
+  function boot(d) { if (d && d.S && RES[d.S.scene]) { S = d.S; RES[S.scene](); } else title(); }
+  SG.bar();
+  try { boot(SG.load() || {}); } catch (e) { SG.clear(); S = fresh(); boot({}); }
+})();
+</script>
+</body>
+</html>

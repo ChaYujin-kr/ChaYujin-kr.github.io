@@ -1,0 +1,40 @@
+---
+# 스토리 게임 목록. 게임 정보는 _data/games.yml, 게임 페이지는 games/<slug>/index.html.
+# 어디까지 했는지는 이 브라우저에만 저장된 기록을 읽어 표시한다 → assets/js/story-save.js
+title: 스토리 게임
+icon: fas fa-gamepad
+order: 5
+---
+<p>선택에 따라 결말이 달라지는 짧은 이야기들입니다. 하던 곳과 본 결말은 이 브라우저에 저장되어, 다음에 오면 이어서 할 수 있습니다.</p>
+<div class="series-lib game-lib">
+{%- for g in site.data.games %}
+  {%- assign url = "/games/" | append: g.slug | append: "/" | relative_url %}
+  <section class="game-card" data-game="{{ g.slug }}" data-total="{{ g.endings }}">
+    <h2 class="series-title"><a href="{{ url }}">{{ g.title | escape }}</a></h2>
+    <p class="series-desc">{{ g.description | escape }}</p>
+    <p class="series-meta">결말 {{ g.endings }}개</p>
+    <a class="game-go" href="{{ url }}" aria-label="{{ g.title | escape }} 시작하기">시작하기</a>
+  </section>
+{%- endfor %}
+</div>
+<script src="{{ '/assets/js/story-save.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script>
+  (function () {
+    function paint() {
+      document.querySelectorAll(".game-card").forEach(function (card) {
+        var s;
+        try { s = StorySave.status(StorySave.read(localStorage, card.dataset.game), Number(card.dataset.total)); } catch (e) { return; }
+        var go = card.querySelector(".game-go"), name = card.querySelector(".series-title").textContent;
+        var label = s.playing ? "이어하기" : s.seen ? "다시 하기" : "시작하기";
+        go.textContent = label;
+        go.setAttribute("aria-label", name + " " + label);
+        go.classList.toggle("on", s.playing);
+        card.querySelector(".series-meta").textContent = !s.seen ? "결말 " + s.total + "개"
+          : (s.all ? "모든 결말 완료: " : "본 결말 " + s.seen + "/" + s.total + ": ") + s.ends.join(", ");
+      });
+    }
+    paint();
+    /* 뒤로 가기로 돌아왔을 때도 최신 상태로 */
+    window.addEventListener("pageshow", function (e) { if (e.persisted) paint(); });
+  })();
+</script>

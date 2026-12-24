@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>검은 호가창 · 스토리 게임</title>
+<meta name="description" content="비 오는 취리히, 사흘 안에 2천만 프랑을 5천만으로 만들어야 한다. 아침엔 로비, 낮엔 60초짜리 장, 밤엔 만남이 이어지는 금융 느와르.">
+<link rel="canonical" href="https://chayujin-kr.github.io/games/black-orderbook/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="검은 호가창">
+<meta property="og:description" content="비 오는 취리히, 사흘 안에 2천만 프랑을 5천만으로 만들어야 한다. 아침엔 로비, 낮엔 60초짜리 장, 밤엔 만남이 이어지는 금융 느와르.">
+<meta property="og:url" content="https://chayujin-kr.github.io/games/black-orderbook/">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: Zurich noir. Monochrome rain; Swiss red is the only color and it means danger or loss. Story column left, live trading terminal right (on top of the dock on phones it sits below). */
+:root{
+  --bg:#0D0E10; --panel:#15171A; --panel2:#1C1F23; --ink:#ECE9E3; --muted:#8B9099; --line:#2A2D33;
+  --red:#D52B1E; --gain:#CFE3D6;
+  --f-story:"Noto Serif KR","Batang",serif; --f-ui:"IBM Plex Sans KR",system-ui,sans-serif; --f-num:"Space Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font:14.5px/1.65 var(--f-ui)}
+body::before{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:0;opacity:.07;
+  background:repeating-linear-gradient(105deg,transparent 0 22px,#fff 22px 23px,transparent 23px 61px);animation:rain 1.4s linear infinite}
+button{font:inherit;color:inherit}
+.app{position:relative;z-index:1;max-width:1240px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px}
+
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.title{font:900 30px/1 var(--f-story);letter-spacing:.04em}
+.title small{display:block;font:400 11.5px var(--f-num);color:var(--muted);letter-spacing:.14em;margin-top:6px}
+.kpi{display:grid;gap:2px}
+.kpi span{font-size:11.5px;color:var(--muted)}
+.kpi b{font:700 19px var(--f-num);font-variant-numeric:tabular-nums}
+.kpi b.neg{color:var(--red)}
+.heat{display:grid;gap:4px;min-width:190px;margin-left:auto}
+.heat span{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.heat span b{font:700 12px var(--f-num);color:var(--ink)}
+.bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .6s}
+.heat.hot .bar i{background:var(--red)}
+.heat.hot span b{color:var(--red)}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:18px;min-height:0}
+.left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;min-height:0}
+.story{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:12px;padding:4px 6px 16px 2px}
+@media (min-width:981px){html,body{height:100%}body{display:flex;flex-direction:column}.app{flex:1 1 0;min-height:0;width:100%}}
+@media (max-width:980px){.main{grid-template-columns:minmax(0,1fr)}.story{max-height:52vh}.heat{margin-left:0}}
+
+.p{font:400 16.5px/1.9 var(--f-story);max-width:60ch;animation:rise .5s ease-out}
+.say{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;max-width:64ch;animation:rise .5s ease-out}
+.say b{font:500 12px var(--f-ui);color:var(--muted);text-align:right;padding-top:5px}
+.say span{font:700 16.5px/1.85 var(--f-story)}
+.say.me span{color:var(--muted);font-weight:400;font-style:italic}
+.wire{font:12.5px/1.6 var(--f-num);color:var(--muted);border-left:2px solid var(--line);padding-left:10px;max-width:64ch;white-space:pre-line;animation:rise .5s ease-out}
+.warn{font:700 12px var(--f-num);color:var(--red);animation:rise .5s ease-out}
+.dayline{display:flex;align-items:center;gap:14px;font:700 12px var(--f-num);letter-spacing:.2em;color:var(--muted);margin-top:10px}
+.dayline::before,.dayline::after{content:"";height:1px;flex:1;background:var(--line)}
+
+.dock{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 14px;min-height:72px}
+.ask{font-size:13px;color:var(--muted);margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opt{background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:9px 13px;text-align:left;cursor:pointer;display:grid;gap:2px;transition:border-color .15s}
+.opt:hover{border-color:var(--ink)}
+.opt small{font-size:12px;color:var(--muted)}
+.opt small em{font-style:normal;color:var(--red)}
+.opt[disabled]{opacity:.38;cursor:default}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:3px;padding:10px 18px;font-weight:700;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* terminal */
+.term{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px;display:grid;gap:10px;align-content:start;min-width:0}
+.tk{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-family:var(--f-num)}
+.tk .sym{font-weight:700;letter-spacing:.08em}
+.tk .px{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.tk .chg{font-size:13px}
+.tk .chg.neg{color:var(--red)}
+.tk .clk{margin-left:auto;font-size:13px;color:var(--muted)}
+.tk .clk.live{color:var(--ink)}
+canvas{width:100%;height:210px;display:block;background:var(--bg);border:1px solid var(--line);border-radius:3px}
+.news{font:700 13px var(--f-num);min-height:22px;color:var(--muted)}
+.news.flash{color:var(--bg);background:var(--red);padding:2px 8px;animation:flash .6s ease-out}
+.posrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.posrow div{background:var(--panel2);border-radius:3px;padding:6px 9px;display:grid;min-width:0}
+.posrow span{font-size:11px;color:var(--muted)}
+.posrow b{font:700 13px var(--f-num);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.posrow b.neg{color:var(--red)}
+.tbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tb{background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:10px 4px;font:700 13px var(--f-ui);cursor:pointer}
+.tb.long:hover{border-color:var(--gain)}
+.tb.short:hover,.tb.lev.on{border-color:var(--red);color:var(--red)}
+.tb[disabled]{opacity:.35;cursor:default}
+.hint{font-size:12px;color:var(--muted)}
+.hint b{color:var(--ink);font-family:var(--f-num)}
+
+.cover{max-width:600px;display:grid;gap:14px;align-self:center;margin-top:2vh}
+.cover h1{font:900 52px/1.05 var(--f-story)}
+.cover h1 em{font-style:normal;color:var(--red)}
+.cover .rules{font-size:13.5px;color:var(--muted)}
+.end{max-width:620px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:4px;padding:22px;display:grid;gap:12px;animation:rise .6s ease-out}
+.end .lab{font:700 12px var(--f-num);color:var(--muted);letter-spacing:.14em}
+.end h2{font:900 34px/1.15 var(--f-story)}
+.end .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.end .stats div{background:var(--panel2);padding:8px 10px;display:grid}
+.end .stats span{font-size:11px;color:var(--muted)}
+.end .stats b{font:700 15px var(--f-num)}
+
+@keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes rain{to{transform:translate(-61px,40px)}}
+@keyframes flash{from{opacity:.2}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,body::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script src="/assets/js/story-save.js" data-game="black-orderbook" data-total="8"></script>
+<div class="app">
+  <header class="top">
+    <div class="title">검은 호가창<small>ZÜRICH · NOVEMBER</small></div>
+    <div class="kpi"><span>자산</span><b id="kEq">20.00M CHF</b></div>
+    <div class="kpi"><span>금요일 목표</span><b>50.00M CHF</b></div>
+    <div class="kpi"><span>요일</span><b id="kDay">—</b></div>
+    <div class="heat" id="heat"><span>FINMA 감시 <b id="hNum">0</b></span><div class="bar"><i id="hBar"></i></div></div>
+  </header>
+
+  <div class="main">
+    <section class="left">
+      <div class="story" id="story" aria-live="polite">
+        <div class="cover">
+          <h1>검은 <em>호가창</em></h1>
+          <p class="p">취리히, 11월. 사흘째 비가 그치지 않는다. 마레티 패밀리가 내 계좌에 2천만 프랑을 넣었다. 금요일 장 마감까지 5천만으로 만들라는 조건이었다. 나는 로비스트다. 법이 만들어지기 전에 그 법의 값을 아는 사람이다.</p>
+          <p class="rules">하루는 아침 로비, 60초짜리 장, 밤의 만남으로 이루어집니다. 장이 열리면 오른쪽 터미널에서 직접 사고팝니다. 로비로 얻은 정보로 뉴스 직전에 크게 걸면 돈은 빨리 불어나지만, 감시 수치도 함께 오릅니다. 감시가 100에 닿으면 끝입니다.</p>
+          <div><button class="btn" id="startBtn" type="button">파라데플라츠로 간다</button></div>
+        </div>
+      </div>
+      <div class="dock" id="dock"><p class="ask">시작하세요.</p></div>
+    </section>
+
+    <section class="term" aria-label="거래 터미널">
+      <div class="tk"><span class="sym">HLVB · 헬베티아 바이오</span><span class="clk" id="tClk">장 마감</span></div>
+      <div class="tk"><span class="px" id="tPx">84.00</span><span class="chg" id="tChg">+0.00%</span></div>
+      <canvas id="chart" aria-label="장중 주가 차트"></canvas>
+      <div class="news" id="tNews">장 시작 전</div>
+      <div class="posrow">
+        <div><span>포지션</span><b id="pPos">없음</b></div>
+        <div><span>평가손익</span><b id="pPnl">0</b></div>
+        <div><span>레버리지</span><b id="pLev">1x</b></div>
+      </div>
+      <div class="tbtns">
+        <button class="tb long" id="bLong" type="button" disabled>매수</button>
+        <button class="tb short" id="bShort" type="button" disabled>공매도</button>
+        <button class="tb" id="bClose" type="button" disabled>청산</button>
+        <button class="tb lev" id="bLev" type="button" disabled>1x → 3x</button>
+      </div>
+      <p class="hint" id="tHint">매수: 오를 때 번다. 공매도: 내릴 때 번다. 포지션은 자산 전부(× 레버리지)로 잡힌다. 장이 끝나면 자동 청산된다.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 이어 하기: 고른 값을 저장해 두었다가 다시 넣어 멈춘 곳까지 되짚는다. 되짚는 동안은 기다리지 않는다. */
+const RP=StorySave.replay(SG); let resumedNow=RP.resuming();
+const wait=ms=>RP.resuming()?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+const M=x=>(x/1e6).toFixed(2)+'M CHF';
+const DAYS=['수요일','목요일','금요일'];
+let S;
+function fresh(){return{day:0,cash:20e6,heat:0,P:84,pos:null,lev:1,f:{},session:null};}
+
+/* ---------- HUD ---------- */
+function equity(){ if(!S) return 20e6; const p=S.pos; return S.cash+(p?p.side*p.qty*(S.P-p.entry):0); }
+function renderTop(){
+  const e=equity(); $('#kEq').textContent=M(e); $('#kEq').classList.toggle('neg',e<20e6);
+  $('#kDay').textContent=S.day?DAYS[S.day-1]:'—';
+  $('#hNum').textContent=Math.round(S.heat); $('#hBar').style.width=Math.min(100,S.heat)+'%';
+  $('#heat').classList.toggle('hot',S.heat>=60);
+}
+async function heat(v,why){ S.heat=Math.max(0,S.heat+v); renderTop(); if(v>0) put('warn',`FINMA 감시 +${v}${why?' · '+why:''}`); }
+
+/* ---------- story ---------- */
+function scroll(){const s=$('#story');s.scrollTop=s.scrollHeight;}
+function put(c,h){const d=document.createElement('div');d.className=c;d.innerHTML=h;$('#story').append(d);scroll();return d;}
+const pace=t=>RM?60:Math.min(1600,360+t.length*16);
+async function n(t){await wait(pace(t));put('p',t);}
+async function say(w,t){await wait(pace(t));put('say'+(w==='나'?' me':''),`<b>${w}</b><span>${t}</span>`);}
+async function wire(t){await wait(RM?60:450);put('wire',t);}
+const canPick=(opts,id)=>opts.some(o=>!o.grp&&!o.hide&&!o.off&&o.id===id);
+function ask(opts,prompt){ return RP.step(()=>{live();return askUI(opts,prompt);},v=>canPick(opts,v)); }
+function live(){ resumedNow=false; $('#story').setAttribute('aria-live','polite'); }
+function askUI(opts,prompt){
+  return new Promise(r=>{
+    const dock=$('#dock'); dock.innerHTML=`<p class="ask">${prompt||'어떻게 할까.'}</p>`;
+    const box=document.createElement('div'); box.className='opts'; let done=false;
+    opts.filter(o=>!o.hide).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';
+      b.innerHTML=`<b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}`; if(o.off) b.disabled=true;
+      b.onclick=()=>{if(done)return;done=true;dock.querySelectorAll('button').forEach(x=>x.disabled=true);r(o.id);};box.append(b);});
+    dock.append(box);
+  });
+}
+function busy(t){$('#dock').innerHTML=`<p class="ask">${t||'…'}</p>`;}
+
+/* ---------- chart ---------- */
+const cv=$('#chart'), ctx=cv.getContext('2d');
+let series=[], marks=[];
+function sizeCanvas(){const r=cv.getBoundingClientRect(), d=devicePixelRatio||1; cv.width=Math.max(10,r.width*d); cv.height=Math.max(10,r.height*d); draw();}
+addEventListener('resize',sizeCanvas);
+function draw(){
+  const W=cv.width,H=cv.height,d=devicePixelRatio||1; ctx.clearRect(0,0,W,H);
+  const css=getComputedStyle(document.documentElement);
+  const ink=css.getPropertyValue('--ink').trim(), red=css.getPropertyValue('--red').trim(), line=css.getPropertyValue('--line').trim(), muted=css.getPropertyValue('--muted').trim();
+  ctx.strokeStyle=line; ctx.lineWidth=1;
+  for(let i=1;i<4;i++){const y=H*i/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  if(series.length<2) return;
+  const N=240, lo=Math.min(...series)*0.995, hi=Math.max(...series)*1.005;
+  const X=i=>i/(N-1)*(W-50*d)+4*d, Y=v=>H-6*d-(v-lo)/(hi-lo)*(H-12*d);
+  marks.forEach(m=>{ctx.strokeStyle=red;ctx.setLineDash([3*d,4*d]);ctx.beginPath();ctx.moveTo(X(m),0);ctx.lineTo(X(m),H);ctx.stroke();ctx.setLineDash([]);});
+  if(S&&S.pos){ctx.strokeStyle=S.pos.side>0?css.getPropertyValue('--gain').trim():red;ctx.setLineDash([6*d,4*d]);ctx.beginPath();ctx.moveTo(0,Y(S.pos.entry));ctx.lineTo(W,Y(S.pos.entry));ctx.stroke();ctx.setLineDash([]);}
+  ctx.strokeStyle=ink; ctx.lineWidth=2*d; ctx.beginPath();
+  series.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v))); ctx.stroke();
+  const li=series.length-1; ctx.fillStyle=ink; ctx.beginPath(); ctx.arc(X(li),Y(series[li]),3.5*d,0,7); ctx.fill();
+  ctx.fillStyle=muted; ctx.font=`${11*d}px Space Mono, monospace`; ctx.fillText(hi.toFixed(2),W-46*d,13*d); ctx.fillText(lo.toFixed(2),W-46*d,H-6*d);
+}
+
+/* ---------- trading ---------- */
+function renderTerm(){
+  if(!S) return;
+  const s=S.session, open=s?s.open:S.P;
+  $('#tPx').textContent=S.P.toFixed(2);
+  const ch=(S.P/open-1)*100; $('#tChg').textContent=(ch>=0?'+':'')+ch.toFixed(2)+'%'; $('#tChg').classList.toggle('neg',ch<0);
+  const p=S.pos;
+  $('#pPos').textContent=p?`${p.side>0?'롱':'숏'} ${(p.qty/1000).toFixed(0)}K주 @${p.entry.toFixed(2)}`:'없음';
+  const pnl=p?p.side*p.qty*(S.P-p.entry):0; $('#pPnl').textContent=(pnl>=0?'+':'')+(pnl/1e6).toFixed(2)+'M'; $('#pPnl').classList.toggle('neg',pnl<0);
+  $('#pLev').textContent=S.lev+'x'; $('#bLev').textContent=S.lev===1?'1x → 3x':'3x → 1x'; $('#bLev').classList.toggle('on',S.lev===3);
+  const live=!!(s&&s.live);
+  $('#bLong').disabled=!live||!!p; $('#bShort').disabled=!live||!!p; $('#bClose').disabled=!live||!p; $('#bLev').disabled=!live||!!p;
+  renderTop();
+}
+function openPos(side){
+  const s=S.session; if(!s||!s.live||S.pos) return;
+  const qty=Math.floor(equity()*S.lev/S.P);
+  S.pos={side,qty,entry:S.P,t:s.t,lev:S.lev};
+  S.heat+=2+(S.lev===3?4:0); renderTerm(); draw();
+}
+function closePos(){
+  if(!S.pos) return; const p=S.pos; S.cash+=p.side*p.qty*(S.P-p.entry); S.pos=null; renderTerm(); draw();
+}
+$('#bLong').onclick=()=>openPos(1);
+$('#bShort').onclick=()=>openPos(-1);
+$('#bClose').onclick=closePos;
+$('#bLev').onclick=()=>{S.lev=S.lev===1?3:1;renderTerm();};
+addEventListener('keydown',e=>{ if(!S||!S.session||!S.session.live) return; if(e.key==='b'||e.key==='B')openPos(1); if(e.key==='s'||e.key==='S')openPos(-1); if(e.key==='c'||e.key==='C')closePos(); });
+const randn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+
+/* 결과가 갈리는 운도 저장해서, 새로고침으로 다시 뽑을 수 없게 한다. */
+const luck=p=>RP.sync(()=>Math.random()<p,v=>typeof v==='boolean');
+/* 장이 끝난 결과만 저장한다. 장중에 나가면 그날 장은 처음부터 다시 열린다. */
+async function session(cfg){
+  let played=false;
+  const r=await RP.step(async()=>{
+    if(resumedNow){ live(); await askUI([{id:'go',t:'장을 연다',s:'60초 동안 진행된다'}],'지난번에 이어서. 장이 곧 열린다.'); }
+    played=true; const warn=await trade(cfg);
+    return {P:S.P,cash:S.cash,heat:S.heat,lev:S.lev,warn};
+  },v=>['P','cash','heat','lev'].every(k=>Number.isFinite(v[k])));
+  if(played) return;
+  S.P=r.P; S.cash=r.cash; S.heat=r.heat; S.lev=r.lev; if(r.warn) put('warn',WARN(+r.warn)); renderTerm();
+}
+const WARN=v=>'FINMA 이상거래 탐지: 보도 직전 진입 기록 · 감시 +'+v;
+function trade(cfg){
+  return new Promise(resolve=>{
+    series=[S.P]; marks=[]; const s={open:S.P,t:0,live:true,pending:0,pendingTicks:0,flagged:false}; S.session=s;
+    $('#tNews').textContent='장 시작'; $('#tNews').className='news';
+    $('#tClk').classList.add('live');
+    busy(cfg.hint||'장이 열렸다. 오른쪽 터미널에서 거래하세요. (단축키 B 매수 · S 공매도 · C 청산)');
+    if(innerWidth<=980) $('.term').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+    renderTerm(); sizeCanvas();
+    let tick=0;
+    const iv=setInterval(()=>{
+      tick++; s.t=tick/4;
+      for(const ev of cfg.news){
+        if(Math.abs(s.t-ev.t)<0.01){
+          s.pending+=ev.jump; s.pendingTicks=6; marks.push(tick);
+          const nw=$('#tNews'); nw.textContent='[속보] '+ev.title; nw.className='news flash';
+          if(S.pos&&!s.flagged&&s.t-S.pos.t<=8&&Math.sign(ev.jump)===S.pos.side&&Math.abs(ev.jump)>0.08){
+            s.flagged=true; s.warn=15+(S.pos.lev===3?5:0); S.heat+=s.warn;
+            setTimeout(()=>put('warn',WARN(s.warn)),50);
+          }
+        }
+      }
+      let r=(cfg.drift||0)+0.0024*randn();
+      if(s.pendingTicks>0){r+=s.pending/6; s.pendingTicks--; if(!s.pendingTicks) s.pending=0;}
+      S.P=Math.max(1,S.P*(1+r)); series.push(S.P);
+      const left=Math.max(0,60-s.t); $('#tClk').textContent='마감까지 '+left.toFixed(0)+'초';
+      if(equity()<=S.cash*0.02&&S.pos){closePos();}
+      renderTerm(); draw();
+      if(tick>=240){
+        clearInterval(iv); s.live=false; closePos(); $('#tClk').textContent='장 마감'; $('#tClk').classList.remove('live');
+        S.session=null; renderTerm(); resolve(s.warn||0);
+      }
+    },250);
+  });
+}
+
+/* ---------- days ---------- */
+async function day1(){
+  put('dayline','수요일');
+  await n('보건위원회 표결이 오늘 오후다. 헬베티아 바이오의 신약 「알펜실」 승인 권고가 걸려 있다. 캐스팅보트는 슈나이더 의원.');
+  const c=await ask([
+    {id:'data',t:'공청회 자료를 건넨다',s:'합법. 결과는 반반, 시각은 모른다'},
+    {id:'bribe',t:'쿠어의 별장 열쇠를 건넨다',s:'뇌물. <em>감시 +20</em>. 결과와 표결 시각을 안다'},
+    {id:'photo',t:'그의 사진을 꺼낸다',s:'협박. <em>감시 +10</em>. 결과와 시각을 안다. 원한이 남는다'}],'의원 사무실 앞 복도. 우산에서 물이 떨어진다.');
+  busy(); S.f.lobby1=c;
+  let pos=true, known=true;
+  if(c==='data'){await say('슈나이더','검토해 보지요. 약속은 못 합니다.'); pos=luck(0.6); known=false;}
+  else if(c==='bribe'){await n('열쇠가 서랍 안으로 사라진다. 그는 고맙다는 말도 하지 않는다.'); await say('슈나이더','표결은 2시 35분입니다. 7 대 6이 될 겁니다.'); await heat(20,'뇌물');}
+  else {await n('사진을 책상 위에 엎어 둔다. 그의 얼굴에서 핏기가 빠진다.'); await say('슈나이더','…2시 35분. 찬성하겠습니다. 이번 한 번만.'); S.f.grudge=true; await heat(10,'협박');}
+  await session({drift:0.0002,
+    news:[{t:35,jump:pos?0.12:-0.14,title:pos?'보건위원회, 알펜실 승인 권고 7:6':'보건위원회, 알펜실 표결 보류'}],
+    hint:known?'슈나이더: 표결은 2시 35분 · <b>장 시작 35초 뒤</b> · 승인':'복도 소문: 표결은 오후 중반쯤. 분위기는 반반이다.'});
+  await n(`장 마감. 종가 ${S.P.toFixed(2)}. 자산 ${M(equity())}.`);
+}
+async function eve1(){
+  await n('밤. 크로넨할레의 바. 벽에 걸린 진짜 샤갈 아래, 에밀 바르트가 위스키를 굴리고 있다. 내가 이 바닥에 들어올 때 다리를 놔 준 사람이다.');
+  await say('에밀','비 오는 날 네가 날 찾을 땐 늘 큰일이지.');
+  await say('에밀','돈이 크면 숨길 곳도 커야 해. 우리 은행이 고트하르트의 옛 군 벙커를 금고로 쓰거든. 핵폭탄도 못 뚫어.');
+  let c=await ask([{id:'emil',t:'에밀의 벙커 금고에 맡긴다',s:'스위스 은행가의 비밀 엄수'},{id:'own',t:'내 번호 계좌에 둔다',s:'나만 아는 번호'}],'수익은 어디에 둘까.');
+  busy();
+  if(c==='emil'){S.f.emil=true; await say('에밀','현명해. 내일 서류 보낼게.');}
+  else {S.f.own=true; await say('에밀','…그래. 네 돈이지.'); await n('잔을 내려놓는 소리가 조금 컸다.');}
+  c=await ask([{id:'see',t:'벙커를 직접 보고 싶다고 한다'},{id:'tired',t:'오늘은 피곤하다'}]);
+  busy();
+  if(c==='see'){
+    await n('밤 열한 시. 에밀의 차가 고트하르트 옛길을 오른다. 바위산 속에 박힌 강철문.');
+    await n('에밀이 키패드를 누른다. 1, 2, 9, 1. 스위스가 생긴 해다. 은행가다운 낭만이다.');
+    S.f.code=true; put('warn','기억해 둔다 · 벙커 문 번호 1291');
+    await n('문 안은 생각보다 넓다. 회의실, 금괴 선반, 그리고 안에서만 열리는 두 번째 문.');
+  } else await n('호텔로 돌아와 젖은 코트를 벗는다. 창밖으로 트램 불빛이 번진다.');
+}
+async function day2(){
+  put('dayline','목요일');
+  await say('루카','(전화) 보스가 기뻐하셔. 오늘도 기대한대.');
+  await n('그런데 경쟁 로비 쪽에서 냄새가 난다. 미국 제약사가 알펜실 임상 데이터를 기자에게 흘린다는 소문.');
+  const c=await ask([
+    {id:'rebut',t:'다른 기자에게 반박 자료를 흘린다',s:'<em>감시 +5</em>. 하락 폭을 줄인다. 시각은 모른다'},
+    {id:'learn',t:'그 기자의 마감 시각을 알아낸다',s:'<em>감시 +5</em>. 보도 시각을 정확히 안다'},
+    {id:'none',t:'차트만 본다',s:'아무것도 하지 않는다'}],'정보는 오늘도 돈이다.');
+  busy();
+  let jump=-0.18, known=false;
+  if(c==='rebut'){jump=-0.07; await n('경제지 데스크에 봉투 하나. 반박 기사가 같은 시간에 나간다.'); await heat(5,'언론 공작');}
+  else if(c==='learn'){known=true; await n('기자의 편집장에게 점심을 산다. 계산서 밑에 적힌 숫자. 10시 25분.'); await heat(5,'정보 매수');}
+  else await n('창밖에 비. 화면에 숫자. 아무것도 모르는 채로 장을 맞는다.');
+  await session({drift:0,
+    news:[{t:25,jump,title:'알펜실 임상 3상 부작용 은폐 의혹 보도'},{t:48,jump:0.05,title:'헬베티아 바이오, "근거 없는 보도" 반박 성명'}],
+    hint:known?'편집장: 보도는 10시 25분 · <b>장 시작 25초 뒤</b> · 하락 · 48초쯤 반박 성명':c==='rebut'?'오전 중 악재가 나온다. 반박 기사가 충격을 줄일 것이다.':'소문: 오늘 악재가 나온다는데, 언제인지는 모른다.'});
+  await n(`장 마감. 종가 ${S.P.toFixed(2)}. 자산 ${M(equity())}.`);
+}
+async function eve2(){
+  await n('밤 열 시, 11번 트램. 맞은편에 회색 코트가 앉는다.');
+  await say('레아','FINMA의 레아 뮐러입니다.');
+  if(S.heat>=30) await say('레아',`수요일 오후, 보도 직전에 레버리지를 크게 잡으셨더군요. 운이 좋으시네요.`);
+  else await say('레아','당신 이름이 마레티 쪽 서류에 있어요.');
+  await say('레아','내가 원하는 건 당신이 아니라 마레티예요. 금요일에 녹음기를 차고 그들을 만나면, 당신은 피의자가 아니라 증인이 됩니다.');
+  let c=await ask([{id:'yes',t:'녹음기를 받는다',s:'증인 보호. 감시 수치로는 체포되지 않는다'},{id:'no',t:'거절한다'},{id:'tell',t:'루카에게 알린다',s:'<em>감시 +15</em>'}],'트램이 리마트 강을 건넌다.');
+  busy();
+  if(c==='yes'){S.f.wire=true; await n('담뱃갑만 한 녹음기가 코트 안주머니로 들어온다.'); await say('레아','금요일 밤, 우리가 근처에 있을 겁니다.');}
+  else if(c==='no'){await say('레아','마음 바뀌면 연락해요. 금요일 전에.');}
+  else {await n('루카에게 문자를 보낸다. 답장은 한 단어. "알았다."'); await heat(15,'FINMA가 당신을 주목한다');}
+  await n('호텔 앞. 에밀의 전화.');
+  await say('에밀','내일이 마지막이지? 금요일까지 5천만, 할 수 있겠어?');
+  await n('나는 에밀에게 숫자를 말한 적이 없다.');
+  S.f.suspect=true;
+  if(S.f.emil){
+    c=await ask([{id:'move',t:'에밀의 금고에서 돈을 빼 내 번호 계좌로 옮긴다',s:'<em>감시 +5</em> · 밤사이 대규모 이체'},{id:'stay',t:'모른 척한다'}],'통화가 끝났다.');
+    busy();
+    if(c==='move'){S.f.emil=false;S.f.own=true; await n('새벽 두 시. 이체 버튼을 누른다. 에밀의 은행 로고가 화면에서 사라진다.'); await heat(5,'야간 대규모 이체');}
+    else await n('침대에 누워 천장을 본다. 숫자 하나가 계속 떠오른다. 5천만.');
+  } else {
+    c=await ask([{id:'q',t:'"그 숫자, 누구한테 들었어?"'},{id:'quiet',t:'모른 척한다'}],'수화기 너머 에밀이 기다린다.');
+    busy();
+    if(c==='q'){await say('에밀','…루카가, 아니, 그냥 소문이지. 잘 자.'); await n('뚝. 끊긴 전화가 오래 손에 남는다.');}
+    else await say('에밀','잘 자, 친구.');
+  }
+}
+async function day3(){
+  put('dayline','금요일');
+  await n('오늘 연방보건청이 알펜실 최종 승인을 발표한다. 이 한 번에 모든 게 갈린다.');
+  const lobby=S.f.lobby1;
+  const c=await ask([
+    {id:'sch',t:'슈나이더에게 마지막 부탁을 한다',s:lobby==='bribe'?'그는 이미 열쇠를 받았다':lobby==='photo'?'그는 사진을 잊지 않았다':'그는 당신에게 빚진 게 없다'},
+    {id:'aide',t:'연방 각료 보좌관을 매수한다',s:'<em>감시 +25</em> · 확실하다'},
+    {id:'none',t:'정보 없이 간다',s:'운에 맡긴다'}],'마지막 아침.');
+  busy();
+  let pos, known=true, hint;
+  if(c==='sch'){
+    if(lobby==='bribe'){pos=true; await say('슈나이더','2시 40분. 승인입니다. 그리고 이걸로 끝입시다.');}
+    else if(lobby==='photo'){pos=false; await say('슈나이더','(웃음) 2시 40분. 승인입니다. 걱정 마세요.'); S.f.betrayed=true;}
+    else {pos=luck(0.5); known=false; await say('슈나이더','저도 모릅니다. 진짜로요.');}
+    hint=known?'슈나이더: 발표는 2시 40분 · <b>장 시작 40초 뒤</b> · 승인':'발표 시각도, 결과도 모른다.';
+  } else if(c==='aide'){
+    pos=true; await n('보좌관의 차 트렁크에 서류 가방을 넣는다. "40초 뒤에 웃게 될 겁니다."'); await heat(25,'공무원 매수');
+    hint='보좌관: 발표는 <b>장 시작 40초 뒤</b> · 승인';
+  } else {pos=luck(0.55); known=false; hint='발표가 오늘 오후에 나온다는 것만 안다.';}
+  await session({drift:0.0001,
+    news:[{t:40,jump:pos?0.2:-0.25,title:pos?'연방보건청, 알펜실 최종 승인':'연방보건청, 알펜실 승인 거부'}],hint});
+  if(S.f.betrayed&&!pos) await n('슈나이더는 웃으면서 거짓말을 했다. 사진값이다.');
+  await n(`장 마감. 종가 ${S.P.toFixed(2)}. 최종 자산 ${M(equity())}.`);
+}
+
+/* ---------- finale ---------- */
+async function bunker(){
+  put('dayline','금요일 밤 · 고트하르트');
+  const eq=equity(), hit=eq>=50e6;
+  await n('눈이 비로 바뀌고, 다시 눈이 된다. 바위산 속 강철문 앞에 에밀이 서 있다.');
+  await say('에밀','다들 안에서 기다려.');
+  await n('벙커 회의실. 마레티 노인이 코트를 벗지 않은 채 앉아 있다. 루카가 문 옆에 선다.');
+  await say('마레티','숫자.');
+  await wire(`최종 자산  ${M(eq)}\n목표       50.00M CHF`);
+  await say('마레티',hit?'훌륭하군. 정말 훌륭해.':'5천만이라고 했을 텐데.');
+  await say('에밀',S.f.emil?'돈은 저희 은행에 안전합니다, 돈 마레티. 거래 기록은 전부 이 친구 이름으로 되어 있고요.':'거래 기록은 전부 이 친구 이름입니다. FINMA는 죽은 사람한테는 관심이 없죠.');
+  await n('루카가 총을 꺼낸다. 처음부터 그렇게 짜여 있었다. 내가 벌고, 내가 죽고, 사건은 거기서 끝난다.');
+  const c=await ask([
+    {id:'wire',t:'"레아, 지금이야."',hide:!S.f.wire},
+    {id:'door',t:'문으로 뛰어 1291을 누른다',hide:!S.f.code},
+    {id:'acct',t:'"돈은 내 번호 계좌에 있어. 나 없이는 못 꺼내."',hide:!S.f.own},
+    {id:'beg',t:'애원한다'}],'방아쇠에 손가락이 걸린다.');
+  busy();
+  if(c==='wire'){await n('코트 안에서 녹음기가 조용히 돌고 있다. 강철문 너머로 헬기 소리.'); await n('루카가 총을 내려놓는다. 마레티는 끝까지 코트를 벗지 않는다.'); return ending('witness');}
+  if(c==='door'){
+    await n('의자를 차고 문으로 뛴다. 1, 2, 9, 1. 등 뒤에서 총성. 귀가 먹먹하다.');
+    await n('강철문이 닫히는 소리는 생각보다 조용했다. 안에서만 열리는 문. 이번엔 바깥에서 잠겼다.');
+    return ending(S.f.own&&hit?'snow':'empty');
+  }
+  if(c==='acct'){
+    if(hit){await say('마레티','(한참 웃는다) 에밀, 자네 친구가 자네보다 낫군.'); await n('마레티가 손짓하자 루카의 총구가 천천히 에밀 쪽으로 돌아간다.'); return ending('account');}
+    await say('마레티','5천만이 아니면, 그 번호는 아무 의미가 없어.'); return ending('lake');
+  }
+  await n('목소리가 떨린다. 마레티가 처음으로 코트 단추를 푼다.'); return ending('door');
+}
+const END={
+  snow:['결말 · S','눈 속으로',['고트하르트 옛길을 혼자 걸어 내려왔다. 눈이 발자국을 금방 덮었다.','월요일, 번호 계좌에서 5천만 프랑이 세 번 이름을 바꿨다. 파라데플라츠에는 여전히 비가 온다. 나는 거기 없다.']],
+  account:['결말 · A','번호 계좌',['에밀은 그날 밤 벙커에 남았다. 나는 마레티의 새 회계사가 되었다.','살아남았다. 다만 이제 내 계좌 번호를 아는 사람이 하나 더 있다. 그 사람은 코트를 벗지 않는다.']],
+  witness:['결말 · A','증인',['마레티 패밀리 스위스 지부 일곱 명이 기소됐다. 에밀 바르트의 은행은 영업정지를 당했다.','나는 이름을 바꾸고 루체른 근처 작은 마을에서 산다. 돈은 한 푼도 남지 않았다. 가끔 주식 창을 켰다가 그냥 끈다.']],
+  empty:['결말 · B','빈손의 눈길',['문은 닫혔다. 살아서 산을 내려왔다.','하지만 돈은 에밀의 장부 속에 있거나, 처음부터 목표에 모자랐다. 무일푼으로, 쫓기며, 살아 있다. 느와르에선 그 정도면 해피엔딩이다.']],
+  lake:['결말 · C','호수',['사흘 뒤, 취리히 호수 유람선 선장이 신고를 했다.','신문 경제면 구석에 짧은 기사가 실렸다. "주가조작 의혹 한국인 로비스트, 숨진 채 발견. 단독 범행으로 결론."']],
+  door:['결말 · C','벙커의 문',['총성은 바위산 밖으로 새어 나가지 않았다. 군 벙커는 원래 그러라고 만든 곳이다.','FINMA는 그다음 주 사건을 종결했다. 피의자 사망. 에밀 바르트는 그해 겨울 승진했다.']],
+  arrest:['결말 · F','취리히 경찰서',['장이 끝나자마자 사무실 문이 열렸다. 레아 뮐러가 수갑을 들고 서 있었다.','"운이 너무 좋으셨어요." 마레티는 하루 만에 내 존재를 부인했다. 감방은 춥지 않았다. 호수보다는.']],
+  broke:['결말 · F','마진 콜',['레버리지는 양쪽으로 베는 칼이다. 계좌가 0이 되는 데 40초면 충분했다.','그날 밤 루카가 호텔 방문을 두드렸다. 비가 그쳤다.']]
+};
+function ending(k){
+  S.over=true;
+  const [lab,title,lines]=END[k];
+  SG.end(k,title);
+  const card=document.createElement('section'); card.className='end';
+  card.innerHTML=`<span class="lab">${lab}</span><h2>${title}</h2>${lines.map(l=>`<p class="p">${l}</p>`).join('')}
+    <div class="stats"><div><span>최종 자산</span><b>${M(equity())}</b></div><div><span>FINMA 감시</span><b>${Math.round(S.heat)}</b></div><div><span>목표 달성</span><b>${equity()>=50e6?'예':'아니요'}</b></div></div>
+    <p class="hint">에밀은 처음부터 마레티 쪽이었다. 숫자 5천만을 알고 있던 게 단서였다.${S.f.code?'':' 수요일 밤 벙커를 봤다면 문 번호를 알 수 있었다.'}${S.f.wire?'':' 레아의 녹음기는 또 다른 출구였다.'}</p>`;
+  const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='수요일 아침으로'; b.onclick=()=>location.reload();
+  card.append(b); $('#story').append(card); scroll();
+  $('#dock').innerHTML='<p class="ask">파일이 닫혔다.</p>';
+}
+function arrested(){ return S.heat>=100&&!S.f.wire; }
+
+async function main(){
+  S=fresh(); $('#story').innerHTML=''; renderTop(); renderTerm(); sizeCanvas(); busy();
+  await n('파라데플라츠, 은행들이 불을 끄는 시간. 트램 정류장 옆 카페. 맞은편에 루카가 앉는다. 마레티 패밀리의 회계사라고들 부른다.');
+  await say('루카','2천만 프랑이 네 계좌에 들어갔다. 금요일 장 마감까지 5천만으로 만들어.');
+  await say('루카','못 하면… 취리히 호수는 깊어.');
+  await n('종목은 헬베티아 바이오. 신약 승인이 이번 주에 걸려 있다. 정보만 있으면 된다. 나는 정보를 사는 사람이다.');
+  const steps=[[day1,eve1],[day2,eve2],[day3,null]];
+  for(let i=0;i<3;i++){
+    S.day=i+1; renderTop();
+    await steps[i][0]();
+    if(equity()<1e6) return ending('broke');
+    if(arrested()) return ending('arrest');
+    if(steps[i][1]) await steps[i][1]();
+    if(arrested()) return ending('arrest');
+  }
+  await bunker();
+}
+$('#startBtn').onclick=()=>{RP.reset();main();};
+SG.bar();
+requestAnimationFrame(sizeCanvas);
+if(RP.resuming()){ $('#story').setAttribute('aria-live','off'); main(); }
+</script>
+</body>
+</html>
