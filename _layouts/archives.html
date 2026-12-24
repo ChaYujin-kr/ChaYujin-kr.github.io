@@ -1,0 +1,37 @@
+---
+layout: page
+# 테마의 archives 레이아웃을 바꾼 것: 제목 앞에 [시리즈명]을 붙이고, 게임(_data/games.yml)도 공개일 순서에 넣는다.
+# 글의 series_title은 _plugins/series-link.rb가 항상 채운다.
+---
+{% include lang.html %}
+{% assign df_strftime_m = site.data.locales[lang].df.archives.strftime | default: '/ %m' %}
+{% assign df_dayjs_m = site.data.locales[lang].df.archives.dayjs | default: '/ MM' %}
+{% assign games = site.data.games | reverse %}
+{% assign items = site.posts | reverse | concat: games | sort: 'date' | reverse %}
+
+<div id="archives" class="pl-xl-3">
+  {% for item in items %}
+    {% if item.slug and item.url == nil %}
+      {% assign group = site.data.game_series | where: 'key', item.series | first %}
+      {% assign group_title = group.title %}
+      {% assign item_url = '/games/' | append: item.slug | append: '/' %}
+    {% else %}
+      {% assign group_title = item.series_title %}
+      {% assign item_url = item.url %}
+    {% endif %}
+    {% assign cur_year = item.date | date: '%Y' %}
+    {% if cur_year != last_year %}
+      {% unless forloop.first %}</ul>{% endunless %}
+      <time class="year lead d-block">{{ cur_year }}</time>
+      {{ '<ul class="list-unstyled">' }}
+      {% assign last_year = cur_year %}
+    {% endif %}
+    <li>
+      {% assign ts = item.date | date: '%s' %}
+      <span class="date day" data-ts="{{ ts }}" data-df="DD">{{ item.date | date: '%d' }}</span>
+      <span class="date month small text-muted ms-1" data-ts="{{ ts }}" data-df="{{ df_dayjs_m }}">{{ item.date | date: df_strftime_m }}</span>
+      <a href="{{ item_url | relative_url }}"><span class="archive-series">[{{ group_title | escape }}]</span> {{ item.title | escape }}</a>
+    </li>
+    {% if forloop.last %}</ul>{% endif %}
+  {% endfor %}
+</div>

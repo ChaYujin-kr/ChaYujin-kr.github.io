@@ -1,5 +1,5 @@
 /*
- * 게임 진행 저장 (games/<이름>/index.html, 목록은 _tabs/games.html).
+ * 게임 진행 저장 (games/<이름>/index.html, 목록은 games.html).
  * 사용자 데이터: 이 브라우저에만 저장(localStorage "story:<이름>"). 서버로 보내지 않는다.
  *   { v:1, data: 이어 할 진행(없으면 null), ends: [{id, t}] 본 결말(학습 게임은 해결한 문제), at: 마지막으로 한 시각 }
  * 게임 페이지: <script src="/assets/js/story-save.js" data-game="이름" data-total="결말 수" data-unit="결말"></script>

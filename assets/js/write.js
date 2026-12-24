@@ -391,7 +391,8 @@
       if (!SLUG_RE.test(sr.key || "")) errors.push("시리즈 키는 영문 소문자, 숫자, 하이픈(-)만 쓸 수 있습니다.");
       else if ((known.seriesKeys || []).includes(sr.key)) errors.push("같은 키의 시리즈가 이미 있습니다.");
     }
-    if (sr.mode === "existing" && !(known.seriesKeys || []).includes(sr.key)) errors.push("시리즈를 선택하세요.");
+    if (sr.mode === "none" || (sr.mode === "existing" && !(known.seriesKeys || []).includes(sr.key))) errors.push("시리즈를 선택하세요.");
+    if (Array.isArray(s.tags) && !s.tags.length) errors.push("태그를 하나 이상 입력하세요.");
     const im = s.image || { mode: "none" };
     if (im.mode === "upload") {
       if (!IMAGE_TYPES[im.type]) errors.push("썸네일은 PNG, JPG, WebP, GIF, SVG 파일만 올릴 수 있습니다.");
@@ -754,7 +755,7 @@
     el.summary.value = ""; el.slug.value = ""; el.cat1.value = ""; el.cat2.value = ""; el.tags.value = "";
     el.newTitle.value = ""; el.newKey.value = ""; el.newDesc.value = "";
     const pick = (name, value) => { const r = Array.from(el.form.querySelectorAll(`input[name="${name}"]`)).find((x) => x.value === value); if (r) r.checked = true; return !!r; };
-    pick("series", ""); pick("thumb", "auto"); el.seriesNew.hidden = true;
+    pick("series", (cfg.series[0] || {}).key); pick("thumb", "auto"); el.seriesNew.hidden = true;
     if (ui.edit) applyEditMeta();
     const m = (drafts.items[ui.draftId] || {}).meta;
     if (!m) return;
@@ -1070,7 +1071,7 @@
     el.slug.value = ui.edit.slug; ui.slugEdited = true;
     el.cat1.value = o.categories[0] || ""; el.cat2.value = o.categories[1] || "";
     el.tags.value = (o.tags || []).join(", ");
-    const radio = Array.from(el.form.querySelectorAll('input[name="series"]')).find((r) => r.value === (o.series || ""));
+    const radio = Array.from(el.form.querySelectorAll('input[name="series"]')).find((r) => r.value === (o.series || (cfg.posts.find((x) => x.path === ui.edit.path) || {}).series));
     if (radio) radio.checked = true;
     el.seriesNew.hidden = true;
     const thumb = el.form.querySelector(`input[name="thumb"][value="${ui.edit.image ? "keep" : "none"}"]`);
@@ -1129,8 +1130,8 @@
       return label;
     };
     el.seriesList.innerHTML = "";
-    el.seriesList.append(row("", "시리즈 없음", "", true));
-    cfg.series.forEach((s) => el.seriesList.append(row(s.key, s.title, `${s.count}개의 글`)));
+    /* 모든 글은 시리즈에 속한다. 기본값은 가장 최근에 글을 올린 시리즈(목록의 첫 번째) */
+    cfg.series.forEach((s, i) => el.seriesList.append(row(s.key, s.title, `${s.count}개의 글`, i === 0)));
     el.seriesList.append(row("__new__", "＋ 새 시리즈 만들기", ""));
   }
 

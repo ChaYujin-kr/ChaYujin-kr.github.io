@@ -1,4 +1,5 @@
 # 시리즈 목록. 글 머리말의 series 값(key)으로 글을 묶는다.
+# 머리말에 series가 없는 글은 _plugins/series-link.rb가 알맞은 시리즈에 넣는다.
 # 시리즈 탭(_tabs/series.html), 글 위의 시리즈 박스(_includes/series-nav.html),
 # 글쓰기 화면(/write/)이 이 파일을 읽는다. 글쓰기 화면에서 새 시리즈를 만들면 여기에 항목이 추가된다.
 - key: mlops-drift
@@ -9,3 +10,7 @@
   title: "LLMOps 구축기"
   description: "블로그 글만 근거로 답하는 AI 비서를 보안 원칙부터 세우고, Cloudflare Workers와 OpenAI로 배포·운영한 기록."
   image: /assets/img/posts/llmops-arch-dark.svg
+- key: practice-notes
+  title: "실습 노트"
+  description: "책의 각 장을 실습하면서 겪은 문제와 해결 과정."
+  image: /assets/img/posts/ch3-reproducibility.svg
