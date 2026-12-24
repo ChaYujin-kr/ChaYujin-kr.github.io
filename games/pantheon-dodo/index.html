@@ -75,7 +75,13 @@ button,select{font:inherit;color:inherit}
 
 .dock{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:74px}
 .ask{font-size:13px;color:var(--muted);margin-bottom:8px}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.fold{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0;margin-bottom:8px;text-align:left;cursor:pointer;font-size:13px;color:var(--muted)}
+.fold b{flex:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:500;color:var(--gold)}
+.fold:hover b{border-color:var(--gold)}
+.dock.shut{min-height:0}
+.dock.shut .fold{margin-bottom:0}
+.dock.shut .fold~*{display:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
 .opt{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;text-align:left;cursor:pointer;display:grid;gap:2px;transition:border-color .15s}
 .opt:hover{border-color:var(--gold)}
 .opt small{font-size:11.5px;color:var(--muted)}
@@ -203,19 +209,29 @@ async function zombie(t){await wait(RM?50:400);put('zom',t);}
 const canPick=(opts,id)=>opts.some(o=>!o.grp&&!o.hide&&!o.off&&o.id===id);
 function ask(opts,prompt){ return RP.step(()=>{live();return askUI(opts,prompt);},v=>canPick(opts,v)); }
 function live(){ resumedNow=false; $('#story').setAttribute('aria-live','polite'); }
+/* 선택창 접기. 한 번 접으면 긴 목록은 다음에도 접힌 채로 떠서 이야기를 먼저 읽을 수 있다. */
+let folded=false;
+function dockHead(prompt,count,long){
+  const dock=$('#dock'); dock.innerHTML='';
+  const h=document.createElement('button'); h.type='button'; h.className='fold';
+  const set=shut=>{dock.classList.toggle('shut',shut);h.setAttribute('aria-expanded',String(!shut));h.innerHTML=`<span>${prompt}</span><b>${shut?`${count} 펼치기 ▴`:'접기 ▾'}</b>`;};
+  h.onclick=()=>{const shut=!dock.classList.contains('shut');if(shut&&long)folded=true;set(shut);scroll();};
+  set(folded&&long); dock.append(h); return dock;
+}
 function askUI(opts,prompt){
   return new Promise(r=>{
-    const dock=$('#dock'); dock.innerHTML=`<p class="ask">${prompt||'어떻게 할까?'}</p>`;
+    const cnt=opts.filter(o=>!o.hide&&!o.grp).length;
+    const dock=dockHead(prompt||'어떻게 할까?',`선택지 ${cnt}개`,cnt>6);
     const box=document.createElement('div'); box.className='opts'; let done=false;
     opts.filter(o=>!o.hide).forEach(o=>{
       if(o.grp){const g=document.createElement('div');g.className='grp';g.textContent=o.grp;box.append(g);return;}
       const b=document.createElement('button');b.type='button';b.className='opt'+(o.k?' k-'+o.k:'');
       b.innerHTML=`<b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}`; if(o.off) b.disabled=true;
       b.onclick=()=>{if(done)return;done=true;dock.querySelectorAll('button').forEach(x=>x.disabled=true);busy();r(o.id);};box.append(b);});
-    dock.append(box);
+    dock.append(box); scroll();
   });
 }
-function busy(){$('#dock').innerHTML='<p class="ask">…</p>';}
+function busy(){$('#dock').classList.remove('shut');$('#dock').innerHTML='<p class="ask">…</p>';}
 async function spend(){
   S.t+=10; const inc=Math.max(2,9-S.outfitLv*3);
   S.z=Math.min(100,S.z+inc); renderTop();
@@ -325,7 +341,7 @@ async function askDodo(){
 /* ---------- accusation ---------- */
 function accuseForm(){
   return new Promise(res=>{
-    const dock=$('#dock'); dock.innerHTML='<p class="ask">모두가 보는 런웨이 위에서 발표한다.</p>';
+    const dock=dockHead('모두가 보는 런웨이 위에서 발표한다.','지목하기',false);
     const f=document.createElement('div'); f.className='form';
     f.innerHTML=`<label for="aWho">범인</label><select id="aWho"><option value="">고르세요</option><option value="count">실베스트로 백작</option><option value="aria">아리아 콘티</option><option value="dom">도메니코</option><option value="lucio">루치오 자신</option></select>
       <label for="aHow">수법</label><select id="aHow"><option value="">고르세요</option><option value="rite">레무리아 의식 (검은 콩)</option><option value="pizza">저주받은 파인애플 피자</option><option value="mac">맥북으로 조명 시스템 해킹</option></select>
@@ -334,7 +350,7 @@ function accuseForm(){
     f.addEventListener('change',()=>{b.disabled=!($('#aWho').value&&$('#aHow').value&&$('#aWhy').value);});
     b.onclick=()=>{const v={who:$('#aWho').value,how:$('#aHow').value,why:$('#aWhy').value};dock.querySelectorAll('button,select').forEach(x=>x.disabled=true);res(v);};
     const row=document.createElement('div'); row.style.marginTop='10px'; row.append(b);
-    dock.append(f,row);
+    dock.append(f,row); scroll();
   });
 }
 const SUS_ALL={count:1,aria:1,dom:1,lucio:1};
@@ -401,7 +417,7 @@ function ending(k){
   const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='자정으로 돌아간다'; b.onclick=()=>location.reload();
   card.append(b); $('#story').append(card);
   card.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
-  const d=$('#dock'); d.innerHTML='<p class="ask">사건 종료.</p>'; const b2=b.cloneNode(true); b2.onclick=()=>location.reload(); d.append(b2);
+  const d=$('#dock'); d.classList.remove('shut'); d.innerHTML='<p class="ask">사건 종료.</p>'; const b2=b.cloneNode(true); b2.onclick=()=>location.reload(); d.append(b2);
 }
 
 /* ---------- main ---------- */
