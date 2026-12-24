@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>판테온의 도도 · 스토리 게임</title>
-<meta name="description" content="자정의 판테온, 천장의 보석이 사라지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
+<meta name="description" content="로마의 옛 극장 판테온, 천장의 보석이 사라지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
 <link rel="canonical" href="https://chayujin-kr.github.io/games/pantheon-dodo/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="판테온의 도도">
-<meta property="og:description" content="자정의 판테온, 천장의 보석이 사라지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
+<meta property="og:description" content="로마의 옛 극장 판테온, 천장의 보석이 사라지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
 <meta property="og:url" content="https://chayujin-kr.github.io/games/pantheon-dodo/">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -125,7 +125,7 @@ button,select{font:inherit;color:inherit}
 .cap:empty{display:none}
 .cap b{color:var(--ink);font-weight:700}
 .pic [data-place]{display:none}
-.pic[data-at=rot] [data-place=rot],.pic[data-at=back] [data-place=back],.pic[data-at=vip] [data-place=vip],.pic[data-at=room] [data-place=room]{display:inline}
+.pic[data-at=rot] [data-place=rot],.pic[data-at=back] [data-place=back],.pic[data-at=cellar] [data-place=cellar],.pic[data-at=room] [data-place=room]{display:inline}
 /* 이야기가 나오는 동안에는 고를 수 없다 */
 .pic:not(.ready) .spot:not(.go){pointer-events:none}
 .spot.who .ob{transform-origin:50% 100%}
@@ -190,11 +190,11 @@ button,select{font:inherit;color:inherit}
   <div class="main">
     <section class="scene" id="scene" aria-label="판테온">
       <div class="pan"><div class="view"><div class="pic">
-          <img id="pic1" src="/assets/img/games/pantheon-scene-1.webp" alt="달빛 한 줄기만 드는 판테온. 색색의 옷을 입은 좀비 떼 사이에 도도새가 서 있다." width="1800" height="1050"><img id="pic2" src="/assets/img/games/pantheon-scene-2.webp" alt="" width="1800" height="1050">
+          <img id="pic1" src="/assets/img/games/pantheon-scene-1.webp" alt="달빛 한 줄기만 드는 극장. 색색의 옷을 입은 좀비 떼 사이에 도도새가 서 있다." width="1800" height="1050"><img id="pic2" src="/assets/img/games/pantheon-scene-2.webp" alt="" width="1800" height="1050">
           <svg viewBox="0 0 1200 700"><defs><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter><filter id="rough2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".024" numOctaves="2" seed="21"/><feDisplacementMap in="SourceGraphic" scale="17"/></filter></defs>
            <g data-place="rot">
             <g class="spot go" data-k="go:back" style="--i:1" role="button" tabindex="0"><path class="hit" d="M30 256H260V460H30Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M40 268Q150 288 250 272L246 290Q150 304 42 286Z" fill="#8c2f45"/><path d="M46 288Q96 298 128 296Q120 380 92 446Q66 452 44 444Z" fill="#a8405a"/><path d="M246 290Q196 300 168 298Q172 380 204 446Q228 450 248 442Z" fill="#a8405a"/><path d="M128 298H168Q172 380 200 444H94Q122 380 128 298Z" fill="#d79f4e" fill-opacity=".45" stroke="none"/><path d="M66 296Q74 370 60 440M88 298Q92 370 78 444M226 296Q222 370 234 440M204 300Q204 370 216 444" stroke-opacity=".5" stroke-width="2"/></g></g></g>
-            <g class="spot go" data-k="go:vip" style="--i:2" role="button" tabindex="0"><path class="hit" d="M866 146H1026V280H866Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M880 232H1010V268H880Z" fill="#8c2f45"/><path d="M874 226H1016M880 268H1010" stroke-width="4" stroke="#d0a540"/><path d="M896 240v20M920 240v20M944 240v20M968 240v20M992 240v20" stroke-width="2" stroke-opacity=".55"/><path d="M884 226Q880 176 896 160H994Q1010 176 1006 226Z" fill="#2b2230"/><path d="M884 226Q900 200 896 160M1006 226Q990 200 994 160M896 160Q945 178 994 160" fill="#8c2f45"/><path d="M936 226q-3-26 9-30q-9-16 3-19q12 3 4 19q12 6 8 30Z" fill="#6b3a4a"/><circle cx="946" cy="186" r="7" fill="#e6b795"/></g></g></g>
+            <g class="spot go" data-k="go:cellar" style="--i:2" role="button" tabindex="0"><path class="hit" d="M868 436H1000V608H868Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M876 602L892 536H976L992 602Z" fill="#0c0e14"/><path d="M876 602L880 586H988L992 602Z" fill="#8d98a8"/><path d="M884 586L888 571H980L984 586Z" fill="#6f7a8b"/><path d="M892 571L895 558H973L976 571Z" fill="#7a6a50"/><path d="M898 558L901 547H967L970 558Z" fill="#a07a42"/><path d="M901 547L903 538H965L967 547Z" fill="#e0a850"/><path d="M876 602V566M892 536V500M992 602V566M976 536V500" stroke-width="4"/><path d="M876 566L892 500H976L992 566" stroke="#d0a540" stroke-opacity="1" stroke-width="4"/><path d="M934 500V486" stroke-width="3"/><path d="M906 442H962V488H906Z" fill="#7a4f2c"/><path d="M924 450H944Q944 468 934 468Q924 468 924 450Z" fill="#c23a55" stroke-width="2"/><path d="M934 468V480M927 480H941" stroke-width="2"/></g></g></g>
             <g class="spot go" data-k="go:room" style="--i:3" role="button" tabindex="0"><path class="hit" d="M1010 262H1170V474H1010Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M1050 440L1128 440L1150 468H1022Z" fill="#ffd27a" fill-opacity=".16" stroke="none"/><path d="M1038 440V310Q1087 266 1136 310V440Z" fill="#4a5468"/><path d="M1048 440V314Q1087 280 1126 314V440Z" fill="#d79f4e"/><path d="M1096 344H1124V436H1096Z" fill="#7a4f2c"/><path d="M1096 374H1124M1096 405H1124"/><path d="M1101 372V352M1118 372V354M1101 403V383M1112 403V385" stroke="#c2453f" stroke-width="5"/><path d="M1108 372V349M1119 403V382M1103 434V414" stroke="#3f9fae" stroke-width="5"/><path d="M1113 372V356M1106 403V381M1112 434V412M1119 434V417" stroke="#efe0b8" stroke-width="4"/><path d="M1048 314L1090 330V454L1048 440Z" fill="#33405a"/><path d="M1055 330L1083 341V376L1055 367ZM1055 380L1083 389V438L1055 428Z" stroke-width="1.8" stroke-opacity=".6"/><circle cx="1083" cy="383" r="3.5" fill="#ffd566" stroke="none"/></g></g></g>
             <g class="spot" data-k="l:oculus" style="--i:4" role="button" tabindex="0"><path class="hit" d="M490 520H640V612H490Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><ellipse cx="665" cy="570" rx="9" ry="6" fill="#0b0d12" transform="rotate(-30 665 570)"/><ellipse cx="641" cy="582" rx="9" ry="6" fill="#0b0d12" transform="rotate(7 641 582)"/><ellipse cx="598" cy="587" rx="9" ry="6" fill="#0b0d12" transform="rotate(-16 598 587)"/><ellipse cx="556" cy="582" rx="9" ry="6" fill="#0b0d12" transform="rotate(21 556 582)"/><ellipse cx="535" cy="569" rx="9" ry="6" fill="#0b0d12" transform="rotate(-2 535 569)"/><ellipse cx="544" cy="555" rx="9" ry="6" fill="#0b0d12" transform="rotate(-25 544 555)"/><ellipse cx="579" cy="546" rx="9" ry="6" fill="#0b0d12" transform="rotate(12 579 546)"/><ellipse cx="624" cy="546" rx="9" ry="6" fill="#0b0d12" transform="rotate(-11 624 546)"/><ellipse cx="658" cy="556" rx="9" ry="6" fill="#0b0d12" transform="rotate(26 658 556)"/><path d="M560 560q38-14 78 2" stroke-opacity=".3"/></g></g></g>
             <g class="spot" data-k="l:center" style="--i:0" role="button" tabindex="0"><path class="hit" d="M632 544H866V660H632Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><ellipse cx="748" cy="640" rx="92" ry="12" fill="#05070c" fill-opacity=".45" stroke="none"/><path d="M768 602Q800 598 832 616L846 630Q850 640 838 640L766 638Z" fill="#3b4258"/><path d="M790 618Q816 620 836 636" stroke-width="1.8" stroke-opacity=".6"/><path d="M836 640l6-24q10-6 12 2l0 22Z" fill="#8a4b34"/><path d="M700 612Q716 592 746 594Q774 596 782 612L780 640H706Q692 628 700 612Z" fill="#23283a"/><path d="M716 600q-6 14 2 24q18 14 42 12" stroke-width="13" stroke="#eaf0f6"/><path d="M716 600q-6 14 2 24q18 14 42 12" stroke-width="8.5" stroke="#323a52" stroke-opacity="1"/><path d="M760 632q12-4 18 2q-4 8-18 6Z" fill="#e3b08f" stroke-width="2"/><path d="M694 604q10-6 16 2l-2 22q-10 4-16-4Z" fill="#3fa39a" stroke-width="2"/><path d="M700 624q-10 10-6 18l14-2Z" fill="#3fa39a" stroke-width="2"/><path d="M698 610C698 632 664 636 660 614C658 594 692 586 698 610Z" fill="#e3b08f"/><path d="M702 602C700 580 666 576 656 596C650 606 654 618 658 622C662 610 666 602 676 602Q690 604 702 602Z" fill="#d4d4d8"/><path d="M668 590q12-6 24 4" stroke-width="1.5" stroke="#8d9099"/><path d="M665 608l8 8M673 608l-8 8M683 607l8 8M691 607l-8 8" stroke="#3a2420" stroke-width="2.6"/><path d="M679 616l-2 6h4" stroke="#a56f55" stroke-width="1.6"/><path d="M673 625q2.500-3 5 0t5 0t5 0" stroke="#8a4b3c" stroke-width="2"/><circle cx="665" cy="621" r="3" fill="#e88f86" fill-opacity=".6" stroke="none"/><circle cx="691" cy="620" r="3" fill="#e88f86" fill-opacity=".6" stroke="none"/><ellipse cx="676" cy="566" rx="33" ry="9" stroke="#ffd566" stroke-width="1.6" stroke-opacity=".6" stroke-dasharray="5 6"/><path d="M645 555l2.7 6.1 6.7 0.7-5.0 4.5 1.4 6.7-5.8-3.4-5.8 3.4 1.4-6.7-5.0-4.5 6.7-0.7Z" fill="#ffd566" stroke="#fff6da" stroke-width="1.2"/><path d="M678 564l3.0 6.8 7.4 0.8-5.6 5.0 1.6 7.4-6.4-3.8-6.4 3.8 1.6-7.4-5.6-5.0 7.4-0.8Z" fill="#ffd566" stroke="#fff6da" stroke-width="1.2"/><path d="M707 553.5l2.5 5.8 6.3 0.7-4.8 4.2 1.4 6.3-5.4-3.2-5.4 3.2 1.4-6.3-4.8-4.2 6.3-0.7Z" fill="#ffd566" stroke="#fff6da" stroke-width="1.2"/><path d="M674 546.5l1.9 4.4 4.8 0.5-3.6 3.2 1.0 4.8-4.2-2.5-4.2 2.5 1.0-4.8-3.6-3.2 4.8-0.5Z" fill="#bfe3ff" stroke="#fff6da" stroke-width="1.2"/><path d="M722 572q4-10 12-5t-2 10" stroke="#bfe3ff" stroke-width="2"/><g fill="#ffd566" stroke="none"><circle cx="722" cy="597" r="3.6"/><circle cx="732" cy="592" r="2.6"/><circle cx="742" cy="598" r="3"/><circle cx="728" cy="604" r="2.2"/><circle cx="738" cy="584" r="2"/><circle cx="750" cy="590" r="2.4"/><path d="M724 578l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM754 576l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.500Z"/></g></g></g></g>
@@ -205,7 +205,7 @@ button,select{font:inherit;color:inherit}
             <g class="spot" data-k="l:back" style="--i:3" role="button" tabindex="0"><path class="hit" d="M900 330H1190V640H900Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><g transform="translate(816 -60) scale(1.5)"><path d="M52 442Q150 452 250 442" stroke-opacity=".25"/><path d="M80 328H232M90 328V440M222 328V440M76 442H106M206 442H238"/><circle cx="80" cy="328" r="3" fill="#eaf0f6"/><circle cx="232" cy="328" r="3" fill="#eaf0f6"/><path d="M108 328q5-6 6 1q-1 5-6 7l-13 8M108 336l13 8" stroke-width="2"/><path d="M99 344L117 344L124 360L119 364L122 414H94L97 364L92 360Z" fill="#c0587f"/><path d="M108 346V412M101 344l7 9 7-9" stroke="#f0c1d2" stroke-width="2.4"/><path d="M140 328q5-6 6 1q-1 5-6 7l-13 8M140 336l13 8" stroke-width="2"/><path d="M133 344H147L149 370L160 424Q140 430 121 424L131 370Z" fill="#3f9fae"/><path d="M131 371H149M136 378L130 420M144 378L150 420" stroke="#bfe6ea" stroke-width="2.4"/><path d="M173 328q5-6 6 1q-1 5-6 7l-13 8M173 336l13 8" stroke-width="2"/><path d="M163 344H183L191 366L185 370V404H161V370L155 366Z" fill="#d0a540"/><path d="M173 346V402M161 384H185" stroke="#8a5b28" stroke-width="2.4"/><path d="M204 328q5-6 6 1q-1 5-6 7l-13 8M204 336l13 8" stroke-width="2"/><path d="M194 344H214L219 356L213 359V388H195V359L189 356Z" fill="#7f6cc4"/><path d="M196 366H212M196 376H212" stroke="#d6cdf4" stroke-width="2.4"/><path d="M112 440q0-12 10-10l14 7q8 3 2 5h-24ZM144 440q0-12 10-10l14 7q8 3 2 5h-24Z" fill="#7b3140" stroke-width="2"/></g></g></g></g>
             <g class="spot" data-k="l:mac" style="--i:4" role="button" tabindex="0"><path class="hit" d="M716 246H868V350H716Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><g transform="translate(-354 -315) scale(1.2)"><path d="M892 496Q892 492 896 492H944Q948 492 948 496V538H892Z" fill="#2b3040"/><path d="M897 497H943V534H897Z" fill="#7fb4e6" stroke="none"/><path d="M880 540H960L968 548H872Z" fill="#c3cad4"/><path d="M888 543.500H952" stroke="#5b6474" stroke-width="2" stroke-dasharray="4 3"/><path d="M912 516v-5q8-9 16 0v5M909 516H931V529H909Z" fill="#f4f7fa" stroke="#2b3040" stroke-width="2"/><path d="M870 494L862 486M866 512H856M970 494L978 486M974 512H984" stroke="#7fb4e6" stroke-opacity=".7"/></g></g></g></g>
            </g>
-           <g data-place="vip">
+           <g data-place="cellar">
             <g class="spot who" data-k="t:count" style="--i:0" role="button" tabindex="0"><path class="hit" d="M600 280H800V662H600Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><g transform="translate(690 642)"><ellipse cx="0" cy="2" rx="66" ry="11" fill="#05070c" fill-opacity=".5" stroke="none"/><path d="M-14-130V-8M15-130V-8" stroke-width="27"/><path d="M-14-130V-10M15-130V-10" stroke="#23283a" stroke-opacity="1" stroke-width="22"/><path d="M-36 2q2-14 20-12h8v12ZM6 2v-12h10q18-2 20 12Z" fill="#11141c"/><path d="M-40-222Q-70-176-48-132" stroke-width="25"/><path d="M-40-222Q-70-176-48-132" stroke="#8c2f45" stroke-opacity="1" stroke-width="20"/><path d="M-40-238Q0-256 40-238L38-118Q20-108 6-122L0-150L-6-122Q-20-108-38-118Z" fill="#8c2f45"/><path d="M-14-246L0-168L14-246Z" fill="#f1ece0"/><path d="M-14-246L-26-212L-2-160M14-246L26-212L2-160" stroke="#d0a540" stroke-width="2.2"/><path d="M-10-244Q0-236 10-244L12-222L0-204L-12-222Z" fill="#d0a540"/><circle cx="4" cy="-142" r="2.6" fill="#ffd566" stroke="none"/><circle cx="4" cy="-128" r="2.6" fill="#ffd566" stroke="none"/><path d="M40-222Q80-210 74-190L62-216" stroke-width="24"/><path d="M40-222Q80-210 74-190L62-216" stroke="#8c2f45" stroke-opacity="1" stroke-width="19"/><path d="M54-218q-4-16 8-20q14 0 12 16q-8 10-20 4Z" fill="#e6b795"/><path d="M58-240v-20M50-240h18" /><path d="M42-296H76Q76-262 59-260Q42-262 42-296Z" fill="#dfe8f2" fill-opacity=".35"/><path d="M44-282H74Q70-262 59-261Q48-262 44-282Z" fill="#a02740" stroke="none"/><circle cx="60" cy="-226" r="3.4" fill="#ffd566" stroke="#8a5b28" stroke-width="1"/><circle cx="68" cy="-229" r="3.4" fill="#6fd0c0" stroke="#8a5b28" stroke-width="1"/><path d="M-56-132q0-12 10-12q12 2 10 16q-10 8-20-4Z" fill="#e6b795"/><circle cx="-50" cy="-128" r="3.4" fill="#ffd566" stroke="#8a5b28" stroke-width="1"/><circle cx="-42" cy="-127" r="3.4" fill="#d8434e" stroke="#8a5b28" stroke-width="1"/><g fill="#ffd566" stroke="none"><circle cx="-60" cy="-150" r="2.2"/><circle cx="-52" cy="-154" r="1.8"/><circle cx="-44" cy="-149" r="2"/></g><path d="M-10-262v18q10 10 20 0v-18Z" fill="#e6b795"/><path d="M-25-300Q-27-262 0-252Q27-262 25-300Q24-332 0-334Q-24-332-25-300Z" fill="#e6b795"/><circle cx="-9" cy="-292" r="3.2" fill="#1a1d26" stroke="none"/><circle cx="11" cy="-292" r="3.2" fill="#1a1d26" stroke="none"/><path d="M-17-305q7-6 14-1M5-306q7-5 14 1" stroke="#3a2b2a" stroke-width="2.6"/><path d="M2-288l3 9h-5" stroke="#9c6650" stroke-width="1.8"/><path d="M-3-265q6 3 11-1" stroke="#8a4b3c" stroke-width="2.4"/><path d="M4-275Q-6-278-18-268Q-6-268 4-272Q14-268 26-268Q14-278 4-275Z" fill="#c9ccd2" stroke-width="1.6"/><path d="M-27-290Q-34-336-4-346Q34-346 28-288Q24-300 22-316Q0-322-20-314Q-24-302-27-290Z" fill="#c9ccd2"/><path d="M-18-326Q4-338 22-326" stroke="#8d9099" stroke-width="2"/></g></g></g></g>
            </g>
            <g data-place="room">
@@ -224,7 +224,7 @@ button,select{font:inherit;color:inherit}
         <div class="story" id="story" aria-live="polite">
           <div class="cover">
             <h1>판테온의 <span>도도</span></h1>
-            <p class="p">패션쇼가 한창이던 자정, 천장의 보석 "별 조각"이 사라지고 귀빈들이 좀비가 됐다. 도도새와 함께 03:00 전에 누가, 어떻게, 왜 그랬는지 밝히자.</p>
+            <p class="p">로마의 옛 극장 "판테온". 패션쇼가 한창이던 자정, 천장의 보석 "별 조각"이 사라지고 귀빈들이 좀비가 됐다. 도도새와 함께 03:00 전에 누가, 어떻게, 왜 그랬는지 밝히자.</p>
             <div><button class="btn" id="startBtn" type="button">런웨이로 들어간다</button></div>
           </div>
         </div>
@@ -248,7 +248,7 @@ const END_T=180;
 const SUS={
   aria:{n:'아리아 콘티',r:'톱 모델. 오늘 쇼의 주인공',c:'#C9A0DC'},
   count:{n:'실베스트로 백작',r:'수집가, "로마 토박이 귀족"',c:'#D9B25F'},
-  dom:{n:'도메니코',r:'판테온 관리인. 40년째',c:'#9FB7C9'}
+  dom:{n:'도메니코',r:'극장 관리인. 40년째',c:'#9FB7C9'}
 };
 const EV={
   pizza:['하와이안피자 상자','23:40, 뒷문으로 배달. 상자에 동그란 반지 자국.'],
@@ -299,12 +299,12 @@ function ask(opts,prompt){ return RP.step(()=>{live();return askUI(opts,prompt);
 function live(){ resumedNow=false; $('#story').setAttribute('aria-live','polite'); }
 /* 장소: 그림에서 고른다. 옮겨 다니는 데는 시간이 들지 않고, 저장하는 값은 고른 것(l:, t:, dodo, acc)뿐이다. */
 const PLACE={
-  rot:{n:'로툰다',pic:'pantheon-scene',alt:'달빛 한 줄기만 드는 판테온. 색색의 옷을 입은 좀비 떼 사이에 도도새가 서 있다.'},
+  rot:{n:'무대',pic:'pantheon-scene',alt:'달빛 한 줄기만 드는 극장. 색색의 옷을 입은 좀비 떼 사이에 도도새가 서 있다.'},
   back:{n:'대기실',pic:'pantheon-back',alt:'거울과 마네킹이 있는 대기실. 천 조각이 흩어져 있다.'},
-  vip:{n:'VIP 박스',pic:'pantheon-vip',alt:'붉은 커튼이 드리운 VIP 박스. 난간 너머로 좀비 귀빈들이 보인다.'},
+  cellar:{n:'와인 저장고',pic:'pantheon-cellar',alt:'극장 지하의 와인 저장고. 와인 통과 병이 쌓여 있고 등불이 켜져 있다.'},
   room:{n:'관리인실',pic:'pantheon-room',alt:'책장과 열쇠가 걸린 관리인실. 책상에 촛불이 켜져 있다.'}
 };
-const AT={'l:oculus':'rot','l:center':'rot','l:trash':'rot','l:back':'back','l:mac':'back','t:aria':'back','t:count':'vip','l:room':'room','t:dom':'room'};
+const AT={'l:oculus':'rot','l:center':'rot','l:trash':'rot','l:back':'back','l:mac':'back','t:aria':'back','t:count':'cellar','l:room':'room','t:dom':'room'};
 let place='rot', menu=null;
 let going=null, last=null;
 /* 묻는 중에 다른 장소를 고르면 심문을 마치고 간다 */
@@ -413,8 +413,8 @@ const TALK={
       run:()=>say('아리아','그만두겠다는 뜻이었어요. 그리고 CCTV 속 사람은 나 아니에요. 난 반지 안 껴요. 옷감에 걸리거든요.')}
   ],
   count:[
-    {id:'c1',t:'언제 도착했죠?',need:[],note:'자정 직전에 막 도착했다.',
-      run:()=>say('백작','자정 직전에 막 도착했소. 저녁도 못 먹었지.')},
+    {id:'c1',t:'언제 도착했죠?',need:[],note:'자정 직전에 막 도착했고, 비명을 듣고 저장고에 숨었다.',
+      run:()=>say('백작','자정 직전에 막 도착했소. 저녁도 못 먹었지. 비명이 들리기에 얼른 여기로 숨은 거요.')},
     {id:'c2',t:'23시 40분에 피자를 받았죠?',need:['c1','pizza'],note:'상자의 자국이 백작의 반지와 꼭 맞는다.',
       run:async()=>{await say('백작','내가? 로마 귀족은 파인애플을 피자에 올리지 않소!'); await n('상자의 동그란 자국에 백작의 반지를 대 본다. 꼭 맞는다.'); await say('백작','…배가 고팠소. 그게 죄요?');}},
     {id:'c3',t:'소매 좀 볼까요?',need:['gold'],note:'소매에 금박이 묻었다. 벽에 스쳤다고 한다.',
@@ -426,7 +426,7 @@ const TALK={
     {id:'d1',t:'오늘 밤 이상한 사람은 없었나요?',need:[],note:'23:40, 반지 많은 손님이 뒷문에서 피자를 받았다.',
       run:()=>say('도메니코','23시 40분에 누가 뒷문으로 피자를 받으러 왔소. 모자를 눌러써서 얼굴은 못 봤지만, 반지가 많더군.')},
     {id:'d2',t:'별 조각이 대체 뭐죠?',need:['socket'],note:'별 조각은 비싸게 팔리는 보석이자, 망자를 재우는 돌이다.',
-      run:()=>say('도메니코','하늘에서 떨어진 보석이오. 부르는 게 값이지. 그런데 이 신전의 망자들을 재우는 돌이기도 하오. 떼면 큰일 나지.')},
+      run:()=>say('도메니코','하늘에서 떨어진 보석이오. 부르는 게 값이지. 그런데 이 극장 밑에 잠든 망자들을 재우는 돌이기도 하오. 떼면 큰일 나지.')},
     {id:'d3',t:'의식서 뒷장은 누가 찢었죠?',need:['rite'],note:'뒷장을 갖고 있다. 별을 돌려놓으면 모두 깨어난다.',
       run:()=>say('도메니코','내가 찢어서 갖고 있소. 별을 제자리에 돌려놓으면 다들 깨어난다고 적혀 있지. 그러니 별부터 찾으시오.')}
   ]
@@ -434,7 +434,7 @@ const TALK={
 const has=x=>!!(S.ev[x]||S.asked[x]);
 const newQs=k=>TALK[k].filter(q=>!S.asked[q.id]&&q.need.every(has));
 const openQs=()=>Object.fromEntries(Object.keys(TALK).map(k=>[k,newQs(k).length]));
-const MEET={aria:'아리아가 보랏빛 드레스 차림으로 거울 앞에 서 있다. 오늘 쇼의 마지막을 맡은 모델이다.',count:'백작이 태연하게 와인을 마신다. 손가락마다 반지다.',dom:'도메니코가 빗자루로 좀비를 막고 서 있다.'};
+const MEET={aria:'아리아가 보랏빛 드레스 차림으로 거울 앞에 서 있다. 오늘 쇼의 마지막을 맡은 모델이다.',count:'지하 저장고 문은 안에서 잠겨 있었다. 두드리자 백작이 열어 준다. 와인잔을 든 손가락마다 반지다.',dom:'도메니코가 빗자루로 좀비를 막고 서 있다.'};
 /* 한 번 찾아가면 열린 질문을 이어서 물을 수 있다. 아무것도 묻지 않으면 시간이 가지 않는다. */
 async function talk(k){
   let asked=0; goPlace(AT['t:'+k]);
@@ -529,7 +529,7 @@ async function finale(){
 
 /* ---------- endings ---------- */
 const END={
-  true:['판테온의 마지막 신','새벽빛에 좀비들이 깨어난다. 판테온은 "모든 신의 신전". 도토리를 좋아하는 작은 신도 산다.'],
+  true:['판테온의 마지막 신','새벽빛에 좀비들이 깨어난다. "판테온"은 "모든 신"이라는 뜻이다. 그중에는 도토리를 좋아하는 작은 신도 있다.'],
   fashion:['패션은 죽지 않는다','신문 1면: "범인의 재킷은 세 시즌 전 것."'],
   grab:['도도가 가져갔다','별 조각이 딸깍 끼워졌다. 바닥에 도토리 껍질만 남았다.'],
   half:['범인만 맞혔다','백작은 끝까지 별이 어디 있는지 말하지 않았다. 좀비 귀빈들은 매년 쇼를 본다.'],
@@ -572,10 +572,10 @@ function ending(k){
 }
 
 /* ---------- main ---------- */
-const PLACES=[['center','루치오','기절한 디자이너'],['oculus','오쿨루스 아래','달빛이 떨어지는 곳'],['back','의상 행거','옷도 갈아입을 수 있다'],['mac','루치오의 맥북','잠겨 있다'],['trash','쓰레기통','좀비가 많은 쪽'],['room','펼쳐진 책','낡은 의식서']];
+const PLACES=[['center','루치오','기절한 디자이너'],['oculus','천창 아래','달빛이 떨어지는 곳'],['back','의상 행거','옷도 갈아입을 수 있다'],['mac','루치오의 맥북','잠겨 있다'],['trash','쓰레기통','좀비가 많은 쪽'],['room','펼쳐진 책','낡은 의식서']];
 async function main(){
   S=fresh(); $('#story').innerHTML=''; renderTop(); renderBoard(); busy();
-  await n('판테온 천장에는 보석이 하나 박혀 있다. 이름은 "별 조각". 오늘 패션쇼는 그 별빛 아래에서 열렸다.');
+  await n('로마의 옛 극장 "판테온". 신전을 본떠 지어서 붙은 이름이다. 둥근 천장에는 "별 조각"이라는 보석이 박혀 있고, 오늘 패션쇼는 그 별빛 아래에서 열렸다.');
   await n('자정, 별빛이 꺼졌다. 디자이너 루치오가 놀라 기절했고, 객석의 귀빈들은 하얀 눈을 뜨고 일어섰다. 좀비다.');
   await n('문은 새벽까지 열리지 않는다. 범인은 아직 이 안에 있다.');
   await say('도도','꾸르륵. (도토리를 주면 예, 아니요로 답한다)');
