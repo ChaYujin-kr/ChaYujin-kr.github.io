@@ -15,9 +15,9 @@ test("메모지: 기울기는 늘 같고 작게, 색은 다섯 가지 안", () =
   }
   assert.deepEqual([0, 4, 5, -1, "1", null].map(H.colorOf), [0, 4, 0, 0, 0, 0]);
 });
-test("막대: 가장 많은 날이 100, 0명은 0, 적어도 보이게", () => {
-  assert.deepEqual(H.bars([{ visitors: 0 }, { visitors: 1 }, { visitors: 200 }]), [0, 4, 100]);
-  assert.deepEqual(H.bars([{ visitors: 0 }]), [0]);
+test("꺾은선: 첫날은 왼쪽 끝, 오늘은 오른쪽 끝, 가장 많은 날이 맨 위", () => {
+  assert.deepEqual(H.points([{ visitors: 0 }, { visitors: 5 }, { visitors: 10 }]), [{ x: 0, y: 100 }, { x: 50, y: 50 }, { x: 100, y: 0 }]);
+  assert.deepEqual(H.points([{ visitors: 0 }]), [{ x: 100, y: 100 }]);
   assert.equal(H.shortDay("2026-12-05"), "12.5");
 });
 test("인기글: 글 정보를 붙이고 지금 없는 글은 뺀다", () => {

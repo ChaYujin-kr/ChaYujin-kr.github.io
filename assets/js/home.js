@@ -24,10 +24,10 @@
     return ((h % 33) - 16) / 10;
   }
   const colorOf = (n) => (Number.isInteger(n) && n >= 0 && n < COLORS ? n : 0);
-  /** 막대 높이(%). 0명은 0, 1명 이상은 적어도 4%라 보이게. */
-  function bars(days) {
-    const max = Math.max(1, ...days.map((d) => d.visitors));
-    return days.map((d) => (d.visitors > 0 ? Math.max(4, Math.round((d.visitors / max) * 100)) : 0));
+  /** 꺾은선의 점 위치(%). 왼쪽 끝이 첫날, 오른쪽 끝이 오늘. 하루치뿐이면 오른쪽 끝에 점 하나. */
+  function points(days) {
+    const max = Math.max(1, ...days.map((d) => d.visitors)), last = days.length - 1;
+    return days.map((d, i) => ({ x: last ? (i / last) * 100 : 100, y: 100 - (d.visitors / max) * 100 }));
   }
   /** "2026-12-05" → "12.5" */
   const shortDay = (day) => day.slice(5).split("-").map(Number).join(".");
@@ -37,7 +37,7 @@
     return (Array.isArray(list) ? list : []).filter((x) => x && by.has(x.slug)).map((x) => ({ ...x, post: by.get(x.slug) }));
   }
 
-  const core = { stamp, tilt, colorOf, bars, shortDay, joinPopular, cpLen };
+  const core = { stamp, tilt, colorOf, points, shortDay, joinPopular, cpLen };
   if (typeof module !== "undefined" && module.exports) { module.exports = core; return; }
 
   const cfg = root.BLOG_COMMUNITY, doc = document;
@@ -80,24 +80,37 @@
     const stat = (label, n) => el("div", null, el("dt", null, label), el("dd", null, num(n)));
     box.append(el("dl", { class: "home-stats" }, stat("오늘", d.today), stat("전체", d.total)));
     if (!d.days.length) return;
-    const heights = bars(d.days);
+    const pts = points(d.days), step = pts.length > 1 ? 100 / (pts.length - 1) : 20;
     const chart = el("div", { class: "home-chart", role: "group", "aria-label": `최근 ${d.days.length}일 방문자 수` });
+    const NS = "http://www.w3.org/2000/svg", svg = doc.createElementNS(NS, "svg");
+    for (const [k, v] of [["viewBox", "0 0 100 100"], ["preserveAspectRatio", "none"], ["aria-hidden", "true"]]) svg.setAttribute(k, v);
+    const line = pts.map((p) => `${p.x},${p.y}`).join(" ");
+    for (const [tag, cls, val] of [["polygon", "home-area", `0,100 ${line} 100,100`], ["polyline", "home-line", line]]) {
+      const e = doc.createElementNS(NS, tag);
+      e.setAttribute("class", cls); e.setAttribute("points", val);
+      if (pts.length > 1) svg.append(e);
+    }
+    chart.append(svg);
     const tip = el("div", { class: "home-tip", hidden: "" });
     d.days.forEach((x, i) => {
-      const text = `${shortDay(x.day)} · ${num(x.visitors)}명`;
-      const col = el("button", { type: "button", class: "home-col" + (i === d.days.length - 1 ? " is-today" : ""), "aria-label": text });
-      const bar = el("span", { class: "home-bar" });
-      bar.style.height = heights[i] + "%";
-      col.append(bar);
+      const p = pts[i], text = `${shortDay(x.day)} · ${num(x.visitors)}명`;
+      const dot = el("span", { class: "home-dot" + (i === pts.length - 1 ? " is-today" : "") });
+      dot.style.left = p.x + "%"; dot.style.top = p.y + "%";
+      /* 점보다 넓은 투명 칸으로 마우스·손가락·키보드를 받는다 */
+      const hit = el("button", { type: "button", class: "home-hit", "aria-label": text });
+      const from = Math.max(0, p.x - step / 2);
+      hit.style.left = from + "%"; hit.style.width = Math.min(100, p.x + step / 2) - from + "%";
       const show = () => {
+        dot.classList.add("is-on");
         tip.textContent = text; tip.hidden = false;
-        const half = tip.offsetWidth / 2, mid = col.offsetLeft + col.offsetWidth / 2;
-        tip.style.left = Math.min(Math.max(mid, half), chart.clientWidth - half) + "px";
+        const half = tip.offsetWidth / 2, w = chart.clientWidth;
+        tip.style.left = Math.min(Math.max((p.x / 100) * w, half), w - half) + "px";
+        tip.style.top = p.y + "%";
       };
-      const hide = () => { tip.hidden = true; };
-      col.addEventListener("pointerenter", show); col.addEventListener("focus", show); col.addEventListener("click", show);
-      col.addEventListener("pointerleave", hide); col.addEventListener("blur", hide);
-      chart.append(col);
+      const hide = () => { dot.classList.remove("is-on"); tip.hidden = true; };
+      hit.addEventListener("pointerenter", show); hit.addEventListener("focus", show); hit.addEventListener("click", show);
+      hit.addEventListener("pointerleave", hide); hit.addEventListener("blur", hide);
+      chart.append(dot, hit);
     });
     chart.append(tip);
     box.append(chart);

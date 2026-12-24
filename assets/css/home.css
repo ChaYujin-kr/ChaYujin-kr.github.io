@@ -12,12 +12,14 @@
 .home-stats { display: flex; gap: 2rem; margin: 0 0 1rem; }
 .home-stats dt { font-size: .8rem; font-weight: 400; color: var(--h-muted); }
 .home-stats dd { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.2; color: var(--heading-color); }
-.home-chart { position: relative; display: flex; gap: 2px; height: 6.5rem; border-bottom: 1px solid var(--h-line); }
-.home-col { flex: 1 1 0; max-width: 2.2rem; display: flex; align-items: flex-end; justify-content: center; padding: 0; border: 0; background: none; }
-.home-bar { display: block; width: 70%; border-radius: 4px 4px 0 0; background: var(--cl-accent-2); opacity: .5; }
-.home-col.is-today .home-bar, .home-col:hover .home-bar, .home-col:focus-visible .home-bar { opacity: 1; }
-.home-col:focus-visible { outline: 2px solid var(--link-color); outline-offset: 1px; }
-.home-tip { position: absolute; bottom: calc(100% + .3rem); transform: translateX(-50%); white-space: nowrap; pointer-events: none; font-size: .78rem;
+.home-chart { position: relative; height: 6.5rem; margin: 2.2rem 6px 0; border-bottom: 1px solid var(--h-line); }
+.home-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.home-line { fill: none; stroke: var(--cl-accent-2); stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.home-area { fill: var(--cl-accent-2); opacity: .1; }
+.home-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--cl-accent-2); box-shadow: 0 0 0 2px var(--main-bg, #fff); opacity: 0; }
+.home-dot.is-today, .home-dot.is-on { opacity: 1; }
+.home-hit { position: absolute; top: 0; bottom: 0; padding: 0; border: 0; background: none; }
+.home-tip { position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - .6rem)); white-space: nowrap; pointer-events: none; font-size: .78rem;
   padding: .2rem .55rem; border-radius: 6px; background: var(--heading-color, #222); color: var(--main-bg, #fff); }
 .home-axis { display: flex; justify-content: space-between; font-size: .75rem; color: var(--h-muted); margin-top: .3rem; }
 
@@ -66,11 +68,11 @@
 .gb-owner textarea { border: 1px solid var(--h-line); border-radius: 10px; padding: .6rem .75rem; line-height: 1.6; }
 .gb-gsi:not(:empty) { margin-top: .75rem; color-scheme: light; }
 @media (prefers-contrast: more) { .gb-note { border: 1px solid #000; } }
-@media (forced-colors: active) { .gb-note { border: 1px solid; } .home-bar { background: Highlight; forced-color-adjust: none; opacity: 1; } }
+@media (forced-colors: active) { .gb-note { border: 1px solid; } .home-line { stroke: Highlight; } .home-dot { background: Highlight; forced-color-adjust: none; } }
 .home { padding-top: 1.25rem; }
 .home h2 .anchor { display: none; }
 .home #post-list { margin-top: 0; padding: 0; }
 .home #post-list .card-wrapper:first-child { margin-top: 0; }
 .home-tags .d-flex { gap: .5rem; margin: 0 !important; }
 .home-tags .post-tag { margin: 0; padding: .3rem .8rem; font-size: .9rem; line-height: 1.4; }
-@media (min-width: 768px) { .home-chart { height: 13rem; } }
+@media (min-width: 768px) { .home-chart { height: 12rem; } }
