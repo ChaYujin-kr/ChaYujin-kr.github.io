@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>판테온의 도도 · 스토리 게임</title>
-<meta name="description" content="자정의 판테온, 패션쇼 한가운데서 디자이너가 쓰러지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
+<meta name="description" content="자정의 판테온, 천장의 보석이 사라지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
 <link rel="canonical" href="https://chayujin-kr.github.io/games/pantheon-dodo/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="판테온의 도도">
-<meta property="og:description" content="자정의 판테온, 패션쇼 한가운데서 디자이너가 쓰러지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
+<meta property="og:description" content="자정의 판테온, 천장의 보석이 사라지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
 <meta property="og:url" content="https://chayujin-kr.github.io/games/pantheon-dodo/">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,6 +67,13 @@ button,select{font:inherit;color:inherit}
 .dodo .a.no{color:var(--red)}
 .ev{border-left:2px solid var(--gold);padding:4px 10px;font-size:13px;max-width:62ch;animation:rise .4s ease-out}
 .ev b{display:block;font:700 11px var(--f-mono);color:var(--gold);letter-spacing:.08em}
+.card h2{margin-top:0}
+.evl,.end .next{margin:0;padding:0}
+.end h2,.end p{margin:0}
+.hint{font-size:12.5px;color:var(--sky)}
+.end .next{list-style:none;display:grid;gap:5px;font-size:13.5px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn.alt{background:none;border:1px solid var(--gold);color:var(--gold)}
 .zom{border:1px solid var(--zom);color:var(--zom);border-radius:8px;padding:7px 12px;font-size:13px;max-width:62ch;animation:rise .4s ease-out}
 .dl{font:700 12px var(--f-mono);display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);animation:rise .4s ease-out}
 .dl .up{color:var(--zom)}.dl .dn{color:var(--red)}
@@ -133,7 +140,9 @@ button,select{font:inherit;color:inherit}
 .su i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:15px var(--f-disp);font-style:normal;color:#14161C}
 .su b{display:block;font-size:13px}
 .su small{color:var(--muted)}
-.su .lie{color:var(--red);font-weight:700}
+.su .lie{color:var(--red);font-weight:700;margin-top:3px}
+.su .said{margin-top:3px;padding-left:8px;border-left:2px solid var(--line)}
+.evl li.gh{border:0;padding:0;margin-top:4px;font:700 11.5px var(--f-ui);color:var(--gold)}
 .evl{list-style:none;display:grid;gap:7px}
 .evl li{font-size:12.5px;border-left:2px solid var(--line);padding-left:8px;color:var(--muted)}
 .evl li.got{border-color:var(--gold);color:var(--ink)}
@@ -174,7 +183,7 @@ button,select{font:inherit;color:inherit}
       <div class="story" id="story" aria-live="polite">
         <div class="cover">
           <h1>판테온의 <span>도도</span></h1>
-          <p class="p">패션쇼 한가운데서 디자이너가 쓰러지고 귀빈들은 좀비가 됐다. 도도새와 함께 03:00 전에 범인을 찾자.</p>
+          <p class="p">패션쇼가 한창이던 자정, 천장의 보석 "별 조각"이 사라지고 귀빈들이 좀비가 됐다. 도도새와 함께 03:00 전에 누가, 어떻게, 왜 그랬는지 밝히자.</p>
           <div><button class="btn" id="startBtn" type="button">런웨이로 들어간다</button></div>
         </div>
       </div>
@@ -216,17 +225,19 @@ const SUS={
   dom:{n:'도메니코',r:'판테온 관리인. 40년째',c:'#9FB7C9'}
 };
 const EV={
-  gold:['금박 가루','루치오 어깨에 묻은 돔 안쪽 금박.'],
-  beans:['검은 콩 아홉 알','오쿨루스 아래, 원을 그리며 놓임.'],
-  socket:['비어 있는 홈','천장에 박혀 있던 "별 조각"이 없다.'],
-  cloak:['사라진 별자리 망토','피날레 의상 한 벌이 사라졌다.'],
-  mac:['맥북 속 CCTV','23:58, 망토 입은 사람이 돔에 오른다. 반지.'],
-  pizza:['하와이안피자 상자','23:40, "S. 백작". 상자에 반지 자국.'],
-  rite:['찢긴 의식서','"검은 콩 아홉 알로 망자를 깨운다." 뒷장은 찢김.'],
-  sleeve:['백작 소매의 금박','소매 끝에 묻은 돔의 금박.']
+  pizza:['하와이안피자 상자','23:40, 뒷문으로 배달. 상자에 동그란 반지 자국.'],
+  cloak:['사라진 망토','얼굴까지 가리는 피날레 의상이 없어졌다.'],
+  mac:['23:58 CCTV','망토를 쓴 사람이 천장으로 올라간다. 손에는 반지.'],
+  gold:['금박 가루','루치오 어깨에 떨어진 금박. 천장의 별 자리 둘레에만 있는 것이다.'],
+  beans:['검은 콩 아홉 알','빈 별 자리 바로 아래에 원을 그리며 놓였다.'],
+  rite:['찢긴 의식서','"검은 콩 아홉 알을 놓고 별을 떼면 망자가 깨어난다."'],
+  socket:['빈 별 자리','천장에 박혀 있던 보석 "별 조각"을 누가 떼어 갔다.'],
+  deal:['외투 속 편지','"천장의 별, 300만 유로에 사겠소. 오늘 밤 넘기시오."']
 };
+/* 증거판은 지목할 때 답해야 하는 세 가지로 묶는다. */
+const GROUPS=[['누가',['pizza','cloak','mac','gold']],['어떻게',['beans','rite']],['왜',['socket','deal']]];
 let S;
-function fresh(){return{t:0,z:0,acorn:7,outfitLv:0,outfit:'구겨진 트렌치코트',ev:{},lie:{},asked:{},done:{},talked:{},over:false};}
+function fresh(){return{t:0,z:0,acorn:7,outfitLv:0,outfit:'구겨진 트렌치코트',ev:{},note:{aria:[],count:[],dom:[]},asked:{},done:{},talked:{},over:false};}
 
 /* ---------- render ---------- */
 const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
@@ -237,9 +248,9 @@ function renderTop(){
   $('#outfit').textContent=S.outfit;
 }
 function renderBoard(){
-  $('#sus').innerHTML=Object.entries(SUS).map(([k,s])=>`<div class="su"><i style="background:${s.c}">${s.n[0]}</i><div><b>${s.n}</b><small>${s.r}</small>${S&&S.lie[k]?`<div class="lie">거짓말: ${S.lie[k]}</div>`:''}</div></div>`).join('');
+  $('#sus').innerHTML=Object.entries(SUS).map(([k,s])=>`<div class="su"><i style="background:${s.c}">${s.n[0]}</i><div><b>${s.n}</b><small>${s.r}</small>${S?S.note[k].map(([t,lie])=>`<div class="${lie?'lie':'said'}">${lie?'거짓말! ':''}${t}</div>`).join(''):''}</div></div>`).join('');
   const got=S?Object.keys(S.ev).length:0; $('#evCount').textContent=got+' / 8';
-  $('#evl').innerHTML=Object.entries(EV).map(([k,e])=>S&&S.ev[k]?`<li class="got"><b>${e[0]}</b>${e[1]}</li>`:'<li>???</li>').join('');
+  $('#evl').innerHTML=GROUPS.map(([g,ks])=>`<li class="gh">${g}</li>`+ks.map(k=>S&&S.ev[k]?`<li class="got"><b>${EV[k][0]}</b>${EV[k][1]}</li>`:'<li>???</li>').join('')).join('');
 }
 
 /* ---------- output ---------- */
@@ -249,7 +260,12 @@ const pace=t=>RM?50:Math.min(1300,320+t.length*14);
 async function n(t){if(!t)return;await wait(pace(t));put('p',t);}
 async function say(w,t,cls=''){if(!t)return;await wait(pace(t));put('say '+cls,`<b>${w}</b><span>${t}</span>`);}
 const me=t=>say('나',t,'me');
-async function gain(k){ if(S.ev[k]) return; S.ev[k]=true; await wait(RM?50:350); put('ev',`<b>증거 확보</b>${EV[k][0]} · ${EV[k][1]}`); renderBoard(); }
+async function gain(k){
+  if(S.ev[k]) return; const before=openQs(); S.ev[k]=true; await wait(RM?50:350);
+  put('ev',`<b>증거 확보</b>${EV[k][0]} · ${EV[k][1]}`); renderBoard();
+  const now=openQs(), who=Object.keys(SUS).filter(x=>now[x]>before[x]).map(x=>SUS[x].n);
+  if(who.length) put('hint',`새 질문이 생겼다: ${who.join(', ')}`);
+}
 async function zombie(t){await wait(RM?50:400);put('zom',t);}
 const canPick=(opts,id)=>opts.some(o=>!o.grp&&!o.hide&&!o.off&&o.id===id);
 function ask(opts,prompt){ return RP.step(()=>{live();return askUI(opts,prompt);},v=>canPick(opts,v)); }
@@ -270,7 +286,7 @@ function askUI(opts,prompt){
     const dock=dockHead(prompt||'어떻게 할까?',`선택지 ${shown}개`,shown>5);
     const box=document.createElement('div'); box.className='opts'; let done=false;
     if(inScene){
-      const b=document.createElement('button');b.type='button';b.className='opt k-look';b.innerHTML=`<b>조사하기</b><small>둘러보기 · 10분</small>`;
+      const b=document.createElement('button');b.type='button';b.className='opt k-look';const left=opts.filter(o=>o.loc&&!o.off).length;b.disabled=!left;b.innerHTML=`<b>조사하기</b><small>${left?`남은 곳 ${left} · 10분`:'다 둘러봤다'}</small>`;
       b.onclick=()=>openScene(opts,id=>{if(done)return;done=true;busy();r(id);},b);box.append(b);
     }
     opts.filter(o=>!o.hide&&!o.loc).forEach(o=>{
@@ -310,104 +326,116 @@ async function spend(){
   put('dl',`<span>10분 경과 · ${fmt(S.t)}</span><span class="dn">좀비 위험 +${inc}</span>`);
   if(S.t===40) await zombie('00:40 · 좀비들이 옷을 평가한다.');
   if(S.t===90) await zombie('01:30 · 촌스러운 경비원이 둘러싸였다.');
-  if(S.t===140) await zombie('');
+  if(S.t===140) await zombie('02:20 · 창밖이 옅어진다. 곧 지목해야 한다.');
 }
 
 /* ---------- actions ---------- */
 async function look(k){
   S.done[k]=(S.done[k]||0)+1;
   if(k==='center'){
-    await n('');
-    await n('');
+    await n('루치오는 숨을 쉰다. 쓰러질 때 다친 곳도 없다.');
+    await n('어깨에 금박 가루가 묻어 있다. 천장에서 별을 떼어 낼 때 떨어진 것이다. 떼어 낸 사람에게도 묻었을 것이다.');
     await gain('gold');
   } else if(k==='oculus'){
-    await n('');
-    await gain('beans');
-    await n('위를 보니 "별 조각" 자리가 비었다.');
+    await n('달빛 아래 천장을 올려다본다. 별 조각이 있던 자리가 비었다. 도구로 떼어 낸 자국이 있다.');
     await gain('socket');
-    await say('도도','꾸르륵.');
+    await n('바로 밑 바닥에는 검은 콩이 놓여 있다.');
+    await gain('beans');
   } else if(k==='back'){
-    await n('');
+    await n('피날레 의상 가운데 별자리 망토만 없다. 그 자리에 처음 보는 남자 외투가 걸려 있다.');
     await gain('cloak');
-    const c=await ask([{id:'jacket',t:'루치오의 새 시즌 재킷',s:'좀비들이 존경할 옷'},{id:'hawaii',t:'하와이안 셔츠',s:'시원하긴 하다'},{id:'keep',t:'그냥 트렌치코트로 간다'}],'옷걸이에 남은 옷들이 있다.');
-    if(c==='jacket'){S.outfitLv=2;S.outfit='루치오 새 시즌 재킷';renderTop(); await n('좀비가 고개를 끄덕인다.');}
+    const c=await ask([{id:'jacket',t:'루치오의 새 시즌 재킷',s:'좀비들이 존경할 옷'},{id:'hawaii',t:'하와이안 셔츠',s:'시원하긴 하다'},{id:'keep',t:'그냥 트렌치코트로 간다'}],'갈아입을까? 좀비들은 옷을 본다.');
+    if(c==='jacket'){S.outfitLv=2;S.outfit='루치오 새 시즌 재킷';renderTop(); await n('좀비가 고개를 끄덕인다. 이제 덜 위험하다.');}
     else if(c==='hawaii'){S.outfitLv=-1;S.outfit='하와이안 셔츠';renderTop(); await zombie('좀비들이 파인애플 무늬에 분노한다.');}
-    else await n('');
   } else if(k==='mac'){
-    await n('힌트: "내가 사랑한 마지막 새가 마지막으로 목격된 해".');
-    await say('도도','');
+    await n('잠금 화면 힌트: "내가 사랑한 마지막 새가 마지막으로 목격된 해".');
     const c=await ask([{id:'1662',t:'DODO1662'},{id:'1598',t:'DODO1598'},{id:'2024',t:'DODO2024'}],'비밀번호를 입력한다.');
     if(c==='1662'){
-      await n('');
+      await n('잠금이 풀린다. CCTV 영상이 떠 있다.');
       await gain('mac');
-      await n('아리아의 메일. "또 당신 이름으로 내면, 오늘이 마지막 쇼예요."');
-      S.ariaMail=true;
-    } else {await n('틀렸다.'); S.done.mac=0;}
+      await n('아리아가 보낸 메일도 있다. "오늘이 마지막 쇼예요."');
+    } else {await n('틀렸다. 도도가 한숨을 쉰다.'); S.done.mac=0;}
   } else if(k==='trash'){
-    await n('');
-    await n('');
+    await n('맨 위에 피자 상자가 있다. 받은 사람은 자정 전에 이미 이 안에 있었다.');
     await gain('pizza');
   } else if(k==='room'){
-    await n('');
-    await n('');
+    await n('낡은 의식서가 펼쳐져 있다. 멈추는 법이 적힌 뒷장은 찢겨 나갔다.');
     await gain('rite');
   }
 }
+
+/* ---------- 심문 ----------
+ * 한 사람에게 질문 서너 개뿐이다. need 의 단서(또는 앞선 질문)가 있어야 열리고, 답은 용의자 칸에 적힌다.
+ * lie: 들킨 거짓말로 적는다. 지목할 때 증거가 된다. */
+const TALK={
+  aria:[
+    {id:'a1',t:'자정에 어디 있었죠?',need:[],note:'자정에는 모델 열두 명과 있었다.',
+      run:()=>say('아리아','모델 열두 명 옷을 입히고 있었어요. 다들 봤고요.')},
+    {id:'a2',t:'망토 자리에 걸린 외투는 누구 거죠?',need:['cloak'],note:'누가 망토를 가져가고 외투를 두고 갔다.',
+      run:async()=>{await say('아리아','몰라요. 누가 망토를 가져가면서 두고 갔어요. 주머니에 뭐가 들었던데, 보세요.'); await gain('deal');}},
+    {id:'a3',t:'"마지막 쇼"라는 메일은 뭐죠?',need:['mac'],note:'그만두겠다는 메일이었다. 반지는 안 낀다.',
+      run:()=>say('아리아','그만두겠다는 뜻이었어요. 그리고 CCTV 속 사람은 나 아니에요. 난 반지 안 껴요. 바늘에 걸리거든요.')}
+  ],
+  count:[
+    {id:'c1',t:'언제 도착했죠?',need:[],note:'자정 직전에 막 도착했다.',
+      run:()=>say('백작','자정 직전에 막 도착했소. 저녁도 못 먹었지.')},
+    {id:'c2',t:'23시 40분에 피자를 받았죠?',need:['c1','pizza'],lie:true,note:'23:40에 이미 뒷문에서 피자를 받았다.',
+      run:async()=>{await say('백작','내가? 로마 귀족은 파인애플을 피자에 올리지 않소!'); await n('상자의 동그란 자국에 백작의 반지를 대 본다. 꼭 맞는다.'); await say('백작','…배가 고팠소. 그게 죄요?');}},
+    {id:'c3',t:'소매 좀 볼까요?',need:['gold'],lie:true,note:'"벽에 스쳤다"는 소매의 금박은 천장에만 있다.',
+      run:async()=>{await n('벨벳 소매 끝에서 금박이 떨어진다.'); await say('백작','벽에 스쳤나 보지.'); await n('이 금박은 천장의 별 자리 둘레에만 있다.');}},
+    {id:'c4',t:'별을 팔기로 했죠?',need:['c2','c3','deal'],note:'별을 떼어 냈다고 인정했다.',
+      run:async()=>{await n('편지를 내민다. 백작의 와인잔이 떨린다.'); await say('백작','…빚이 많소. 별만 떼면 되는 줄 알았지. 좀비는 그사이 아무도 위를 못 보게 하려던 거요.');}}
+  ],
+  dom:[
+    {id:'d1',t:'오늘 밤 이상한 사람은 없었나요?',need:[],note:'23:40, 반지 많은 손님이 뒷문에서 피자를 받았다.',
+      run:()=>say('도메니코','23시 40분에 누가 뒷문으로 피자를 받으러 왔소. 모자를 눌러써서 얼굴은 못 봤지만, 반지가 많더군.')},
+    {id:'d2',t:'별 조각이 대체 뭐죠?',need:['socket'],note:'별 조각은 비싸게 팔리는 보석이자, 망자를 재우는 돌이다.',
+      run:()=>say('도메니코','하늘에서 떨어진 보석이오. 부르는 게 값이지. 그런데 이 신전의 망자들을 재우는 돌이기도 하오. 떼면 큰일 나지.')},
+    {id:'d3',t:'의식서 뒷장은 누가 찢었죠?',need:['rite'],note:'뒷장을 갖고 있다. 별을 돌려놓으면 모두 깨어난다.',
+      run:()=>say('도메니코','내가 찢어서 갖고 있소. 별을 제자리에 돌려놓으면 다들 깨어난다고 적혀 있지. 그러니 별부터 찾으시오.')}
+  ]
+};
+const has=x=>!!(S.ev[x]||S.asked[x]);
+const newQs=k=>TALK[k].filter(q=>!S.asked[q.id]&&q.need.every(has));
+const openQs=()=>Object.fromEntries(Object.keys(TALK).map(k=>[k,newQs(k).length]));
+const MEET={aria:'아리아가 망가진 드레스를 고치고 있다.',count:'백작이 태연하게 와인을 마신다. 손가락마다 반지다.',dom:'도메니코가 빗자루로 좀비를 막고 서 있다.'};
+/* 한 번 찾아가면 열린 질문을 이어서 물을 수 있다. 아무것도 묻지 않으면 시간이 가지 않는다. */
 async function talk(k){
-  S.talked[k]=(S.talked[k]||0)+1;
-  const opts=[{id:'alibi',t:'"자정 직전 어디 있었죠?"'}].concat(Object.keys(S.ev).map(e=>({id:e,t:`증거 제시: ${EV[e][0]}`})));
-  if(k==='aria'){
-    await n('');
-    const c=await ask(opts,'아리아에게 무엇을 물을까?');
-    if(c==='alibi'){await say('아리아','자정까지 모델 열두 명 피팅했어요.'); await n('');}
-    else if(c==='mac'){await say('아리아','난 반지 안 껴요. 바늘에 걸리거든요.'); await n('');}
-    else if(c==='cloak'){await say('아리아','루치오가 백작한테 보여 주려던 옷이에요.');}
-    else if(c==='gold'||c==='beans'){await say('아리아','난 고소공포증이에요.');}
-    else {await say('아리아','루치오한테 물어보세요.');}
-    if(S.ariaMail) {await say('아리아','메일 봤죠? 화난다고 다 저주하진 않아요.');}
-  } else if(k==='count'){
-    await n('백작이 와인을 마신다. 손가락마다 반지.');
-    const c=await ask(opts,'백작에게 무엇을 물을까?');
-    if(c==='alibi'){await say('백작','자정 직전에 왔소. 파인애플 피자 같은 신성모독은 안 먹지.');S.claim=true;}
-    else if(c==='pizza'){
-      if(!S.claim){await say('백작','피자? 나와 무슨 상관이오.'); await n('먼저 알리바이부터 듣자.');}
-      else {await say('백작','…누가 내 이름을 도용한 거요.'); await n('상자 자국과 반지 크기가 같다.'); S.lie.count='신성모독이라더니 하와이안피자를 시켰다'; renderBoard();}
-    } else if(c==='gold'){await n('백작의 소매에서 금빛이 반짝인다.'); await gain('sleeve');}
-    else if(c==='mac'){await say('백작','반지 낀 사람이 나뿐이오?'); await n('');}
-    else if(c==='socket'){await say('백작','수집가라면 누구나 탐내지. 나는 아니지만.');}
-    else await say('백작','이 난리에 그런 걸 묻다니.');
-  } else {
-    await n('');
-    const c=await ask(opts,'도메니코에게 무엇을 물을까?');
-    if(c==='alibi'){await say('도메니코','피자 주문한 사람이 뒷문까지 받으러 왔지.'); await say('도메니코','망토를 썼소. 반지가 많더군.');}
-    else if(c==='rite'){await say('도메니코','오늘 밤 찢겼소. 별 조각을 끼우면 망자가 잠든다는 장이지.');S.cure=true;}
-    else if(c==='socket'){await say('도메니코','판테온의 심장이오. 빠지면 잠든 것들이 깨어나지.');}
-    else if(c==='beans'){await say('도메니코','진짜 의식은 콩을 뒤로 던지오. 초짜 짓이야.');}
-    else await say('도메니코','40년째 이 문을 지켰소.');
+  let asked=0;
+  if(!S.talked[k]) await n(MEET[k]);
+  while(newQs(k).length){
+    const c=await ask([...newQs(k).map(q=>({id:q.id,t:q.t})),{id:'back',t:asked?'그만 묻는다':'돌아간다'}],`${SUS[k].n}에게 무엇을 물을까?`);
+    if(c==='back') break;
+    const q=TALK[k].find(x=>x.id===c), before=openQs(); S.asked[c]=true; asked++;
+    await me(q.t); await q.run();
+    S.note[k].push([q.note,!!q.lie]); renderBoard();
+    if(q.lie) put('ev',`<b>거짓말을 잡았다</b>${q.note}`);
+    if(newQs(k).length>before[k]-1&&q.need.length) put('hint','더 캐물을 것이 생겼다.');
   }
+  if(asked) S.talked[k]=(S.talked[k]||0)+1;
+  return asked>0;
 }
+const lies=()=>['c2','c3'].filter(x=>S.asked[x]).length;
+
 const QUESTIONS=[
-  {id:'q1',t:'범인은 별자리 망토를 입었니?',a:true,need:'cloak'},
-  {id:'q2',t:'아리아가 돔 위에 올라갔니?',a:false},
-  {id:'q3',t:'루치오는 범인의 표적이었니?',a:false,need:'gold'},
-  {id:'q4',t:'범인은 하와이안피자를 먹었니?',a:true,need:'pizza'},
-  {id:'q5',t:'도메니코가 콩을 던졌니?',a:false,need:'beans'},
+  {id:'q3',t:'범인은 루치오를 해치려 했니?',a:false},
+  {id:'q2',t:'아리아가 천장에 올라갔니?',a:false},
+  {id:'q9',t:'범인에게도 금박이 묻었니?',a:true,need:'gold'},
+  {id:'q5',t:'도메니코가 콩을 놓았니?',a:false,need:'beans'},
   {id:'q6',t:'별 조각은 아직 이 안에 있니?',a:true,need:'socket'},
-  {id:'q7',t:'좀비 소동은 도둑질의 연막이니?',a:true,need:'socket'},
   {id:'q8',t:'도도, 너는 그냥 새니?',a:false}
 ];
+const dodoQs=()=>QUESTIONS.filter(q=>!S.asked[q.id]&&(!q.need||S.ev[q.need]));
 async function askDodo(){
-  const qs=QUESTIONS.filter(q=>!S.asked[q.id]).map(q=>({id:q.id,t:q.t,s:q.need&&!S.ev[q.need]?'관련 증거가 필요하다':'',off:q.need&&!S.ev[q.need]}));
+  const qs=dodoQs().map(q=>({id:q.id,t:q.t}));
   qs.push({id:'back',t:'그만둔다'});
   const c=await ask(qs,`도토리 하나에 질문 하나. 남은 도토리 ${S.acorn}개.`);
   if(c==='back') return;
   const q=QUESTIONS.find(x=>x.id===c); S.asked[c]=true; S.acorn--; renderTop();
   await me(q.t);
-  await n('');
   await wait(RM?50:600);
   put('dodo',`<div class="bird"></div><div><div class="q">${q.t}</div><div class="a ${q.a?'':'no'}">${q.a?'예.':'아니요.'}</div></div>`);
   if(c==='q8') await n('…새가 아니라고?');
-  if(c==='q3') await n('');
 }
 
 /* ---------- accusation ---------- */
@@ -416,8 +444,8 @@ function accuseForm(){
     const dock=dockHead('모두가 보는 런웨이 위에서 발표한다.','지목하기',false);
     const f=document.createElement('div'); f.className='form';
     f.innerHTML=`<label for="aWho">범인</label><select id="aWho"><option value="">고르세요</option><option value="count">실베스트로 백작</option><option value="aria">아리아 콘티</option><option value="dom">도메니코</option><option value="lucio">루치오 자신</option></select>
-      <label for="aHow">수법</label><select id="aHow"><option value="">고르세요</option><option value="rite">레무리아 의식 (검은 콩)</option><option value="pizza">저주받은 파인애플 피자</option><option value="mac">맥북으로 조명 시스템 해킹</option></select>
-      <label for="aWhy">동기</label><select id="aWhy"><option value="">고르세요</option><option value="relic">별 조각을 훔치려는 연막</option><option value="revenge">루치오에 대한 복수</option><option value="show">쇼를 망치려고</option></select>`;
+      <label for="aHow">수법</label><select id="aHow"><option value="">고르세요</option><option value="pizza">피자에 약을 탔다</option><option value="rite">검은 콩 의식으로 망자를 깨웠다</option><option value="mac">조명으로 최면을 걸었다</option></select>
+      <label for="aWhy">동기</label><select id="aWhy"><option value="">고르세요</option><option value="revenge">루치오에게 복수하려고</option><option value="show">쇼를 망치려고</option><option value="relic">별 조각을 훔쳐 팔려고</option></select>`;
     const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='범인을 지목한다'; b.disabled=true;
     f.addEventListener('change',()=>{b.disabled=!($('#aWho').value&&$('#aHow').value&&$('#aWhy').value);});
     b.onclick=()=>{const v={who:$('#aWho').value,how:$('#aHow').value,why:$('#aWhy').value};dock.querySelectorAll('button,select').forEach(x=>x.disabled=true);res(v);};
@@ -428,28 +456,27 @@ function accuseForm(){
 const SUS_ALL={count:1,aria:1,dom:1,lucio:1};
 async function accuse(){
   put('tick','지목');
-  await n('');
   const v=await RP.step(()=>{live();return accuseForm();},x=>x.who in SUS_ALL&&!!x.how&&!!x.why); busy();
   const names={count:'실베스트로 백작',aria:'아리아 콘티',dom:'도메니코',lucio:'루치오 베르데 본인'};
   await me(`범인은 ${names[v.who]}입니다.`);
   const right=v.who==='count', how=v.how==='rite', why=v.why==='relic';
-  const proof=(S.lie.count?1:0)+(S.ev.sleeve?1:0)+(S.ev.mac?1:0)+(S.ev.pizza?1:0);
-  if(!right) return ending('wrong');
+  if(!right){S.miss='지목한 사람의 말에는 거짓이 없었다. 누구의 말이 단서와 어긋나는지 보자.'; return ending('wrong');}
   await say('백작','증거가 있소?');
-  if(proof<2){await n('증거가 부족하다. 백작이 걸어 나간다.'); return ending('weak');}
-  if(S.lie.count) await me('신성모독이라면서, 하와이안피자를 시켰죠.');
-  if(S.ev.sleeve) await me('소매의 금박은 돔 위에서만 묻어요.');
-  if(S.ev.mac) await me('CCTV 속 별자리 망토, 그리고 반지.');
-  if(!how||!why){await say('백작','범인은 맞혔는데 이야기가 엉망이군.'); await n(''); return ending('half');}
-  await n('백작이 망토를 걷는다. 빛나는 돌.');
-  await say('백작','지붕에 두기엔 너무 아름답잖소.');
+  if(lies()+(S.ev.mac?1:0)<2){await n('내놓을 증거가 모자란다.'); return ending('weak');}
+  if(S.asked.c2) await me('자정 직전에 왔다고 했죠. 피자는 23시 40분에 받았으면서.');
+  if(S.asked.c3) await me('소매의 금박은 천장의 별 자리에만 있어요.');
+  if(S.ev.mac) await me('CCTV에도 반지 낀 손이 찍혔고요.');
+  if(!how||!why){S.miss=!how&&!why?'수법과 동기가 모두 틀렸다.':!how?'수법이 틀렸다. 동기는 맞았다.':'동기가 틀렸다. 수법은 맞았다.'; await say('백작','이야기가 엉망이군. 그걸로 날 잡겠다고?'); return ending('half');}
+  if(S.ev.deal) await me('300만 유로에 팔기로 한 편지도 있어요.');
+  await n('백작이 품에서 별 조각을 꺼낸다. 달빛처럼 빛난다.');
+  await say('백작','이것만 있으면 빚을 다 갚는데.');
   return finale();
 }
 async function finale(){
   const c=await ask([
     {id:'acorn',t:'도도에게 도토리를 준다',s:'질문 없이, 그냥 고마워서',off:S.acorn<1},
     {id:'grab',t:'백작에게 달려든다'},
-    {id:'zombie',t:'좀비들에게 백작의 옷을 가리킨다',s:'"저 벨벳, 세 시즌 지난 거예요"'}],'별 조각은 백작 손에 있다.');
+    {id:'zombie',t:'좀비들에게 백작의 옷을 가리킨다',s:'"저 벨벳, 세 시즌 지난 거예요"'}],'별을 제자리에 돌려놓아야 한다. 어떻게 할까?');
   if(c==='acorn'){
     S.acorn--; renderTop();
     await n('날지 못한다던 새가 날아오른다.');
@@ -470,51 +497,67 @@ const END={
   true:['판테온의 마지막 신','새벽빛에 좀비들이 깨어난다. 판테온은 "모든 신의 신전". 도토리를 좋아하는 작은 신도 산다.'],
   fashion:['패션은 죽지 않는다','신문 1면: "범인의 재킷은 세 시즌 전 것."'],
   grab:['도도가 가져갔다','별 조각이 딸깍 끼워졌다. 바닥에 도토리 껍질만 남았다.'],
-  half:['범인만 맞혔다','별 조각은 되돌리지 못했다. 좀비 귀빈들은 매년 쇼를 본다.'],
-  weak:['증거 불충분','몇 달 뒤 경매에 "별빛 운석"이 나왔다. 도도는 이제 내 어깨에 앉지 않는다.'],
-  wrong:['엉뚱한 범인','반지 낀 손 하나가 뒷문으로 빠져나갔다.'],
+  half:['범인만 맞혔다','백작은 끝까지 별이 어디 있는지 말하지 않았다. 좀비 귀빈들은 매년 쇼를 본다.'],
+  weak:['증거 불충분','아무도 잡지 못한 채 아침이 왔다. 도도는 이제 내 어깨에 앉지 않는다.'],
+  wrong:['엉뚱한 범인','모두가 웅성거리는 사이, 누군가 뒷문으로 빠져나갔다.'],
   bitten:['런웨이 좀비','객석 맨 앞줄에 새 좀비가 앉았다. 트렌치코트가 꽤 멋지다.'],
   dawn:['새벽이 먼저 왔다','패션위크는 이제 "언데드 컬렉션"이다.']
 };
+/* 못 푼 결말에서는 답을 말하지 않고 다음에 볼 곳만 알려 준다. */
+function tips(k){
+  const t=[], miss=8-Object.keys(S.ev).length, q=Object.values(openQs()).reduce((a,b)=>a+b,0);
+  if(S.miss) t.push(S.miss);
+  if(k==='bitten') t.push('좀비는 옷을 본다. 백스테이지에서 갈아입어 보자.');
+  if(k==='dawn') t.push('한 사람을 찾아가면 여러 가지를 이어서 물을 수 있다.');
+  if(k==='weak') t.push('들킨 거짓말이 있어야 빠져나가지 못한다.');
+  if(miss) t.push(`못 찾은 단서가 ${miss}개 있다.`);
+  if(q) t.push(`묻지 않은 질문이 ${q}개 있다.`);
+  return t;
+}
 function ending(k){
   S.over=true;
   const [title,text]=END[k];
+  const solved=['true','fashion','grab'].includes(k), log=((SG.load()||{}).log||[]).slice();
   SG.end(k,title);
+  const back=solved?log.length-1:log.lastIndexOf('acc'), left=8-SG.ends().length;
   put('tick','엔딩');
   const card=document.createElement('section'); card.className='end';
   card.innerHTML=`<span class="lab">ENDING</span><h2>${title}</h2><p class="p">${text}</p>
-    <div class="stats"><div>시각<b>${fmt(Math.min(S.t,END_T))}</b></div><div>증거<b>${Object.keys(S.ev).length} / 8</b></div><div>남은 도토리<b>${S.acorn}</b></div><div>좀비 위험<b>${S.z}</b></div></div>
-    <span class="lab">사건의 진실</span>
-    <p class="truth">범인은 "로마 토박이 귀족"을 자처한 수집가 실베스트로 백작. 진짜 로마 귀족도 아니었다. 23시 40분 판테온 뒷문으로 하와이안피자를 받으며 들어왔고, 별자리 망토로 얼굴을 가린 채 돔 위 점검로에 올라 별 조각을 빼냈다. 관리인실에서 찢어 온 레무리아 의식으로 검은 콩을 던져 좀비 소동을 일으킨 건 도주를 위한 연막이었다. 루치오는 그 순간 오쿨루스 아래 서 있었을 뿐이다.</p>`;
-  const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='자정으로 돌아간다'; b.onclick=()=>location.reload();
-  card.append(b); $('#story').append(card);
+    <div class="stats"><div>시각<b>${fmt(Math.min(S.t,END_T))}</b></div><div>증거<b>${Object.keys(S.ev).length} / 8</b></div><div>들킨 거짓말<b>${lies()} / 2</b></div><div>좀비 위험<b>${S.z}</b></div></div>
+    ${solved?`<span class="lab">사건의 진실</span>
+    <p class="truth">백작은 빚을 갚으려고 천장의 별 조각을 300만 유로에 팔기로 했다. 23시 40분에 몰래 들어와 피자로 배를 채우고, 망토로 얼굴을 가린 채 천장에 올랐다. 검은 콩 의식으로 좀비를 깨운 건 모두의 눈을 돌리기 위해서였다. 루치오는 하필 그 아래에 서 있었다.</p>`
+    :`<span class="lab">다음에는</span><ul class="next">${tips(k).map(t=>`<li>· ${t}</li>`).join('')}</ul>`}
+    <p class="hint">${left>0?`아직 못 본 결말 ${left}개${solved?' · 마지막 선택에 따라 달라진다':''}`:'결말 여덟 개를 모두 봤다!'}</p>`;
+  const row=document.createElement('div'); row.className='btns';
+  if(back>=0){const g=document.createElement('button'); g.type='button'; g.className='btn'; g.textContent=solved?'마지막 선택 다시 하기':'지목하기 전으로'; g.onclick=()=>{SG.save({log:log.slice(0,back)});location.reload();}; row.append(g);}
+  const b=document.createElement('button'); b.type='button'; b.className='btn'+(back>=0?' alt':''); b.textContent='자정으로 돌아간다'; b.onclick=()=>location.reload();
+  row.append(b); $('#story').append(card);
   card.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
-  const d=$('#dock'); d.classList.remove('shut'); d.innerHTML='<p class="ask">사건 종료.</p>'; const b2=b.cloneNode(true); b2.onclick=()=>location.reload(); d.append(b2);
+  const d=$('#dock'); d.classList.remove('shut'); d.innerHTML='<p class="ask">사건 종료.</p>'; d.append(row);
 }
 
 /* ---------- main ---------- */
 const PLACES=[['center','로툰다 중앙','쓰러진 루치오'],['oculus','오쿨루스 아래','달빛이 떨어지는 곳'],['back','백스테이지','옷도 갈아입을 수 있다'],['mac','루치오의 맥북','잠겨 있다'],['trash','주랑 쓰레기통','좀비가 많은 쪽'],['room','관리인실','고문서']];
 async function main(){
   S=fresh(); $('#story').innerHTML=''; renderTop(); renderBoard(); busy();
-  await n('');
-  await n('디자이너 루치오가 쓰러졌다. 숨은 쉬는데 깨어나지 않는다.');
-  await n('객석의 귀빈들이 하나둘 일어선다. 눈이 하얗다.');
-  await n('문은 열리지 않는다.');
-  await say('도도','꾸르륵. (도토리 주머니를 톡톡)');
+  await n('판테온 천장에는 보석이 하나 박혀 있다. 이름은 "별 조각". 오늘 패션쇼는 그 별빛 아래에서 열렸다.');
+  await n('자정, 별빛이 꺼졌다. 디자이너 루치오가 쓰러졌고, 객석의 귀빈들은 하얀 눈을 뜨고 일어섰다. 좀비다.');
+  await n('문은 새벽까지 열리지 않는다. 범인은 아직 이 안에 있다.');
+  await say('도도','꾸르륵. (도토리를 주면 예, 아니요로 답한다)');
   while(!S.over){
     if(S.z>=100) return ending('bitten');
     if(S.t>=END_T) return ending('dawn');
     const opts=[];
     PLACES.forEach(([k,t,s])=>{const once=['center','oculus','trash','room'].includes(k)&&S.done[k]; const macDone=k==='mac'&&S.ev.mac;
       opts.push({id:'l:'+k,t,s:once||macDone?'이미 조사함':s,off:once||macDone,loc:true});});
-    Object.entries(SUS).forEach(([k,s])=>opts.push({id:'t:'+k,t:s.n,s:S.talked[k]?`심문 10분 · ${S.talked[k]}번 함`:'심문 · 10분'}));
-    opts.push({id:'dodo',t:'도도에게 묻는다',s:`도토리 ${S.acorn}개`,k:'dodo',off:S.acorn<1});
-    opts.push({id:'acc',t:'범인을 지목한다',s:'되돌릴 수 없다',k:'acc'});
+    Object.entries(SUS).forEach(([k,s])=>{const q=newQs(k).length;opts.push({id:'t:'+k,t:s.n,s:q?`새 질문 ${q}개 · 10분`:'지금은 물을 것이 없다',off:!q});});
+    opts.push({id:'dodo',t:'도도에게 묻는다',s:`도토리 ${S.acorn}개`,k:'dodo',off:S.acorn<1||!dodoQs().length});
+    opts.push({id:'acc',t:'범인을 지목한다',s:'누가, 어떻게, 왜',k:'acc'});
     const c=await ask(opts,`${fmt(S.t)} · 무엇을 할까?`);
     if(c==='acc'){ await accuse(); return; }
     if(c==='dodo'){ await askDodo(); continue; }
     const [type,key]=c.split(':');
-    if(type==='l') await look(key); else await talk(key);
+    if(type==='l') await look(key); else if(!await talk(key)) continue;
     await spend();
   }
 }
