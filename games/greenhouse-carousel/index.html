@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>온실의 회전목마 · 스토리 게임</title>
+<meta name="description" content="1958년 8월 어느 오후의 냄새를 다시 만들어 달라는 의뢰. 조향사가 되어 사흘 동안 오래된 집에서 향과 기억을 모은다.">
+<link rel="canonical" href="https://chayujin-kr.github.io/games/greenhouse-carousel/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="온실의 회전목마">
+<meta property="og:description" content="1958년 8월 어느 오후의 냄새를 다시 만들어 달라는 의뢰. 조향사가 되어 사흘 동안 오래된 집에서 향과 기억을 모은다.">
+<meta property="og:url" content="https://chayujin-kr.github.io/games/greenhouse-carousel/">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700;800&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+/* Layout: 빅토리아식 유리 온실. 위에 유리창 격자 띠, 장소는 아치형 창 카드, 옆에는 조향사의 향 수첩(채집한 향 병). */
+:root {
+  --bg: #EBF0EA;        /* 김 서린 유리 */
+  --surface: #F7F9F5;
+  --surface-2: #E1E8DF;
+  --ink: #1E2A25;
+  --muted: #5D6D66;
+  --line: #C3CFC7;
+  --iron: #34594E;      /* 녹청 철골 */
+  --rose: #A9405C;      /* 장미 */
+  --brass: #94722A;     /* 회전목마 황동 */
+  --f-display: 'Hahmlet', 'Noto Serif KR', 'AppleMyungjo', serif;
+  --f-body: 'Gowun Batang', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
+  --f-ui: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1714; --surface: #15211D; --surface-2: #1C2B26; --ink: #E4EBE5; --muted: #92A39B;
+    --line: #2A3B35; --iron: #7FB2A2; --rose: #E07E97; --brass: #D3AF60; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1714; --surface: #15211D; --surface-2: #1C2B26; --ink: #E4EBE5; --muted: #92A39B;
+  --line: #2A3B35; --iron: #7FB2A2; --rose: #E07E97; --brass: #D3AF60; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 48px;
+}
+.app { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+.glass {
+  height: 34px; border: 1.5px solid var(--iron); border-radius: 60px 60px 0 0 / 34px 34px 0 0;
+  background:
+    linear-gradient(90deg, transparent calc(50% - .75px), var(--iron) calc(50% - .75px), var(--iron) calc(50% + .75px), transparent calc(50% + .75px)),
+    repeating-linear-gradient(90deg, transparent 0 46px, var(--line) 46px 47px);
+  opacity: .8;
+}
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.top .house { font-family: var(--f-display); font-weight: 700; font-size: 16px; margin-right: auto; }
+.top .house small { font-family: var(--f-ui); font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+.top .when { color: var(--rose); font-size: 14px; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+.stage { background: var(--surface); border: 1px solid var(--line); padding: 34px clamp(18px, 4vw, 44px) 30px; min-width: 0; scroll-margin-top: 14px; }
+.place-label { font-size: 13px; color: var(--muted); letter-spacing: .04em; margin-bottom: 6px; }
+.scene-title { font-family: var(--f-display); font-weight: 700; font-size: clamp(22px, 3.4vw, 28px); margin: 0 0 20px; text-wrap: balance; }
+.story { display: grid; gap: 14px; max-width: 62ch; }
+.story p { margin: 0; font-family: var(--f-body); font-size: 17px; line-height: 1.9; word-break: keep-all; }
+.say { display: grid; grid-template-columns: 4.4em minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.say .who { font-size: 13px; color: var(--muted); text-align: right; }
+.say .who.w-m { color: var(--rose); }
+.say .who.w-l { color: var(--brass); }
+.say .who.w-h { color: var(--iron); }
+.say p { font-weight: 700; }
+.memo { font-size: 14.5px; line-height: 1.75; background: var(--surface-2); border-left: 2px solid var(--brass); padding: 12px 14px; white-space: pre-line; word-break: keep-all; }
+.fade { animation: rise .55s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.got { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 22px; font-size: 13.5px; color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 13.5px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); flex: none; }
+
+.btn { font: inherit; font-size: 15px; padding: 11px 20px; cursor: pointer; background: var(--iron); color: var(--surface); border: 1px solid var(--iron); }
+.btn:hover { background: var(--rose); border-color: var(--rose); }
+.btn:disabled { opacity: .4; cursor: not-allowed; background: var(--iron); border-color: var(--iron); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--ink); background: transparent; }
+.btn:focus-visible, .arch:focus-visible, .vial:focus-visible, .slot:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+
+/* 장소 카드: 아치형 온실 창 */
+.arches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 22px; }
+.arch {
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer; position: relative;
+  background: var(--bg); border: 1.5px solid var(--iron);
+  border-radius: 999px 999px 4px 4px / 80px 80px 4px 4px;
+  padding: 46px 14px 14px; display: grid; gap: 6px; align-content: start; min-height: 168px;
+  transition: transform .15s, background .15s;
+}
+.arch::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--line); }
+.arch > * { position: relative; background: var(--bg); }
+.arch:hover { transform: translateY(-3px); }
+.arch .nm { font-family: var(--f-display); font-weight: 700; font-size: 18px; }
+.arch .ln { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.arch .new { font-size: 12px; color: var(--rose); }
+.arch:disabled { cursor: not-allowed; border-style: dashed; opacity: .55; transform: none; }
+.hint { font-size: 13.5px; color: var(--muted); line-height: 1.7; margin: 0; max-width: 60ch; }
+
+/* 수첩 */
+.aside { display: grid; gap: 14px; min-width: 0; }
+.box { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 10px; }
+.box h3 { margin: 0; font-size: 12.5px; font-weight: 400; letter-spacing: .1em; color: var(--muted); }
+.clock { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 4px 6px; align-items: center; font-size: 12px; color: var(--muted); }
+.clock i { height: 10px; border: 1px solid var(--line); display: block; }
+.clock i.used { background: var(--iron); border-color: var(--iron); }
+.clock i.now { border-color: var(--rose); box-shadow: inset 0 0 0 1px var(--rose); }
+.notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.notes li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; font-size: 13.5px; line-height: 1.45; align-items: start; }
+.notes li .dot { margin-top: 3px; }
+.notes small { display: block; color: var(--muted); font-size: 12px; }
+.empty { font-size: 13px; color: var(--muted); }
+.facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; font-size: 13px; line-height: 1.5; }
+.facts li { padding-left: 12px; position: relative; }
+.facts li::before { content: ""; position: absolute; left: 0; top: 8px; width: 5px; height: 5px; background: var(--rose); border-radius: 50%; }
+
+/* 타이틀 */
+.title-wrap { display: grid; gap: 20px; }
+.eyebrow { font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+.title { font-family: var(--f-display); font-weight: 800; font-size: clamp(40px, 8vw, 74px); line-height: 1.08; margin: 0; text-wrap: balance; }
+.lede { font-family: var(--f-body); font-size: 17px; line-height: 1.9; margin: 0; max-width: 54ch; word-break: keep-all; }
+.keywords { display: flex; flex-wrap: wrap; gap: 8px; }
+.keywords span { font-size: 13px; border: 1px solid var(--line); padding: 3px 10px; color: var(--muted); }
+.photo { width: 100%; max-width: 420px; aspect-ratio: 8 / 5; display: block; box-shadow: 0 1px 0 var(--line), 0 10px 24px rgba(0,0,0,.12); transform: rotate(-1.2deg); }
+.photo-cap { font-size: 12.5px; color: var(--muted); margin-top: -6px; }
+
+/* 조향대 */
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+.slot { font: inherit; color: var(--ink); background: var(--bg); border: 1.5px dashed var(--line); padding: 12px; min-height: 92px; cursor: pointer; display: grid; gap: 6px; align-content: start; text-align: left; }
+.slot.filled { border-style: solid; border-color: var(--iron); }
+.slot .lv { font-size: 12px; color: var(--muted); }
+.slot .nm { font-family: var(--f-display); font-weight: 700; font-size: 15.5px; display: flex; gap: 6px; align-items: center; }
+@media (max-width: 480px) { .slots { grid-template-columns: minmax(0, 1fr); } .slot { min-height: 0; } }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
+.vial { font: inherit; color: var(--ink); text-align: left; background: var(--surface); border: 1px solid var(--line); padding: 10px 12px; cursor: pointer; display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 4px 8px; }
+.vial:hover { border-color: var(--ink); }
+.vial[aria-pressed="true"] { opacity: .4; }
+.vial .dot { width: 14px; height: 22px; border-radius: 3px 3px 6px 6px; margin-top: 2px; grid-row: span 2; }
+.vial b { font-weight: 400; font-size: 14px; }
+.vial small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+.ending-card { display: grid; gap: 6px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.ending-card .lbl { font-size: 12.5px; letter-spacing: .14em; color: var(--rose); }
+.ending-card h2 { font-family: var(--f-display); font-weight: 800; font-size: clamp(28px, 5.5vw, 42px); margin: 0; line-height: 1.2; text-wrap: balance; }
+.recap { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 26px; font-size: 13.5px; line-height: 1.6; }
+.recap div { background: var(--surface-2); padding: 10px 12px; }
+.recap b { display: block; font-weight: 400; font-size: 12px; color: var(--muted); letter-spacing: .08em; }
+
+@media (max-width: 520px) {
+  .story p { font-size: 16px; }
+  .say { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .say .who { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .fade { animation: none; } .arch { transition: none; } }
+</style>
+</head>
+<body>
+<script src="/assets/js/story-save.js" data-game="greenhouse-carousel" data-total="4"></script>
+<div class="app">
+  <div class="glass" aria-hidden="true"></div>
+  <header class="top">
+    <span class="house">헤일 하우스 <small>코츠월드, 2026년 9월</small></span>
+    <span class="when" id="when">도착 전</span>
+  </header>
+  <div class="layout">
+    <main class="stage" id="stage" aria-live="polite"></main>
+    <aside class="aside">
+      <section class="box">
+        <h3>남은 시간</h3>
+        <div class="clock" id="clock"></div>
+      </section>
+      <section class="box">
+        <h3>채집한 향</h3>
+        <ul class="notes" id="notes"></ul>
+      </section>
+      <section class="box">
+        <h3>알게 된 것</h3>
+        <ul class="facts" id="facts"></ul>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  let S = fresh();
+  let cur = { v: 'title' };
+  function fresh() { return { t: 0, notes: [], f: {}, done: [], craft: [null, null, null] }; }
+
+  const n = t => ({ k: 'n', t });
+  const s = (w, t) => ({ k: 's', w, t });
+  const m = t => ({ k: 'm', t });
+  const F = k => { S.f[k] = true; };
+
+  const SLOTS = ['아침', '정오', '오후', '저녁'];
+  const NOTE = {
+    rose_tea: { n: '장미차', d: '마른 장미 꽃잎과 다르질링. 따뜻하고 떫다.', c: '#C27A84', kind: 'mem' },
+    earth:    { n: '젖은 흙', d: '고사리와 이끼, 물 먹은 흙.', c: '#6F7C58', kind: 'mem' },
+    hybrid:   { n: '새 장미', d: '매물 사진용으로 심은 장미. 깔끔하고 단단하다.', c: '#E896B0', kind: 'off' },
+    old_rose: { n: '오래된 덩굴장미', d: '사과 껍질, 정향, 서늘함. 표찰에 ROSIE.', c: '#ECE6D3', kind: 'mem' },
+    brass:    { n: '황동과 기계유', d: '회전목마 축. 동전 같은 쇠 냄새.', c: '#B8913E', kind: 'mem' },
+    paint:    { n: '새 페인트', d: '복원업자가 칠한 에나멜.', c: '#9DB5C6', kind: 'off' },
+    bergamot: { n: '베르가못', d: '헨리의 향수. 깔끔하고 비싼 냄새.', c: '#C8C25B', kind: 'off' },
+    paper:    { n: '오래된 종이', d: '사진첩과 은 액자 뒤판.', c: '#BFA889', kind: 'neutral' },
+    toffee:   { n: '탄 설탕', d: '깡통 속 토피 포장지.', c: '#8A4A22', kind: 'rosie' },
+    soap:     { n: '석탄산 비누', d: '누런 비누. 약품처럼 깨끗한 냄새.', c: '#D6C578', kind: 'rosie' }
+  };
+  const FACTS = [
+    ['photo', '1958년 8월 가족사진. 한 아이의 얼굴만 닳아 있다'],
+    ['oldrose', '보일러 뒤 죽어 가는 덩굴장미. 표찰 "ROSIE, J.Q. 1950"'],
+    ['lily', '회전목마의 회색 말 "토피"만 다리가 부러진 적이 있다'],
+    ['rosieName', '사진 속 아이는 정원사의 딸 로지 퀸'],
+    ['tin', '토피의 안장 밑 깡통: "R.Q. & M.H. 영원한 기수들"'],
+    ['confession', '다리를 부러뜨린 건 마거릿. 로지가 대신 죄를 썼다'],
+    ['address', '로지 퀸, 더블린 "퀸스 토피" 운영'],
+    ['keepCarousel', '헨리가 회전목마 경매를 취소했다']
+  ];
+
+  // 장소와 사건
+  const PLACES = [
+    { id: 'study', nm: '서재', ln: '벽난로 위 은 액자, 헨리의 경매 서류',
+      beats: [
+        { id: 's1', title: '빛바랜 사진', fx: () => F('photo'), notes: ['paper', 'bergamot'], body: [
+          n('벽난로 위 은 액자. 뒷면에 연필로 "1958년 8월, 온실"이라고 적혀 있다.'),
+          n('회전목마 앞에 선 가족. 아버지, 어머니, 작은 여자아이, 유모차 속 아기. 모두 햇빛처럼 밝은 금발이다. 사진은 누렇게 바랬다.'),
+          n('오른쪽 끝, 회색 목마 옆에 아이가 하나 더 서 있다. 그 아이의 얼굴만 하얗게 닳아 있다. 긁힌 자국이 아니다. 수없이 손끝으로 문질러서 닳은 자국이다.'),
+          n('배경에는 덩굴장미로 뒤덮인 철제 아치가 보인다. 지금 온실에는 그런 아치가 없다.'),
+          s('헨리', '그 애요? 글쎄요, 어머니께 물어본 적이 없네요. 다음 주 수요일에 경매 회사가 회전목마를 가져가요. 빅토리아 시대 진품이라 값이 꽤 나온대요.')
+        ] },
+        { id: 's2', title: '경매 서류', need: () => S.f.confession, fx: () => F('keepCarousel'), notes: [], body: [
+          n('헨리는 경매 위탁 서류에 서명하기 직전이다. 당신은 마거릿이 부엌에서 한 이야기를 전한다. 1958년 8월, 부러진 목마 다리, 해고된 정원사.'),
+          s('헨리', '어머니가... 그걸 평생 안고 사셨다고요? 회전목마 근처에도 안 가신 게 그래서였군요.'),
+          n('헨리가 펜을 내려놓는다. 베르가못 향 너머로 처음으로 이 사람의 얼굴이 보인다.'),
+          s('헨리', '수요일에 안 보냅니다. 경매 회사엔 제가 전화할게요.')
+        ] }
+      ],
+      idle: { title: '통화 중', notes: [], body: [
+        n('헨리가 창가에서 경매 회사와 통화 중이다. "운송비는 저희가 부담하는 걸로..." 당신이 들어온 걸 보고 손짓으로 미안하다고 한다. 여기서 더 알아낼 건 없어 보인다.')
+      ] } },
+
+    { id: 'glass', nm: '온실정원', ln: '김 서린 유리 천장, 녹슨 보일러',
+      beats: [
+        { id: 'g1', title: '온실정원', notes: ['hybrid', 'earth'], body: [
+          n('유리 천장 안쪽에 김이 맺혀 있다. 입구 화단엔 새로 심은 장미가 줄 맞춰 피어 있다. 꽃이 크고 단단하고, 향이 깔끔하다. 화단 팻말에 "매물 사진 촬영용, 9월 식재"라고 적혀 있다.'),
+          n('안쪽으로 들어가면 고사리와 이끼, 물을 머금은 흙이 있다. 구석에 커다란 무쇠 보일러가 녹슨 채 서 있다. 보일러 뚜껑 위에 오래전 무언가 눌어붙은 검은 자국이 있다.')
+        ] },
+        { id: 'g2', title: '보일러 뒤', need: () => S.f.photo, fx: () => F('oldrose'), notes: ['old_rose'], body: [
+          n('사진 속 아치를 떠올리며 온실 안쪽을 다시 본다. 보일러 뒤, 벽과 유리 사이 좁은 틈에 굵은 덩굴이 말라붙어 있다. 거의 죽었다. 그런데 꼭대기 한 가지에 작고 흰 꽃이 세 송이 피어 있다.'),
+          n('줄기에 철사로 묶인 납 표찰. 글자가 새겨져 있다. "ROSIE, J.Q. 1950."'),
+          n('코를 대 본다. 입구의 새 장미와는 전혀 다른 향이다. 사과 껍질 같고, 정향 같고, 어딘가 서늘하다. 1958년 사진 속 아치에 피어 있던 게 이 장미다.')
+        ] }
+      ],
+      idle: { title: '김 서린 유리', notes: [], body: [
+        n('누군가 김 서린 유리에 손가락으로 말을 그려 놓았다. 다리가 하나 짧은 말이다. 물방울이 흘러내려 그림이 천천히 지워진다.')
+      ] } },
+
+    { id: 'carousel', nm: '회전목마', ln: '팔각 지붕 아래 목마 열두 마리',
+      beats: [
+        { id: 'c1', title: '회전목마', fx: () => F('lily'), notes: ['brass', 'paint'], body: [
+          n('온실 서쪽 끝, 팔각 지붕 아래 목마 열두 마리. 페인트가 벗겨진 말과 새로 칠한 말이 섞여 있다. 경매 전에 복원업자가 절반을 칠해 놓았다.'),
+          n('금발을 길게 땋은 여자아이가 목마 위에 거꾸로 앉아 있다.'),
+          s('릴리', '아줌마가 냄새 만드는 사람이에요? 할머니는 이거 절대 안 타요. 한 번도요. 근처에도 안 와요.'),
+          n('릴리가 회색 목마의 앞다리를 툭툭 친다. 다리 중간에 황동 띠가 감겨 있다. 아주 오래된 수리 자국이다.'),
+          s('릴리', '얘만 다리가 부러졌었대요. 이름은 내가 지었어요. 토피.')
+        ] },
+        { id: 'c2', title: '토피의 안장', need: () => S.f.lily && S.f.photo, fx: () => { F('tin'); F('key'); }, notes: ['toffee'], body: [
+          n('사진 속 얼굴 없는 아이 이야기를 하자 릴리의 눈이 커진다.'),
+          s('릴리', '비밀 하나 보여 줄게요. 아무한테도 말 안 했어요.'),
+          n('릴리가 토피의 안장 가죽을 들어 올린다. 안장 밑 빈 공간에 납작한 깡통이 하나 있다.'),
+          n('누렇게 바랜 토피 포장지 여러 장, 짙은 갈색 머리끈 하나, 그리고 카드 한 장. "R.Q. & M.H. 영원한 기수들. 1958년 여름." 깡통 안에서 아직도 탄 설탕 냄새가 난다.'),
+          s('릴리', '이 사람이 그 애예요? 갈색 머리. 우리 집엔 갈색 머리가 없는데.'),
+          s('릴리', '아, 다락 열쇠는 할머니 찻잎 통 밑에 있어요. 할머니는 내가 모르는 줄 알아요.')
+        ] }
+      ],
+      idle: { title: '토피 위의 릴리', notes: [], body: [
+        n('릴리가 토피 등에 앉아 노래를 부른다. 회전목마는 움직이지 않는다. 새 페인트 냄새가 아직 가시지 않았다.')
+      ] } },
+
+    { id: 'kitchen', nm: '부엌의 티타임', ln: '마거릿이 매일 오후 차를 내린다',
+      beats: [
+        { id: 'k1', title: '장미차', notes: ['rose_tea'], body: [
+          n('온실 옆 부엌. 마거릿 헤일, 일흔여덟. 하얗게 센 금발을 단정하게 틀어 올렸다. 마른 장미 꽃잎을 홍차 잎과 섞어 포트에 넣는다.'),
+          s('마거릿', '와 줘서 고마워요. 이상한 부탁인 거 알아요. 이 차는 우리 어머니가 여름마다 온실에서 내리던 거예요. 꽃잎은 옛날엔 온실 장미에서 땄는데, 이젠 시장에서 사요.'),
+          s('마거릿', '그날 냄새를 다시 맡을 수 있으면 그걸로 돼요. 이유는 묻지 말아 줘요.')
+        ] },
+        { id: 'k2', title: '사진 속 아이', need: () => S.f.photo, fx: () => F('rosieName'), notes: [], body: [
+          n('사진 이야기를 꺼내자 마거릿의 찻잔이 받침에 닿으며 작게 울린다.'),
+          s('마거릿', '아버지, 어머니, 나, 동생 토미. 그리고 그 애는 로지. 로지 퀸. 정원사 집 딸이었어요.'),
+          s('마거릿', '그해 여름 내내 같이 놀았어요. 8월 말에 그 집이 이사를 갔고. 그게 다예요.'),
+          n('그게 다가 아니라는 걸 마거릿도 안다. 그녀는 엄지로 찻잔 가장자리를 천천히 문지른다. 사진 속 그 얼굴을 문지르던 손짓 그대로다.')
+        ] },
+        { id: 'k3', title: '깡통', need: () => S.f.tin, fx: () => F('confession'), notes: [], body: [
+          n('릴리의 허락을 받고 깡통을 식탁에 올려놓는다. 마거릿은 한참 뚜껑을 열지 못한다. 열자 탄 설탕 냄새가 퍼진다.'),
+          s('마거릿', '로지는 보일러 뚜껑에 설탕을 녹여서 토피를 만들었어요. 맨날 태웠죠. 그래서 그 애한텐 늘 탄 설탕 냄새가 났어요.'),
+          s('마거릿', '8월 그날, 내가 토피를 너무 세게 몰았어요. 목마를요. 로지가 그만하라고 했는데. 다리가 부러지고, 아버지가 오셨을 때 나는 아무 말도 못 했어요. 로지가 "제가 그랬어요" 했어요.'),
+          s('마거릿', '그 주에 퀸 씨는 해고됐어요. 나는 열 살이었고, 그 뒤로 예순여덟 해 동안도 아무 말을 안 했어요.'),
+          s('마거릿', '이제 그 애 냄새가 기억이 안 나요. 그게 제일 무서워요.')
+        ] }
+      ],
+      idle: { title: '한 잔 더', notes: [], body: [
+        n('마거릿과 장미차를 한 잔 더 마신다. 날씨 이야기, 기차 이야기. 마거릿은 오늘 그 이상은 말하고 싶어 하지 않는다.')
+      ] } },
+
+    { id: 'attic', nm: '다락', ln: '잠긴 문. 열쇠가 어딘가 있다', lock: () => !S.f.key,
+      beats: [
+        { id: 'a1', title: '다락', fx: () => F('address'), notes: ['soap'], body: [
+          n('찻잎 통 밑에서 꺼낸 열쇠로 다락 문을 연다. 먼지 냄새. "정원, 1950년대"라고 적힌 상자에 장부와 편지 묶음이 있다.'),
+          m('[정원사 장부]\n1958년 8월 29일. J. 퀸, 해고.\n사유: 기물 파손 (온실 회전목마).'),
+          n('편지 한 통은 봉투째 돌아온 것이다. 어린 마거릿의 글씨. "아일랜드 더블린, 로지 퀸에게." 1962년 소인 위에 수취인 불명 도장이 찍혀 있다.'),
+          n('상자 바닥에 종이로 싼 누런 비누 한 장. 석탄산 비누다. 종이에 아이 글씨가 있다. "로지가 줌. 너희 집 비누 냄새 좋다고 했더니."'),
+          s('릴리', '(태블릿을 들고 따라 올라와서) 더블린, 로지 퀸... 찾았다! "퀸스 토피, 1971년부터." 사장님 이름이 로지래요. 2019년 기사에 사진도 있어요. 머리가 하얀데, 눈썹은 갈색이에요.')
+        ] }
+      ],
+      idle: { title: '먼지', notes: [], body: [
+        n('다락엔 더 볼 것이 없다. 창으로 온실 지붕이 내려다보인다.')
+      ] } }
+  ];
+  const placeById = id => PLACES.find(p => p.id === id);
+  function nextBeat(p) { return p.beats.find(b => !S.done.includes(b.id) && (!b.need || b.need())); }
+
+  const NIGHTS = {
+    4: ['첫째 날 밤', '온실 유리에 달이 비친다. 본채 2층 창가에서 마거릿이 오래 온실을 내려다보다가 커튼을 친다.'],
+    8: ['둘째 날 밤', '누군가 온실 불을 켠다. 회전목마 앞에 잠깐 서 있다가 다시 불을 끈다. 아침에 보니 토피의 안장에 먼지가 없다.'],
+    12: ['셋째 날 밤', '사흘이 끝났다. 손님방 책상 위에 채집한 향이 줄지어 서 있다. 내일 아침 마거릿에게 향을 건네야 한다.']
+  };
+
+  // ---------- 렌더 ----------
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const whoCls = w => w === '마거릿' ? 'w-m' : w === '릴리' ? 'w-l' : w === '헨리' ? 'w-h' : '';
+  function line(it, i) {
+    const st = reduce ? '' : ` style="animation-delay:${Math.min(i, 10) * 110}ms"`;
+    if (it.k === 's') return `<div class="say fade"${st}><span class="who ${whoCls(it.w)}">${esc(it.w)}</span><p>${esc(it.t)}</p></div>`;
+    if (it.k === 'm') return `<div class="memo fade"${st}>${esc(it.t)}</div>`;
+    return `<p class="fade"${st}>${esc(it.t)}</p>`;
+  }
+  const chip = id => `<span class="chip"><span class="dot" style="background:${NOTE[id].c}"></span>${esc(NOTE[id].n)}</span>`;
+  function when() {
+    if (S.t >= 12) return '넷째 날 아침';
+    return `${Math.floor(S.t / 4) + 1}일째 · ${SLOTS[S.t % 4]}`;
+  }
+  function side() {
+    $('when').textContent = cur.v === 'title' ? '도착 전' : cur.v === 'ending' ? '그 후' : when();
+    let h = '';
+    for (let d = 0; d < 3; d++) {
+      h += `<span>${d + 1}일</span>`;
+      for (let k = 0; k < 4; k++) { const i = d * 4 + k; h += `<i class="${i < S.t ? 'used' : i === S.t ? 'now' : ''}" title="${d + 1}일째 ${SLOTS[k]}"></i>`; }
+    }
+    $('clock').innerHTML = h;
+    $('notes').innerHTML = S.notes.length ? S.notes.map(id => `<li><span class="dot" style="background:${NOTE[id].c}"></span><span>${esc(NOTE[id].n)}<small>${esc(NOTE[id].d)}</small></span></li>`).join('') : '<li class="empty" style="display:block">아직 빈 병뿐이다.</li>';
+    const fs = FACTS.filter(([k]) => S.f[k]);
+    $('facts').innerHTML = fs.length ? fs.map(([, t]) => `<li>${esc(t)}</li>`).join('') : '<li class="empty" style="padding:0">아직 없다.</li>';
+  }
+  function top() { if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); }
+  function show(v, html) { cur = Object.assign({ v }, cur.v === v ? cur : {}); cur.v = v; stage.innerHTML = html; side(); top(); if (v !== 'ending') SG.save({ S, v }); }
+
+  const PHOTO = `<svg class="photo" viewBox="0 0 320 200" role="img" aria-label="빛바랜 1958년 가족사진. 회전목마 앞의 금발 가족과 얼굴이 닳은 아이 하나">
+    <defs><filter id="blur"><feGaussianBlur stdDeviation="2.4"/></filter>
+    <radialGradient id="fade" cx="50%" cy="45%" r="70%"><stop offset="60%" stop-color="#C9B48E" stop-opacity="0"/><stop offset="100%" stop-color="#EDE2C8" stop-opacity=".9"/></radialGradient></defs>
+    <rect width="320" height="200" fill="#F2EBDA"/><rect x="10" y="10" width="300" height="180" fill="#B9A27A"/>
+    <path d="M28 60 Q40 20 70 22 Q96 26 98 60" fill="none" stroke="#7E6A48" stroke-width="3"/>
+    <circle cx="40" cy="36" r="4" fill="#E8DCC0"/><circle cx="58" cy="26" r="4" fill="#E8DCC0"/><circle cx="84" cy="30" r="4" fill="#E8DCC0"/><circle cx="94" cy="48" r="3.5" fill="#E8DCC0"/>
+    <polygon points="160,24 250,62 70,62" fill="#9C8662"/>
+    <polygon points="160,24 175,62 145,62" fill="#D7C6A1"/><polygon points="160,24 220,62 196,62" fill="#D7C6A1"/><polygon points="160,24 124,62 100,62" fill="#D7C6A1"/>
+    <rect x="80" y="62" width="160" height="8" fill="#6F5C3E"/><rect x="158" y="70" width="4" height="90" fill="#6F5C3E"/>
+    <rect x="100" y="70" width="2" height="54" fill="#8A7650"/><rect x="214" y="70" width="2" height="48" fill="#8A7650"/>
+    <ellipse cx="101" cy="128" rx="20" ry="9" fill="#8C7955"/><ellipse cx="215" cy="122" rx="20" ry="9" fill="#A6936D"/>
+    <rect x="207" y="128" width="3" height="22" fill="#A6936D"/><rect x="222" y="128" width="3" height="10" fill="#A6936D"/><rect x="221" y="140" width="5" height="3" fill="#E6D3A0"/>
+    <rect x="34" y="110" width="20" height="56" fill="#5C4C33"/><circle cx="44" cy="100" r="9" fill="#E9D6A6"/>
+    <rect x="60" y="116" width="20" height="50" fill="#6D5B3F"/><circle cx="70" cy="106" r="8.5" fill="#EAD9AB"/>
+    <rect x="124" y="136" width="14" height="30" fill="#7A6747"/><circle cx="131" cy="128" r="7" fill="#EEDDAF"/>
+    <rect x="84" y="150" width="22" height="16" rx="4" fill="#6A583C"/><circle cx="95" cy="146" r="5" fill="#EDDCAE"/>
+    <rect x="236" y="134" width="14" height="32" fill="#5A4A33"/><circle cx="243" cy="125" r="7" fill="#4A3B28"/>
+    <circle cx="243" cy="126" r="7.5" fill="#F3EAD4" filter="url(#blur)"/>
+    <rect x="10" y="10" width="300" height="180" fill="url(#fade)"/>
+  </svg>`;
+
+  function renderTitle() {
+    SG.clear();
+    cur = { v: 'title' };
+    stage.innerHTML = `<div class="title-wrap">
+      <div class="eyebrow">시나리오 게임 · 조향사의 사흘</div>
+      <h1 class="title">온실의 회전목마</h1>
+      ${PHOTO}
+      <div class="photo-cap">"1958년 8월, 온실." 사진 뒷면의 연필 글씨</div>
+      <p class="lede">당신은 서울의 조향사다. 영국 코츠월드의 헤일 가에서 편지 한 통이 왔다. "1958년 8월, 우리 집 온실의 냄새를 다시 맡고 싶습니다. 집은 다음 달에 팔립니다." 보낸 사람은 일흔여덟의 마거릿 헤일. 금발의 가족이 나란히 선 사진 속에서 한 아이의 얼굴만 닳아 지워져 있다.</p>
+      <div class="keywords"><span>향기</span><span>온실정원</span><span>오래된 회전목마</span><span>금발의 가족</span><span>장미차</span><span>빛바랜 사진</span></div>
+      <p class="hint">사흘 동안 하루 네 번, 집 안의 장소를 골라 찾아가세요. 장소에 갈 때마다 시간이 흐르고, 무언가를 알게 되면 다시 갔을 때 새로운 일이 일어납니다. 냄새를 모아 넷째 날 아침, 향 세 가지로 그날 오후를 다시 만듭니다.</p>
+      <div class="actions"><button class="btn" data-act="start">헤일 하우스로 간다</button></div>
+    </div>`;
+    side();
+  }
+
+  function renderIntro() {
+    show('intro', `<div class="place-label">기차역에서 헤일 하우스로</div>
+      <h2 class="scene-title">도착</h2>
+      <div class="story">${[
+        n('9월 말의 코츠월드. 역에 마중 나온 헨리 헤일은 쉰 살쯤 된 금발 남자다. 차 문을 열어 줄 때 베르가못 향수 냄새가 난다.'),
+        s('헨리', '어머니 부탁이 좀 엉뚱하죠. 집 팔기 전에 정리하시는 거라고 생각해 주세요. 사흘이면 될까요?'),
+        n('꿀색 돌로 지은 본채 뒤로 빅토리아식 유리 온실이 붙어 있다. 녹청색 철골 사이로 초록이 비친다. 그 안쪽 끝에 멈춘 회전목마의 팔각 지붕이 보인다.'),
+        n('사흘. 하루 네 번. 어디부터 갈지 정해야 한다.')
+      ].map(line).join('')}</div>
+      <div class="actions"><button class="btn" data-act="hub">집 안을 둘러본다</button></div>`);
+  }
+
+  function renderHub() {
+    show('hub', `<div class="place-label">${esc(when())}</div>
+      <h2 class="scene-title">어디로 갈까</h2>
+      <p class="hint">한 곳에 가면 시간이 한 칸 흐른다. 새 기척이 있는 곳에는 아직 듣지 못한 이야기가 있다.</p>
+      <div class="arches">${PLACES.map(p => {
+        const locked = p.lock && p.lock();
+        const fresh = !locked && nextBeat(p);
+        return `<button class="arch" data-place="${p.id}" ${locked ? 'disabled' : ''}>
+          <span class="nm">${esc(p.nm)}</span><span class="ln">${esc(locked ? '잠겨 있다. 열쇠가 어딘가 있다.' : p.ln)}</span>
+          ${fresh ? '<span class="new">새 기척</span>' : ''}</button>`;
+      }).join('')}</div>`);
+  }
+
+  function visit(pid) {
+    const p = placeById(pid);
+    const b = nextBeat(p);
+    const beat = b || p.idle;
+    const label = when();
+    if (b) { S.done.push(b.id); if (b.fx) b.fx(); }
+    const got = beat.notes.filter(id => !S.notes.includes(id));
+    got.forEach(id => S.notes.push(id));
+    S.t++;
+    show('scene', `<div class="place-label">${esc(label)} · ${esc(p.nm)}</div>
+      <h2 class="scene-title">${esc(beat.title)}</h2>
+      <div class="story">${beat.body.map(line).join('')}</div>
+      ${got.length ? `<div class="got fade" style="${reduce ? '' : 'animation-delay:' + Math.min(beat.body.length, 10) * 110 + 'ms'}">채집한 향 ${got.map(chip).join('')}</div>` : ''}
+      <div class="actions"><button class="btn" data-act="after">${S.t >= 12 ? '하루를 마친다' : S.t % 4 === 0 ? '하루를 마친다' : '다른 곳으로 간다'}</button></div>`);
+  }
+
+  function after() {
+    if (S.t % 4 === 0 && NIGHTS[S.t]) {
+      const [h, t] = NIGHTS[S.t];
+      show('night', `<div class="place-label">밤</div><h2 class="scene-title">${esc(h)}</h2>
+        <div class="story">${line(n(t), 0)}</div>
+        <div class="actions"><button class="btn" data-act="${S.t >= 12 ? 'craft' : 'hub'}">${S.t >= 12 ? '조향대 앞에 앉는다' : '잠든다'}</button></div>`);
+    } else renderHub();
+  }
+
+  const LV = ['첫 향', '가운데 향', '남는 향'];
+  const LVD = ['가장 먼저 날아간다', '향의 몸통이 된다', '가장 오래 남는다'];
+  function renderCraft() {
+    const full = S.craft.every(Boolean);
+    show('craft', `<div class="place-label">넷째 날 아침 · 손님방 책상</div>
+      <h2 class="scene-title">조향대</h2>
+      <div class="story"><p>채집한 향 가운데 세 가지를 골라 순서대로 놓는다. 첫 향은 가장 먼저 날아가고, 남는 향은 피부 위에 가장 오래 머문다. 마거릿이 맡고 싶은 건 1958년 8월 어느 오후다.</p></div>
+      <div class="slots">${S.craft.map((id, i) => `<button class="slot ${id ? 'filled' : ''}" data-slot="${i}" aria-label="${LV[i]} 칸${id ? ', ' + NOTE[id].n + ' 비우기' : ''}">
+        <span class="lv">${LV[i]} · ${LVD[i]}</span>
+        <span class="nm">${id ? `<span class="dot" style="background:${NOTE[id].c}"></span>${esc(NOTE[id].n)}` : '비어 있음'}</span></button>`).join('')}</div>
+      <div class="shelf">${S.notes.map(id => `<button class="vial" data-note="${id}" aria-pressed="${S.craft.includes(id)}">
+        <span class="dot" style="background:${NOTE[id].c}"></span><b>${esc(NOTE[id].n)}</b><small>${esc(NOTE[id].d)}</small></button>`).join('')}</div>
+      ${S.notes.length < 3 ? '<p class="hint" style="margin-top:14px">채집한 향이 세 가지가 안 된다. 있는 것만으로 만든다.</p>' : ''}
+      <div class="actions"><button class="btn" data-act="give" ${(full || (S.notes.length < 3 && S.craft.filter(Boolean).length === S.notes.length && S.notes.length > 0)) ? '' : 'disabled'}>마거릿에게 건넨다</button>
+      <button class="btn ghost" data-act="clear">비우기</button></div>`);
+  }
+  function pickNote(id) {
+    const at = S.craft.indexOf(id);
+    if (at >= 0) S.craft[at] = null;
+    else { const e = S.craft.indexOf(null); if (e >= 0) S.craft[e] = id; }
+    renderCraft();
+  }
+
+  function renderEnding() {
+    const sel = S.craft.filter(Boolean);
+    const off = sel.filter(id => NOTE[id].kind === 'off').length;
+    const rosie = sel.some(id => NOTE[id].kind === 'rosie');
+    const perfect = S.craft[0] === 'rose_tea' && S.craft[1] === 'old_rose' && S.craft[2] && NOTE[S.craft[2]].kind === 'rosie';
+    const base = sel.length ? NOTE[sel[sel.length - 1]].n : '';
+    let E;
+    if (off >= 2) E = {
+      lbl: 'ENDING · 매물 안내서', h: '빅토리아 시대 온실의 향기', body: [
+        n('마거릿은 향을 맡고 정중하게 웃는다. "고마워요. 수고 많았어요." 그게 전부다.'),
+        n('헨리는 그 향이 마음에 들었다. 매물 안내 책자에 시향지로 붙였다. "헤일 하우스, 빅토리아 시대 온실의 향기."'),
+        n('수요일, 회전목마는 트럭에 실려 갔다. 집은 11월에 팔렸다. 은 액자 속 얼굴은 여전히 비어 있다.')
+      ] };
+    else if (rosie && S.f.confession && S.f.address) E = {
+      lbl: 'ENDING · 영원한 기수들', h: '1958년 8월의 온실', body: [
+        n(`마거릿이 손목에 한 방울 떨어뜨린다. 처음 몇 분이 지나고, 피부 위에 ${base} 냄새가 남는다.`),
+        ...(perfect ? [n('향이 마르는 순서가 그날 오후의 순서와 같았다. 어머니의 장미차, 아치 위의 덩굴장미, 그리고 끝까지 남는 로지.')] : []),
+        s('마거릿', '...로지.'),
+        n('그날 오후 마거릿은 예순네 해 만에 편지를 쓴다. 향수병 하나와 함께 더블린의 "퀸스 토피"로.'),
+        n('열흘 뒤, 엽서 한 장이 온다.'),
+        m('"메그에게. 알고 있었어. 처음부터 다 알고 있었어. 너는 그때 열 살이었고 나도 열 살이었어. 토피는 아직도 태워. 일부러. — 로지"'),
+        S.f.keepCarousel
+          ? n('회전목마는 경매에 나가지 않았다. 10월 첫 주말, 더블린에서 온 갈색 눈썹의 노부인이 릴리와 함께 토피에 오른다. 마거릿은 예순여덟 해 만에 회전목마 옆 의자에 앉는다.')
+          : n('수요일, 회전목마는 트럭에 실려 갔다. 그 전날 밤 마거릿은 처음으로 회전목마 앞까지 걸어가 토피의 황동 다리를 오래 쓰다듬었다.')
+      ] };
+    else if (rosie) E = {
+      lbl: 'ENDING · 부치지 못한 병', h: '은 액자 옆의 향수병', body: S.f.confession ? [
+        n('마거릿이 향을 맡고 오래 눈을 감는다.'),
+        s('마거릿', '이 냄새예요. 로지 냄새.'),
+        n('그런데 보낼 곳이 없다. 1962년 편지가 돌아온 뒤로 마거릿은 그 애가 어디 사는지 모른다.'),
+        n('향수병은 서재의 은 액자 옆에 놓인다. 얼굴이 닳은 아이 옆에.'),
+        s('릴리', '내가 찾을게요, 할머니. 그 사람.')
+      ] : [
+        n('마거릿이 향을 맡자 얼굴이 무너진다. 아무 말도 하지 않는다. 당신은 이 향 안에 당신이 모르는 이야기가 있다는 것만 안다.'),
+        n('마거릿은 향수병을 서재 은 액자 옆에 놓는다. 얼굴이 닳은 아이 옆에.'),
+        n('서울로 돌아가는 비행기 안에서 당신은 끝내 그 아이의 이름을 듣지 못했다는 걸 깨닫는다.')
+      ] };
+    else E = {
+      lbl: 'ENDING · 빈자리', h: '예쁜 향', body: [
+        s('마거릿', '예쁘네요. 정말 예뻐요. 우리 온실 냄새 같아요.'),
+        n('그리고 잠시 뒤, 아주 작게 덧붙인다.'),
+        s('마거릿', '그런데 그 애가 없네.'),
+        n('마거릿은 그 애가 누구인지 말하지 않는다. 서울로 돌아가는 비행기 안에서 당신은 내내 그 말을 생각한다.')
+      ] };
+    SG.end(E.lbl.split(' · ')[1], E.lbl.split(' · ')[1]);
+    show('ending', `<div class="ending-card"><span class="lbl">${esc(E.lbl)}</span><h2>${esc(E.h)}</h2></div>
+      <div class="story">${E.body.map(line).join('')}</div>
+      <div class="recap">
+        <div><b>당신이 만든 향</b>${S.craft.map((id, i) => id ? `${LV[i]}: ${esc(NOTE[id].n)}` : '').filter(Boolean).join('<br>') || '없음'}</div>
+        <div><b>채집한 향</b>${S.notes.length}가지 / 10가지</div>
+        <div><b>알게 된 것</b>${FACTS.filter(([k]) => S.f[k]).length}개 / ${FACTS.length}개</div>
+      </div>
+      <div class="actions"><button class="btn ghost" data-act="restart">처음부터 다시</button></div>`);
+  }
+
+  stage.addEventListener('click', e => {
+    const pl = e.target.closest('[data-place]'); if (pl && !pl.disabled) return visit(pl.dataset.place);
+    const v = e.target.closest('[data-note]'); if (v) return pickNote(v.dataset.note);
+    const sl = e.target.closest('[data-slot]'); if (sl) { S.craft[+sl.dataset.slot] = null; return renderCraft(); }
+    const a = e.target.closest('[data-act]'); if (!a || a.disabled) return;
+    const act = a.dataset.act;
+    if (act === 'start') { S = fresh(); renderIntro(); }
+    else if (act === 'hub') renderHub();
+    else if (act === 'after') after();
+    else if (act === 'craft') renderCraft();
+    else if (act === 'clear') { S.craft = [null, null, null]; renderCraft(); }
+    else if (act === 'give') renderEnding();
+    else if (act === 'restart') { S = fresh(); renderTitle(); }
+  });
+
+  function resume(v) {
+    if (v === 'intro') renderIntro();
+    else if (v === 'hub') renderHub();
+    else if (v === 'scene' || v === 'night') after();
+    else if (v === 'craft') renderCraft();
+    else if (v === 'ending') renderEnding();
+    else renderTitle();
+  }
+  function boot(data) {
+    if (data && data.S && data.v) { S = data.S; resume(data.v); } else renderTitle();
+  }
+  SG.bar();
+  try { boot(SG.load() || {}); } catch (e) { SG.clear(); S = fresh(); boot({}); }
+})();
+</script>
+</body>
+</html>

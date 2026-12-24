@@ -1,0 +1,9 @@
+# 게임 묶음(시리즈). 게임 탭의 구역이자 시리즈 탭의 카드. 순서대로 나온다. 게임은 _data/games.yml
+- key: learning-games
+  title: "학습 게임"
+  description: "장애를 직접 풀며 배우는 게임. LLM 서빙 최적화와 서버 장애 디버깅을 로그, 지표, 터미널로 연습합니다."
+  image: /assets/img/posts/learning-games.svg
+- key: story-games
+  title: "스토리 게임"
+  description: "선택에 따라 결말이 달라지는 짧은 이야기들입니다."
+  image: /assets/img/posts/story-games.svg

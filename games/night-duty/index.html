@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>새벽 당직: 터미널로 푸는 서버 장애 디버깅 게임</title>
+<meta name="description" content="하루에 한 사건씩 열리는 디버깅 추리 게임. 가짜 터미널에 명령어를 치며 결제 오류, 시간대, 디스크, 캐시 장애의 원인을 찾아 고친다.">
+<link rel="canonical" href="https://chayujin-kr.github.io/games/night-duty/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="새벽 당직: 터미널로 푸는 서버 장애 디버깅 게임">
+<meta property="og:description" content="하루에 한 사건씩 열리는 디버깅 추리 게임. 가짜 터미널에 명령어를 치며 결제 오류, 시간대, 디스크, 캐시 장애의 원인을 찾아 고친다.">
+<meta property="og:url" content="https://chayujin-kr.github.io/games/night-duty/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#21132b;--deep:#150b1c;--up:#33203f;--line:#594069;--ink:#f8f0f4;--dim:#c3afcd;--rose:#ff8fa3;--sky:#a9d5f5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;background:var(--up);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script src="/assets/js/story-save.js" data-game="night-duty" data-total="7" data-unit="사건"></script>
+<style>
+header .wrap{display:flex;align-items:end;gap:18px;padding-top:20px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:700;padding-bottom:6px}
+header p{color:var(--dim);padding-bottom:14px}
+#owl{width:104px;flex:none;margin-left:auto;display:block}
+#owl .lid{transition:transform .4s}
+#owl.ok .lid{transform:translateY(13px)}
+#owl .bell{transition:fill .4s;fill:var(--rose)}#owl.ok .bell{fill:var(--sky)}
+nav{background:var(--deep)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:10px}
+nav button{flex:none}
+nav button[aria-current=true]{background:var(--ink);color:var(--deep);border-color:var(--ink);font-weight:700}
+nav button:disabled{opacity:.6;cursor:default;background:none}
+</style>
+<header><div class="wrap">
+<div><h1>새벽 당직</h1><p>하루에 한 사건. 명령어를 쳐서 범인을 잡으세요.</p></div>
+<svg id="owl" viewBox="0 0 120 104" role="img" aria-label="당직 서는 부엉이">
+<ellipse cx="60" cy="101" rx="48" ry="5" fill="#150b1c"/>
+<path d="M24 100C14 58 20 30 26 10q14 4 20 12h28q6-8 20-12c6 20 12 48 2 90z" fill="#8f7aa8"/>
+<path d="M74 22q6-8 20-12c6 20 12 48 2 90H80c12-30 8-60-6-78z" fill="#6d5a87"/>
+<path d="M38 100c-4-26 4-40 22-40s26 14 22 40z" fill="#dcc9e2"/>
+<path d="M46 74q5 6 10 0M64 74q5 6 10 0M55 86q5 6 10 0" fill="none" stroke="#8f7aa8" stroke-width="3" stroke-linecap="round"/>
+<circle cx="43" cy="40" r="16" fill="#f8f0f4"/><circle cx="77" cy="40" r="16" fill="#f8f0f4"/>
+<circle cx="45" cy="42" r="7" fill="#21132b"/><circle cx="75" cy="42" r="7" fill="#21132b"/><circle cx="47" cy="39" r="2.2" fill="#fff"/><circle cx="77" cy="39" r="2.2" fill="#fff"/>
+<clipPath id="e1"><circle cx="43" cy="40" r="16.5"/><circle cx="77" cy="40" r="16.5"/></clipPath>
+<g clip-path="url(#e1)"><rect class="lid" x="24" y="8" width="72" height="18" fill="#6d5a87"/></g>
+<path d="M55 48h10l-5 10z" fill="#ffc7a0"/>
+<rect x="84" y="70" width="24" height="17" rx="4" fill="#150b1c"/><rect class="bell" x="88" y="74" width="16" height="6" rx="2"/>
+</svg></div></header>
+<nav aria-label="사건 목록"><div class="wrap" id="days"></div></nav>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:24px;padding-block:22px 32px}
+#side{display:flex;flex-direction:column;gap:18px}
+h2{font-size:24px;line-height:1.25}
+#ticket{white-space:pre-line;margin-top:8px}
+#who{color:var(--dim);font-size:14px;margin-top:8px}
+#mon{background:var(--deep);border-radius:12px;padding:14px}
+#mon div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#mlabel,#mfoot{font-size:14px;color:var(--dim)}
+#mval{font-size:32px;line-height:1.1;font-weight:700;color:var(--rose);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok #mval{color:var(--sky)}
+#chart{display:block;width:100%;height:110px;margin:8px 0 4px}
+#nl{padding-left:20px;margin:4px 0 0}
+h3{font-size:16px}
+#side small{font-size:14px;color:var(--dim)}
+#term{background:var(--deep);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;height:min(640px,76vh);overflow:hidden}
+#out{flex:1;overflow:auto;padding:14px;font:15px/1.55 'Nanum Gothic Coding',Menlo,Consolas,monospace;overscroll-behavior:contain}
+#out div{white-space:pre-wrap;word-break:break-word;min-height:1.55em}
+#out .c{color:var(--sky);font-weight:700;margin-top:10px}#out .w{color:var(--rose)}#out .s{color:var(--dim)}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line)}
+#chips button{flex:none;font:15px 'Nanum Gothic Coding',monospace;padding:4px 12px}
+form{display:flex;gap:8px;align-items:center;padding:0 10px 10px}
+#cmd{flex:1;font:16px 'Nanum Gothic Coding',Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px}
+#go{background:var(--rose);border-color:var(--rose);color:var(--deep);font-weight:700}
+#rep{grid-column:1/-1;background:var(--up);border-radius:12px;padding:20px}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+#opts button{text-align:left;background:var(--bg)}#opts button:disabled{opacity:.55;text-decoration:line-through}
+#fb{margin-top:12px;color:var(--rose)}
+#story{white-space:pre-line;max-width:68ch;margin-top:10px}#lesson{font-size:20px;font-weight:600;line-height:1.45;margin-top:14px;max-width:44ch}
+#score{color:var(--dim);margin:12px 0}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:16px 28px}#term{height:min(560px,74vh)}#out{font-size:14px}#chart{height:84px}}
+</style>
+<main class="wrap" id="main">
+<section id="side">
+<div><h2 id="title"></h2><p id="who"></p><p id="ticket"></p></div>
+<div id="mon"><div><span id="mlabel"></span><span id="mval" aria-live="off"></span></div><svg id="chart" role="img" aria-label="실시간 지표 그래프"></svg><div id="mfoot"><span id="mspan"></span><span id="mstate"></span></div></div>
+<div><h3>내 가설</h3><ul id="nl"></ul><small id="nn">아직 없음. 터미널에 note 다음에 한 줄 적으면 여기 쌓여요.</small></div>
+</section>
+<section id="term" aria-label="터미널">
+<div id="out" role="log" tabindex="0"></div>
+<div id="chips" aria-label="명령어 자동 완성"></div>
+<form id="f"><input id="cmd" aria-label="명령어 입력" placeholder="명령어 입력" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button id="go">실행</button></form>
+</section>
+<section id="rep" hidden>
+<div id="ask"><h2>보고서: 범인은?</h2><p>고친 건 증명했어요. 이제 증상을 전부 설명하는 원인을 고르세요.</p><div id="opts"></div><p id="fb" role="status"></p></div>
+<div id="done" hidden><h2>사건 종결</h2><p id="lesson"></p><p id="story"></p><p id="score"></p><button id="again">처음부터 다시 풀기</button></div>
+</section>
+</main>
+<footer class="wrap" style="padding-bottom:28px;color:var(--dim);font-size:14px">회사, 서버, 로그는 모두 게임용으로 지어낸 것입니다. 진행 상황은 이 브라우저에만 저장됩니다.</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i), pad=(n,w=2)=>String(n).padStart(w,'0');
+const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const noise=(k,a)=>(rnd(k)-.5)*2*a;
+const FIX=s=>{s.fixed=true};
+
+/* 사건 데이터. cmds: 이름:[설명, 함수(인자,상태), 변경 명령인지, 자동완성 후보] */
+const CASES=[
+{id:'pay',t:'세 번에 한 번 튕기는 결제',who:'고객지원팀, 14:31',
+q:'결제가 어떤 분은 되고 어떤 분은 안 돼요. 안 되던 분도 다시 누르면 되기도 하고요. 오후 2시쯤부터 문의가 쏟아집니다.',
+m:{l:'결제 실패율',u:'%',max:60,span:'최근 10분',f:(k)=>33+noise(k,4),g:(k)=>.4+rnd(k)*.4,d:1},
+init:{v3:'v2.4.0',rr:0},
+files:{
+'access.log':()=>Array.from({length:36},(_,i)=>{const ip=11+i%3,pay=i%4!==3;return `14:${pad(20+(i/6|0))}:${pad(i%6*9+3)} 10.0.0.${ip} ${pay?'POST /pay ':'GET  /home'} ${pay&&ip===13?500:200} user=${1000+(rnd(i+5)*9000|0)}`}).join('\n'),
+'nginx.conf':()=>`upstream shop {\n  # 순서대로 돌아가며 배정\n  server 10.0.0.11;  # web-1\n  server 10.0.0.12;  # web-2\n  server 10.0.0.13;  # web-3\n}`,
+'deploy.log':()=>`13:40:02 v2.4.1 배포 시작 (대상 3대)\n13:40:31 web-1 교체 완료\n13:41:05 web-2 교체 완료\n13:41:40 web-3 응답 지연 30s, 건너뜀\n13:41:41 배포 종료 (종료 코드 0)`,
+'notice.txt':()=>`[결제대행사 공지]\n오늘 14:00부터 서명 방식 v2만 받습니다.\n기존 v1 서명 요청은 거절됩니다.`},
+cmds:{
+curl:['결제를 한 번 시도 (curl pay)',(a,s)=>{const i=s.rr++%3,bad=i===2&&!s.fixed;return `POST /pay → ${bad?'500 결제 실패: 서명 거절':'200 결제 성공'}`},0,['pay']],
+ping:['서버가 살아 있는지 확인',(a)=>/^web-[123]$/.test(a[0])?`${a[0]} 응답 ${(1+rnd(a[0].charCodeAt(4))).toFixed(1)}ms, 정상`:'사용법: ping web-1',0,['web-1','web-2','web-3']],
+version:['서버에 깔린 버전 확인',(a,s)=>a[0]==='web-3'?`web-3 ${s.v3}`:/^web-[12]$/.test(a[0])?`${a[0]} v2.4.1`:'사용법: version web-1',0,['web-1','web-2','web-3']],
+restart:['서버 재시작',(a)=>/^web-[123]$/.test(a[0])?`${a[0]} 재시작 완료. 버전은 그대로입니다.`:'사용법: restart web-1',1,['web-1','web-2','web-3']],
+deploy:['버전 배포 (deploy 서버 버전)',(a,s)=>{if(!/^web-[123]$/.test(a[0])||!/^v2\.4\.[01]$/.test(a[1]))return '사용법: deploy web-1 v2.4.0 (있는 버전: v2.4.0, v2.4.1)';if(a[0]!=='web-3')return `${a[0]}에 ${a[1]} 배포 시험 완료. 결제 실패율에 변화가 없어 되돌렸습니다.`;s.v3=a[1];if(a[1]==='v2.4.1')FIX(s);return `web-3에 ${a[1]} 배포 완료`},1,['web-1 v2.4.1','web-2 v2.4.1','web-3 v2.4.1']]},
+hints:['실패율 숫자를 보세요. 왜 하필 그 비율일까요? 이 서비스에는 무엇이 몇 개 있죠?','access.log에서 500만 골라 보세요. cat access.log | grep 500','실패한 요청의 주소가 전부 같죠. nginx.conf로 이름을 찾고, 배포 기록에서 그 서버만 다른 점을 보세요.'],
+opts:[['서버 한 대에만 새 버전이 안 깔렸다',1],['결제대행사에 장애가 났다','그랬다면 세 서버 모두 실패해야 해요. 두 대는 왜 멀쩡하죠?'],['일부 고객의 카드에 문제가 있다','그럼 같은 고객이 다시 눌렀을 때 성공하는 걸 설명할 수 없어요.'],['손님이 몰려서 서버가 버티지 못했다','과부하라면 실패율이 출렁여야 해요. 계속 3분의 1 근처인 이유는요?']],
+story:'배포 도구가 응답이 느린 web-3를 건너뛰고도 "성공"으로 끝났어요. 20분 뒤 결제대행사가 옛 서명을 막자, 옛 버전이 남은 web-3로 간 결제만 거절됐습니다. 배포와 고장 사이에 시차가 있어서 더 헷갈리는 사건이었죠.\n\n실무 대책은 배포가 끝난 뒤 모든 서버의 버전을 대조하고, 한 대라도 빠지면 배포를 실패로 처리하는 것입니다.',
+lesson:'실패율이 1/3이면, 세 개 중 하나를 의심하세요.'},
+
+{id:'tz',t:'아침 9시에 태어나는 매출',who:'마케팅팀, 08:40',
+q:'대시보드의 오늘 매출이 아침마다 0원이에요. 결제사 화면에는 새벽 주문이 찍혀 있는데요. 그러다 9시가 넘으면 멀쩡하게 올라가기 시작해요. 지난주에 서버를 옮긴 뒤부터예요.',
+m:{l:'결제사와 대시보드의 차이',u:'만 원',max:240,span:'최근 10분',f:(k)=>184+noise(k,3),g:()=>0,d:0},
+init:{TZ:'(비어 있음)',CACHE:'10',POOL:'20'},
+files:{
+'orders.csv':()=>`order_id,created_at,amount\nA-901,2026-12-25 14:12:09,320000\nA-902,2026-12-25 15:31:40,410000\nA-903,2026-12-25 17:05:12,150000\nA-904,2026-12-25 20:48:55,620000\nA-905,2026-12-25 23:20:03,660000`,
+'report.sql':()=>`-- 오늘 매출\nSELECT SUM(amount) FROM orders\nWHERE DATE(created_at) = CURRENT_DATE;`,
+'migration.md':()=>`지난주 이전 작업\n- 사무실 서버에서 클라우드로 DB 이전\n- 주문 데이터 건수 대조: 일치\n- 금액 합계 대조: 일치\n- 서버 설정은 클라우드 기본값 사용`,
+'crontab':()=>`# 분 시 일 월 요일\n0 4 * * *   backup.sh\n*/30 * * * * health.sh`},
+cmds:{
+date:['시계 확인 (date office, date db)',(a,s)=>a[0]==='db'?(s.fixed?'2026-12-26 08:40:11 (보고서 시간대 적용됨)':'2026-12-25 23:40:11'):a[0]==='office'?'2026-12-26 08:40:11':'사용법: date office 또는 date db',0,['office','db']],
+sql:['매출 조회 (sql today, sql yesterday)',(a,s)=>a[0]==='today'?(s.fixed?'오늘 매출: 1,840,000원 (4건)':'오늘 매출: 0원 (0건)'):a[0]==='yesterday'?(s.fixed?'어제 매출: 5,220,000원':'집계 기준이 어제인 매출: 0원 (0건)').replace('집계 기준이 어제인 매출: 0원 (0건)','어제 매출: 7,060,000원'):'사용법: sql today 또는 sql yesterday',0,['today','yesterday']],
+psp:['결제사 화면의 최근 결제 보기',()=>`주문    결제 시각          금액\nA-901  12-25 23:12:09   320,000\nA-902  12-26 00:31:40   410,000\nA-903  12-26 02:05:12   150,000\nA-904  12-26 05:48:55   620,000\nA-905  12-26 08:20:03   660,000`],
+config:['보고서 설정 보기',(a,s)=>`REPORT_TZ=${s.TZ}\nCACHE_MIN=${s.CACHE}\nDB_POOL=${s.POOL}`],
+set:['설정 변경 (set 이름 값)',(a,s)=>{const k={REPORT_TZ:'TZ',CACHE_MIN:'CACHE',DB_POOL:'POOL'}[a[0]];if(!k||!a[1])return '사용법: set CACHE_MIN 5 (이름은 config로 확인)';if(k==='TZ'&&!/^(asia\/seoul|\+0?9(:00)?|utc\+9|kst|utc|gmt)$/i.test(a[1]))return `알 수 없는 값: ${a[1]}. 예: UTC, Asia/Seoul`;s[k]=a[1];if(k==='TZ')s.fixed=!/^(utc|gmt)$/i.test(a[1]);return `${a[0]}=${a[1]} 적용. 대시보드를 다시 계산했습니다.`},1,['REPORT_TZ','CACHE_MIN','DB_POOL']]},
+hints:['같은 주문을 두 곳에서 찾아 비교해 보세요. cat orders.csv 와 psp','주문 번호는 같은데 시각이 달라요. 차이가 몇 시간인가요? 그 숫자는 어디서 또 나왔죠?','date office와 date db를 비교하세요. CURRENT_DATE의 "오늘"은 누구의 오늘일까요?'],
+opts:[['DB가 다른 시간대의 "오늘"을 쓴다',1],['캐시가 늦게 갱신된다','캐시는 10분짜리예요. 새벽부터 9시까지 0원인 건 설명이 안 돼요.'],['새벽 주문이 저장되지 않는다','orders.csv에 새벽 주문이 전부 들어 있었어요.'],['매출 집계 작업이 9시에 돈다','crontab에 9시 작업은 없었어요.']],
+story:'새 서버의 시계는 세계 표준시(UTC)였어요. 한국보다 9시간 느리니까, 한국 시각으로 아침 9시가 되어야 서버의 날짜가 바뀝니다. 그 전의 새벽 매출은 전부 "어제"로 집계됐죠. 이전 작업 때 건수와 합계는 맞았기 때문에 아무도 몰랐어요.\n\n실무에서는 시각을 시간대와 함께 저장하고, 날짜로 묶을 때 기준 시간대를 명시합니다.',
+lesson:'한국에서 9라는 숫자가 나오면, 시계부터 확인하세요.'},
+
+{id:'disk',t:'지워도 비지 않는 디스크',who:'인프라팀, 02:12',
+q:'디스크가 97%라고 경보가 울려서 제일 큰 로그 파일을 지웠어요. 분명히 지웠는데 사용량이 1도 안 줄어요. 이대로면 한 시간 안에 꽉 찹니다.',
+m:{l:'디스크 사용률',u:'%',max:100,span:'최근 10분',f:(k)=>97+noise(k,.25),g:(k)=>30.5+noise(k,.2),d:1},
+init:{},
+files:{
+'history.txt':()=>`02:03 du 로 큰 파일 확인 → /var/log/agent/trace.log 133G\n02:05 rm /var/log/agent/trace.log\n02:06 ls /var/log/agent → 비어 있음 확인\n02:07 df → 그대로 97%`,
+'agent.conf':()=>`service = log-agent\noutput  = /var/log/agent/trace.log\nlevel   = trace   # 임시로 올림, 나중에 info로 되돌릴 것\nrotate  = off`,
+'syslog':()=>`01:10 db        checkpoint 완료\n01:32 log-agent 기록 중 (열린 지 41일)\n01:55 kernel    디스크 상태 양호, 불량 섹터 0\n02:01 monitor   /var 사용률 95% 초과\n02:10 log-agent 기록 중`},
+cmds:{
+df:['디스크 전체 사용량 (df, df -i)',(a,s)=>a[0]==='-i'?'파일 개수 한도(inode)  12% 사용':`전체 200G   사용 ${s.fixed?61:194}G   남음 ${s.fixed?139:6}G`,0,['-i']],
+du:['폴더별 파일 크기 합계',()=>`38G  /var/lib/db\n14G  /var/lib/images\n 6G  /var/log/nginx\n 3G  /var/cache\n 0G  /var/log/agent\n61G  합계`],
+ps:['돌고 있는 프로그램',()=>`PID   이름        켜진 지\n 311  db          90일\n 402  nginx       12일\n 517  log-agent   41일\n 690  image-api    3일`],
+lsof:['프로그램이 열어 둔 파일',(a,s)=>`이름        PID  크기   파일\ndb          311   22G  /var/lib/db/data.0\ndb          311   16G  /var/lib/db/data.1\nnginx       402    4G  /var/log/nginx/access.log\nnginx       402    2G  /var/log/nginx/error.log\nlog-agent   517  ${s.fixed?'  0G  /var/log/agent/trace.log':'133G  /var/log/agent/trace.log (deleted)'}\nimage-api   690    1G  /var/lib/images/index`],
+restart:['프로그램 재시작',(a,s)=>{if(!['db','nginx','log-agent','image-api'].includes(a[0]))return '사용법: restart nginx (이름은 ps로 확인)';if(a[0]==='log-agent'){FIX(s);return 'log-agent 재시작 완료. 열려 있던 파일을 모두 놓았습니다.'}return `${a[0]} 재시작 완료. 디스크 사용량은 그대로입니다.`},1,['db','nginx','log-agent','image-api']]},
+hints:['df와 du는 둘 다 용량을 재는데 답이 달라요. 차이가 몇 G인가요?','그 차이만큼 큰 무언가를 history.txt에서 본 적 있지 않나요?','파일 이름을 지워도 누군가 열어 두고 있으면 내용은 남아요. lsof로 누가 쥐고 있는지 보세요.'],
+opts:[['지운 파일을 프로그램이 계속 열어 두고 있다',1],['다른 폴더에 큰 파일이 숨어 있다','du로 모든 폴더를 더하면 61G뿐이었어요. 숨은 폴더가 있었다면 du에 잡혀요.'],['작은 파일이 너무 많다','파일 개수 한도는 12%만 쓰고 있었어요.'],['디스크가 고장 났다','syslog에 불량 섹터가 0이라고 나와요.']],
+story:'리눅스에서 rm은 파일의 이름표만 떼어냅니다. 프로그램이 그 파일을 열고 있으면 내용은 디스크에 그대로 남아요. log-agent가 41일 동안 파일을 쥐고 있어서, 이름은 사라졌는데 133G는 남은 유령 파일이 됐습니다.\n\n재시작으로 급한 불은 껐지만, 진짜 마무리는 trace로 올려 둔 로그 수준을 되돌리고 로그 교체(rotate)를 켜는 거예요. 안 그러면 다시 찹니다.',
+lesson:'두 도구의 답이 다르면, 그 차이가 단서예요.'},
+
+{id:'int',t:'배포도 안 했는데 멈춘 후기',who:'서비스 운영팀, 03:40',
+q:'새벽 3시 17분부터 새 후기가 하나도 등록되지 않아요. 기존 후기를 읽는 건 잘 돼요. 이번 주에는 배포도, 설정 변경도 없었습니다.',
+m:{l:'후기 저장 실패율',u:'%',max:110,span:'최근 10분',f:()=>100,g:()=>0,d:0},
+init:{},
+files:{
+'error.log':()=>`03:16:52 후기 저장 완료\n03:17:08 후기 저장 완료\n03:17:21 저장 거절됨 (DB 코드 22003)\n03:17:40 저장 거절됨 (DB 코드 22003)\n03:18:02 저장 거절됨 (DB 코드 22003)\n03:18:02 주문 저장 완료\n03:18:30 저장 거절됨 (DB 코드 22003)`,
+'history.md':()=>`2019  옛 후기 시스템과 합침. 번호가 겹치지 않게 새 후기는 20억 번부터 시작\n2022  주문 테이블 확장 작업 (후기는 다음에 하기로)\n2026  변경 없음`,
+'review.py':()=>`def save_review(user, text):\n    if len(text) > 2000: raise TooLong\n    db.insert("reviews", user=user, text=text)  # id는 DB가 1씩 올려 줌`},
+cmds:{
+df:['디스크 사용량',()=>'전체 500G   사용 212G   남음 288G'],
+sql:['DB 조회 (count, last, schema, insert)',(a,s)=>({count:'reviews 147,483,648행\norders  88,120,455행',last:s.fixed?'마지막 후기 id: 2147483655':'마지막 후기 id: 2147483647',schema:`reviews.id    ${s.fixed?'bigint  (8바이트)':'integer (4바이트)'}\nreviews.text  varchar(2000)\norders.id     bigint  (8바이트)`,insert:s.fixed?'시험 후기 저장 성공':'시험 후기 저장 실패: 코드 22003\n(본문을 한 글자로 줄여도 실패)'}[a[0]]||'사용법: sql count, sql last, sql schema, sql insert'),0,['count','last','schema','insert']],
+calc:['계산기 (calc 2**10)',(a)=>{const e=a.join('');const m=e.match(/^(\d+)(\*\*|[-+*/])(\d+)([-+]\d+)?$/);if(!m)return '사용법: calc 2**10, calc 100-1';const x=+m[1],y=+m[3];let r={'**':x**y,'+':x+y,'-':x-y,'*':x*y,'/':x/y}[m[2]];r+=+(m[4]||0);return String(r)}],
+grant:['저장 권한 다시 주기',(a)=>a[0]==='reviews'?'권한은 이미 있습니다. 바뀐 것이 없습니다.':'사용법: grant reviews',1,['reviews']],
+migrate:['열의 자료형 바꾸기 (migrate 열 자료형)',(a,s)=>{if(!['reviews.id','reviews.text'].includes(a[0])||!['bigint','integer','text'].includes(a[1]))return '사용법: migrate reviews.text text (자료형: integer, bigint, text)';if(a[0]==='reviews.id'){if(a[1]==='bigint'){FIX(s);return 'reviews.id를 bigint로 바꿨습니다. 저장이 다시 됩니다.'}return '번호 열에는 맞지 않아 취소했습니다.'}return 'reviews.text를 바꿨지만 저장은 여전히 실패합니다.'},1,['reviews.id','reviews.text']]},
+hints:['아무도 안 건드렸는데 멈췄다면, 가만히 두어도 계속 커지는 무언가를 의심하세요.','sql last로 마지막 번호를 보세요. 그 숫자, 어딘가 이상하지 않나요?','calc 2**31-1 을 쳐 보고, sql schema에서 orders.id와 reviews.id를 비교하세요.'],
+opts:[['후기 번호가 4바이트 정수의 한계에 닿았다',1],['디스크가 꽉 찼다','288G나 남았고, 주문은 잘 저장됐어요.'],['저장 권한이 사라졌다','권한을 다시 줘도 그대로였어요. 바뀐 적이 없으니까요.'],['후기 글이 너무 길다','한 글자짜리 시험 후기도 실패했어요.']],
+story:'4바이트 정수가 담을 수 있는 가장 큰 수는 2,147,483,647입니다. 새벽 3시 17분에 마지막 번호가 정확히 거기 닿았고, 다음 번호는 담을 칸이 없었어요. 후기가 1억 5천만 건쯤인데 벌써 한계에 온 건 2019년에 번호를 20억부터 시작했기 때문이고요.\n\n주문은 2022년에 미리 넓혀 둬서 무사했습니다. 실제 회사들도 같은 한계에 부딪혀 멈춘 적이 있어요.',
+lesson:'아무도 안 건드려도, 숫자는 자랍니다.'},
+
+{id:'leak',t:'재시작하면 낫는 병',who:'개발팀, 04:05',
+q:'서비스가 하루에 몇 번씩 통째로 멈춰요. 재시작하면 거짓말처럼 멀쩡해지고요. 이상한 건 손님이 거의 없는 새벽에도 멈춘다는 거예요.',
+m:{l:'사용 중인 DB 연결 (한도 50)',u:'개',max:55,span:'최근 24시간',i:1,f:(k,i,s)=>((29+s.leak-i*.9)%45+90)%45+5,g:(k)=>6+Math.round(rnd(k)*2),d:0,every:1},
+init:{leak:0,POOL:'50'},
+files:{
+'order.py':()=>`def make_order(req):\n    with pool.connection() as conn:   # 끝나면 자동 반납\n        check_stock(conn, req.item)\n        return conn.save(req)`,
+'coupon.py':()=>`def use_coupon(req):\n    conn = pool.get()\n    coupon = conn.find(req.code)\n    if coupon is None:\n        return error("없는 쿠폰입니다")\n    conn.mark_used(coupon)\n    pool.put(conn)\n    return ok()`,
+'app.log':()=>`03:12 GET /home 200\n03:14 POST /coupon 400 없는 쿠폰입니다\n03:15 POST /order 200\n03:19 POST /coupon 400 없는 쿠폰입니다\n03:21 POST /coupon 200\n03:26 POST /coupon 400 없는 쿠폰입니다\n03:27 모든 요청 대기: 빈 DB 연결 없음 (50/50)\n03:31 운영자 재시작\n03:32 GET /home 200`},
+cmds:{
+conns:['지금 쓰는 DB 연결 수',(a,s)=>s.fixed?`사용 중 7/${s.POOL}`:`사용 중 ${34+s.leak}/${s.POOL}  (이 중 실제로 일하는 연결 3)`],
+test:['요청 한 번 보내기 (test 종류)',(a,s)=>{const r={home:'GET /home → 200',order:'POST /order → 200','coupon-good':'POST /coupon → 200','coupon-bad':'POST /coupon → 400 없는 쿠폰입니다'}[a[0]];if(!r)return '사용법: test home, test order, test coupon-good, test coupon-bad';if(a[0]==='coupon-bad'&&!s.fixed&&s.leak<15)s.leak++;return r+'\n앞뒤로 conns를 쳐서 비교해 보세요.'},0,['home','order','coupon-good','coupon-bad']],
+restart:['서비스 재시작',(a,s)=>{s.leak=-29;return '재시작 완료. 연결이 5개로 돌아왔습니다. 하지만 전에도 이랬죠.'},1],
+config:['연결 설정 보기',(a,s)=>`POOL_SIZE=${s.POOL}`],
+set:['설정 변경 (set POOL_SIZE 100)',(a,s)=>a[0]==='POOL_SIZE'&&+a[1]>0&&+a[1]<=500?(s.POOL=String(+a[1]),`POOL_SIZE=${+a[1]} 적용. 멈추는 시점이 달라질 뿐, 연결은 계속 쌓입니다.`):'사용법: set POOL_SIZE 100 (최대 500)',1,['POOL_SIZE']],
+patch:['코드 고치기 (patch 파일)',(a,s)=>{if(a[0]==='order.py')return 'order.py: 고칠 곳을 찾지 못했습니다.';if(a[0]!=='coupon.py')return '사용법: patch order.py';FIX(s);return 'coupon.py: with 문으로 바꿔 어떤 길로 끝나도 연결을 반납합니다. 배포 완료.'},1,['order.py','coupon.py']]},
+hints:['그래프 모양을 보세요. 오르기만 하고 내려오지 않아요. 무언가를 빌리고 안 돌려주는 중입니다.','실험할 수 있어요. conns, test 하나, 다시 conns. 어떤 요청 뒤에 숫자가 늘어나나요?','coupon.py에서 return을 하나씩 따라가 보세요. pool.put까지 못 가는 길이 있어요.'],
+opts:[['실패한 쿠폰 요청이 DB 연결을 반납하지 않는다',1],['손님이 몰려서 연결이 모자란다','새벽에도 멈췄고, 실제로 일하는 연결은 3개뿐이었어요.'],['연결 한도 50개가 너무 작다','한도를 늘리면 늦춰질 뿐이에요. 연결은 계속 쌓여요.'],['주문 처리가 연결을 붙잡고 있다','order.py는 with 문을 써서 자동으로 반납해요. test order로도 안 늘고요.']],
+story:'없는 쿠폰을 입력하면 함수가 중간에 끝나면서 연결을 돌려주지 않았어요. 한 번에 하나씩, 틀린 쿠폰이 쌓일 때마다 연결이 새다가 50개가 다 차면 전체가 멈췄습니다. 재시작하면 새던 연결이 정리되니 나은 것처럼 보였고요.\n\n성공하는 길만 시험하면 절대 못 찾습니다. 실패하는 길도 시험해야 해요.',
+lesson:'재시작하면 낫는다면, 무언가 쌓이고 있는 거예요.'},
+
+{id:'rot',t:'평균은 멀쩡한 탐지기',who:'콘텐츠 검수팀, 01:20',
+q:'생성 영상 탐지기가 진짜 영상을 가짜라고 한다는 항의가 어제부터 확 늘었어요. 모델은 안 바꿨고, 전체 정확도도 94%라서 개발팀은 정상이라고 합니다.',
+m:{l:'시간당 오탐 항의',u:'건',max:60,span:'최근 24시간',f:(k,i)=>i>26?5+rnd(k)*3:39+noise(k,6),g:(k)=>5+rnd(k)*3,d:0},
+init:{ROT:'default',TH:'0.50',BATCH:'16'},
+files:{
+'changelog.md':()=>`어제 정기 업데이트\n- 영상 디코더 6.1 → 7.0 (처리 속도 18% 향상)\n- 디코더 7.0: 색 공간 처리 개선\n- 디코더 7.0: 회전 정보 자동 적용이 기본값에서 빠짐\n- 모델 파일: 변경 없음\n- 서버 4대 모두 동일하게 적용`,
+'complaints.txt':()=>`"폰으로 찍은 우리 강아지인데 가짜라니요"\n"직접 찍은 공연 영상입니다"\n"폰으로 세워서 찍은 브이로그예요"\n"웹캠 녹화는 통과됐는데 폰 영상만 걸려요"\n"아이 재롱잔치 영상이 왜 가짜인가요"`},
+cmds:{
+eval:['정확도 측정 (eval, eval server, eval length, eval shape)',(a,s)=>({server:'gpu-1  94.2%\ngpu-2  94.0%\ngpu-3  94.1%\ngpu-4  94.1%',length:'10초 이하  94.3%\n10초~1분   94.0%\n1분 이상   94.0%',shape:s.fixed?'가로 (86%)  97.8%\n세로 (14%)  97.1%':'가로 (86%)  97.8%\n세로 (14%)  71.2%'}[a[0]]||(a[0]?'사용법: eval server, eval length, eval shape':`전체 정확도 ${s.fixed?'97.7':'94.1'}%  (알림 기준 90%)`)),0,['server','length','shape']],
+probe:['영상이 모델에 들어가는 모습 (probe 파일)',(a,s)=>({'webcam.mp4':'촬영  1920x1080, 회전 정보 0도\n모델 입력  가로 화면, 사람이 똑바로 서 있음\n판정  진짜 (맞음)','phone.mp4':s.fixed?'촬영  1920x1080, 회전 정보 90도\n모델 입력  세로 화면, 사람이 똑바로 서 있음\n판정  진짜 (맞음)':'촬영  1920x1080, 회전 정보 90도\n모델 입력  가로 화면, 사람이 옆으로 누워 있음\n판정  가짜 (틀림)'}[a[0]]||'사용법: probe webcam.mp4 또는 probe phone.mp4'),0,['webcam.mp4','phone.mp4']],
+config:['처리 설정 보기',(a,s)=>`AUTOROTATE=${s.ROT}\nTHRESHOLD=${s.TH}\nBATCH=${s.BATCH}`],
+set:['설정 변경 (set 이름 값)',(a,s)=>{const [k,v]=a;if(k==='AUTOROTATE'&&/^(on|off|default)$/i.test(v)){s.ROT=v.toLowerCase();s.fixed=s.ROT==='on';return `AUTOROTATE=${s.ROT} 적용`}if(k==='THRESHOLD'&&+v>0&&+v<1){s.TH=v;return `THRESHOLD=${v} 적용. 가로 영상의 판정까지 함께 바뀌었습니다. 세로 정확도는 여전히 훨씬 낮습니다.`}if(k==='BATCH'&&+v>0){s.BATCH=v;return `BATCH=${v} 적용. 정확도 변화 없음.`}return '사용법: set BATCH 8, set THRESHOLD 0.6, set AUTOROTATE on|off'},1,['AUTOROTATE','THRESHOLD','BATCH']]},
+hints:['평균은 나쁜 부분을 숨겨요. eval을 여러 기준으로 쪼개 보세요.','eval shape에서 한쪽만 무너졌죠. 두 영상을 probe로 비교하세요.','모델은 그대로인데 모델에 들어가는 그림이 바뀌었어요. changelog.md에서 회전을 찾으세요.'],
+opts:[['세로 영상이 옆으로 누운 채 모델에 들어간다',1],['새 생성 기술이 나와 모델이 낡았다','그건 서서히 나빠져요. 어제 갑자기, 그것도 세로 영상만 무너진 건 설명이 안 돼요.'],['판정 기준값이 잘못됐다','기준값 탓이면 가로 영상도 같이 틀려야 해요.'],['GPU 서버 한 대가 고장 났다','네 대의 정확도가 거의 같았어요.']],
+story:'폰은 세로 영상을 가로로 저장하고 "90도 돌려서 보세요"라는 쪽지를 붙입니다. 디코더가 새 버전부터 이 쪽지를 무시하자, 모델은 누운 사람을 보게 됐어요. 학습 때 본 적 없는 모습이라 가짜라고 판단했고요. 세로 영상이 14%뿐이라 전체 평균은 조금만 떨어졌습니다.\n\n모델 파일이 그대로여도 입력이 달라지면 다른 모델이 됩니다. 운영에서는 평균 말고 집단별 정확도에 알림을 걸어야 해요.',
+lesson:'평균이 멀쩡하면, 쪼개서 다시 보세요.'},
+
+{id:'ttl',t:'5분마다 숨 막히는 사이트',who:'쇼핑몰 운영팀, 10:22',
+q:'5분에 한 번씩 10초 정도 사이트가 엄청 느려졌다가 저절로 풀려요. 어제 속도를 높이려고 캐시를 붙인 뒤부터 이래요. 빨라지라고 붙인 건데요.',
+m:{l:'응답 시간',u:'ms',max:3200,span:'최근 10분',f:(k)=>{const p=((k%30)+30)%30;return p===0?2850:p===1?1500:70+rnd(k)*30},g:(k)=>85+rnd(k)*50,d:0},
+init:{TTL:'300',JIT:'0'},
+files:{
+'crontab':()=>`# 분 시 일 월 요일\n*/10 * * * *  정산 집계 (평균 2초)\n0 * * * *     백업`,
+'slow.log':()=>`10:01:04 상품 목록 2.9s\n10:01:04 상품 상세 2.7s\n10:01:05 추천 목록 2.8s\n10:06:04 상품 목록 2.9s\n10:06:04 추천 목록 2.8s\n10:06:05 상품 상세 2.6s\n10:11:04 상품 상세 2.7s\n10:11:04 상품 목록 2.9s\n10:16:04 추천 목록 2.8s\n10:16:05 상품 목록 2.9s\n10:21:04 상품 목록 2.9s`,
+'cache.md':()=>`캐시: DB에서 꺼낸 답을 잠깐 저장해 두고 재사용\n- 서버가 켜질 때 인기 상품 8,000개를 한꺼번에 저장\n- 저장한 답은 TTL_SEC초가 지나면 버리고 DB에서 새로 가져옴\n- TTL_JITTER: 유효 시간에 무작위로 더할 초 (사용 안 함)`},
+cmds:{
+cache:['캐시 상태 (cache ttl, cache hit)',(a,s)=>a[0]==='ttl'?'키               남은 시간\n'+['상품:101','상품:102','상품:577','상품:2040','추천:12','추천:98','목록:신상','목록:할인'].map((x,i)=>x.padEnd(14,' ')+(s.fixed?40+(rnd(i+9)*300|0):142)+'초').join('\n'):a[0]==='hit'?(s.fixed?'최근 10분 적중률: 계속 96~97%':'10:20:30  99%\n10:21:00  99%\n10:21:04   0%\n10:21:14  97%\n10:21:30  99%'):'사용법: cache ttl 또는 cache hit',0,['ttl','hit']],
+traffic:['방문자 수 추이',()=>'10:05  1,210명\n10:10  1,195명\n10:15  1,223명\n10:20  1,204명'],
+db:['DB가 받은 질문 수',(a,s)=>s.fixed?'초당 질문 25~30개로 고름':'10:20:30   12개/초\n10:21:00   11개/초\n10:21:04 7,960개/초\n10:21:14   40개/초\n10:21:30   12개/초'],
+config:['캐시 설정 보기',(a,s)=>`TTL_SEC=${s.TTL}\nTTL_JITTER=${s.JIT}`],
+set:['설정 변경 (set 이름 값)',(a,s)=>{const [k,v]=a;if(!/^\d+$/.test(v||''))return '사용법: set TTL_SEC 600 (이름은 config로 확인)';if(k==='TTL_SEC'){s.TTL=v;return `TTL_SEC=${v} 적용. 다음 멈춤까지의 간격만 달라지고, 몰리는 양은 그대로입니다.`}if(k==='TTL_JITTER'){s.JIT=v;s.fixed=+v>=30;return s.fixed?`TTL_JITTER=${v} 적용. 키마다 만료 시각이 흩어집니다.`:`TTL_JITTER=${v} 적용. 너무 작아서 여전히 비슷한 때에 몰립니다.`}return '없는 설정입니다. config로 이름을 확인하세요.'},1,['TTL_SEC','TTL_JITTER']]},
+hints:['주기가 정확히 5분이에요. 초로 바꾸면 얼마죠? 그 숫자를 가진 설정이 있나요?','cache ttl로 키들의 남은 시간을 비교해 보세요. 이상할 만큼 똑같지 않나요?','8,000개가 같은 순간에 만료되면 DB는 그 순간 무엇을 겪을까요? db로 확인하고, 만료 시각을 흩어 놓을 설정을 찾으세요.'],
+opts:[['캐시가 전부 동시에 만료돼 DB로 몰린다',1],['정산 작업이 서버를 잡아먹는다','정산은 10분마다, 정각에 돌아요. 멈춤은 5분마다 1분, 6분, 11분에 왔고요.'],['5분마다 손님이 몰린다','방문자 수는 내내 1,200명 근처였어요.'],['DB가 전반적으로 느리다','평소에는 초당 12개만 받으며 한가했어요. 한순간만 7,960개였죠.']],
+story:'서버가 켜질 때 8,000개를 한꺼번에 캐시에 넣었고, 유효 시간도 모두 300초였어요. 그래서 5분마다 한꺼번에 만료되고, 그 순간 모든 요청이 DB로 쏟아졌습니다. 이 현상을 캐시 스탬피드라고 불러요. 다시 채워진 캐시도 같은 순간에 만들어졌으니 영원히 반복됐고요.\n\n유효 시간에 무작위 몇십 초를 더하면 만료가 흩어져서, 같은 양의 일을 나눠서 하게 됩니다.',
+lesson:'주기가 정확하다면, 같은 숫자를 가진 설정을 찾으세요.'}
+];
+
+/* 저장과 상태 */
+const KEY='night-duty-1';
+let S={cur:0,c:{}},T=0,hi=-1;
+const fresh=c=>({env:{...c.init},log:[],hist:[],notes:[],n:0,h:0,wrong:[],rep:false,done:false});
+const st=()=>{const c=CASES[S.cur];return S.c[c.id]||=(fresh(c))};
+/* 게임 목록(/games/)에 보일 상태 */
+const mark=()=>{const e=CASES.filter(c=>S.c[c.id]?.done).map(c=>({id:c.id,t:c.t}));SG.sync(e,e.length<CASES.length&&(e.length>0||Object.values(S.c).some(x=>x.hist?.length)))};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}mark()};
+const openDays=()=>{const d=new Date(),a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),b=new Date(2026,11,25);return Math.max(1,Math.round((a-b)/864e5)+1)};
+
+const line=(cls,txt)=>{const s=st();s.log.push([cls,txt]);if(s.log.length>250)s.log.splice(0,s.log.length-250);addLine(cls,txt)};
+const addLine=(cls,txt)=>{const d=document.createElement('div');if(cls)d.className=cls;d.textContent=txt;$('out').append(d)};
+const bottom=()=>{$('out').scrollTop=$('out').scrollHeight};
+
+/* 공통 명령 */
+const files=()=>CASES[S.cur].files;
+const COMMON={
+help:['명령어 목록',()=>{const c=CASES[S.cur],row=([k,v])=>`  ${k.padEnd(9)}${v[0]}`;return `조사\n${Object.entries(c.cmds).filter(e=>!e[1][2]).map(row).join('\n')}\n  ls       파일 목록\n  cat      파일 읽기 (cat 파일)\n  grep     글자 찾기 (grep 글자 파일)\n\n조치 (먼저 note로 가설을 적어야 써집니다)\n${Object.entries(c.cmds).filter(e=>e[1][2]).map(row).join('\n')}\n\n수첩\n  note     가설 적기 (note 원인은 A 같다)\n  hint     힌트 (세 번까지)\n  report   고친 뒤 범인 지목\n  clear    화면 비우기\n\n이어 붙이기: cat 파일 | grep 글자 | sort | uniq -c | head | tail | wc`}],
+ls:['파일 목록',()=>Object.keys(files()).join('\n')],
+cat:['파일 읽기',a=>!a[0]?'사용법: cat 파일이름 (ls로 확인)':files()[a[0]]?files()[a[0]]():`${a[0]}: 그런 파일이 없습니다. ls로 확인하세요.`],
+grep:['글자 찾기',a=>{const f=a[a.length-1];return a.length<2||!files()[f]?'사용법: grep 글자 파일이름':pipe('grep',a.slice(0,-1),files()[f]())}],
+note:['가설 적기',a=>{if(!a.length)return '사용법: note 원인은 A 같다. 맞으면 B가 보일 것이다';st().notes.push(a.join(' '));drawNotes();return '수첩에 적었습니다. 이제 조치 명령을 쓸 수 있어요.'}],
+hint:['힌트',()=>{const s=st(),h=CASES[S.cur].hints;if(s.h>=h.length)return h.map((x,i)=>`${i+1}. ${x}`).join('\n');return `힌트 ${++s.h}/3: ${h[s.h-1]}`}],
+report:['범인 지목',()=>{const s=st();if(s.done)return '이미 종결된 사건입니다.';if(!s.env.fixed)return '지표가 아직 빨간색이에요. 먼저 고쳐서 가설을 증명하세요.';s.rep=true;drawRep();$('rep').scrollIntoView({block:'nearest'});return '아래에서 범인을 고르세요.'}],
+clear:['화면 비우기',()=>{st().log=[];$('out').textContent='';return null}]};
+function pipe(cmd,a,txt){
+ let L=txt.split('\n');const num=()=>Math.max(1,parseInt(a.join(' ').replace(/[^\d]/g,''))||10);
+ if(cmd==='grep'){const fl=a.filter(x=>/^-[ivc]+$/.test(x)).join(''),p=a.filter(x=>!/^-[ivc]+$/.test(x)).join(' ').replace(/^['"]|['"]$/g,'');if(!p)return '사용법: grep 글자';
+  const i=fl.includes('i');L=L.filter(l=>(i?l.toLowerCase().includes(p.toLowerCase()):l.includes(p))!==fl.includes('v'));return fl.includes('c')?String(L.length):L.join('\n')||'(찾은 줄 없음)'}
+ if(cmd==='head')return L.slice(0,num()).join('\n');
+ if(cmd==='tail')return L.slice(-num()).join('\n');
+ if(cmd==='wc')return `${L.length}줄`;
+ if(cmd==='sort')return L.sort().join('\n');
+ if(cmd==='uniq'){const o=[];for(const l of L){const z=o[o.length-1];z&&z[1]===l?z[0]++:o.push([1,l])}return o.map(z=>a.includes('-c')?`${String(z[0]).padStart(4)} ${z[1]}`:z[1]).join('\n')}
+ return `${cmd}: 이어 붙일 수 없는 명령입니다. grep, head, tail, wc, sort, uniq만 됩니다.`}
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)?o[k]:null;
+function run(raw){
+ raw=raw.trim();if(!raw)return;
+ const c=CASES[S.cur],s=st(),before=!!s.env.fixed;s.hist.push(raw);if(s.hist.length>50)s.hist.shift();hi=-1;line('c','$ '+raw);
+ const isNote=/^note\b/.test(raw),parts=isNote?[raw]:raw.split('|').map(x=>x.trim());
+ const [name,...a]=parts[0].split(/\s+/);
+ const def=own(c.cmds,name)||own(COMMON,name);let out,cls='';
+ if(!def){out=`${name}: 없는 명령입니다. help를 쳐 보세요.`;cls='w'}
+ else if(def[2]&&!s.notes.length){out='잠깐, 고치기 전에 가설부터 한 줄 적으세요.\n예: note 원인은 A 같다. 맞으면 B를 바꿨을 때 나을 것이다';cls='w'}
+ else{if(!/^(help|note|clear|hint|report|ls)$/.test(name))s.n++;out=def[1](a,s.env);
+  for(const p of parts.slice(1)){if(out===null)break;const [k,...b]=p.split(/\s+/);out=pipe(k,b,out)}}
+ if(out!==null)out.split('\n').forEach(l=>line(cls,l));
+ if(!before&&s.env.fixed){s.fixT=T;line('s','지표가 내려가고 있어요. 확인했다면 report로 범인을 지목하세요.')}
+ else if(def&&def[2]&&s.notes.length&&!s.env.fixed)line('s','지표는 아직 빨간색입니다.');
+ save();draw();chips();bottom()}
+
+/* 화면 */
+function drawNotes(){const s=st();$('nl').replaceChildren(...s.notes.map(n=>{const l=document.createElement('li');l.textContent=n;return l}));$('nn').hidden=!!s.notes.length}
+function drawDays(){const n=openDays();$('days').replaceChildren(...CASES.map((c,i)=>{const b=document.createElement('button'),d=new Date(2026,11,25+i);b.textContent=i<n?`${i+1}일차${S.c[c.id]?.done?' 종결':''}`:`${d.getMonth()+1}월 ${d.getDate()}일 공개`;b.disabled=i>=n;b.setAttribute('aria-current',i===S.cur);b.onclick=()=>{S.cur=i;save();show()};return b}))}
+function drawRep(){
+ const c=CASES[S.cur],s=st();$('rep').hidden=!(s.rep||s.done);$('ask').hidden=s.done;$('done').hidden=!s.done;
+ const order=c.opts.map((o,i)=>i).sort((a,b)=>rnd(a*7+S.cur*13+3)-rnd(b*7+S.cur*13+3));
+ $('opts').replaceChildren(...order.map(i=>{const o=c.opts[i],b=document.createElement('button');b.type='button';b.textContent=o[0];b.disabled=s.wrong.includes(i);b.onclick=()=>{if(o[1]===1){s.done=true;$('fb').textContent=''}else{s.wrong.push(i);$('fb').textContent=o[1]}save();drawRep();drawDays()};return b}));
+ if(s.done){$('lesson').textContent=c.lesson;$('story').textContent=c.story;const next=S.cur+1<CASES.length?(S.cur+1<openDays()?'다음 사건이 이미 열려 있어요.':'다음 사건은 내일 자정에 열려요.'):'일곱 사건을 모두 끝냈어요.';$('score').textContent=`조사·조치 명령 ${s.n}번, 힌트 ${s.h}번, 헛다리 ${s.wrong.length}번. ${next}`}}
+function draw(){
+ const c=CASES[S.cur],s=st(),m=c.m,N=60,svg=$('chart'),W=svg.clientWidth||300,H=svg.clientHeight||100,fx=s.env.fixed,ft=s.fixT??-1e9,P=[];
+ for(let i=N-1;i>=0;i--){const k=T-i+3015;P.push(Math.max(0,fx&&T-i>=ft?m.g(k):m.f(k,i,s.env)))}
+ const x=i=>i/(N-1)*W,y=v=>H-6-(v/m.max)*(H-12),d=P.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+ const col=fx?'var(--sky)':'var(--rose)';
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=[0,.5,1].map(q=>`<path d="M0 ${y(m.max*q)}H${W}" stroke="#594069" stroke-width="1"/>`).join('')+`<path d="${d}L${W} ${H}L0 ${H}Z" fill="${col}" opacity=".18"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`;
+ $('mval').textContent=P[N-1].toLocaleString('ko-KR',{minimumFractionDigits:m.d,maximumFractionDigits:m.d})+m.u;
+ $('mstate').textContent=fx?'정상':'경보';$('mon').classList.toggle('ok',!!fx);$('owl').classList.toggle('ok',!!fx)}
+function chips(){
+ const v=$('cmd').value,c=CASES[S.cur],all={...c.cmds,...COMMON};let L=[];
+ const add=(t,val)=>L.push([t,val]);
+ const pi=v.lastIndexOf('|');
+ if(pi>=0&&!/^note\b/.test(v)){const h=v.slice(0,pi+1)+' ',r=v.slice(pi+1).trim();if(!r||!r.includes(' '))['grep ','sort','uniq -c','head','tail','wc'].filter(x=>x.startsWith(r)).forEach(x=>add(x.trim(),h+x))}
+ else{const [n,...r]=v.trimStart().split(/\s+/);
+  if(!r.length)['help','ls','cat',...Object.keys(c.cmds),'grep','note','hint','report','clear'].filter(k=>k.startsWith(n)).forEach(k=>add(k,k+(k==='cat'||k==='grep'||k==='note'||all[k][3]?' ':'')));
+  else{const cand=n==='cat'?Object.keys(c.files):n==='grep'&&r.length>1?Object.keys(c.files):own(all,n)?.[3]||[],last=n==='grep'?r[r.length-1]:r.join(' '),h=n==='grep'?[n,...r.slice(0,-1)].join(' ')+' ':n+' ';cand.filter(x=>x.startsWith(last)&&x!==last).forEach(x=>add(x,h+x+(n==='set'||n==='migrate'?' ':'')));
+   if(n==='cat'&&c.files[last])add('|',v.trimEnd()+' | ')}}
+ $('chips').replaceChildren(...L.map(([t,val])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('cmd').value=val;chips();if(matchMedia('(pointer:fine)').matches||/^(note|grep|set)/.test(val))$('cmd').focus()};return b}));$('chips').scrollLeft=0}
+function show(){
+ const c=CASES[S.cur],s=st();$('title').textContent=c.t;$('who').textContent=c.who;$('ticket').textContent=c.q;$('mlabel').textContent=c.m.l;$('mspan').textContent=c.m.span;$('fb').textContent='';$('out').textContent='';$('cmd').value='';
+ if(!s.log.length)s.log=[['s','당직 터미널에 접속했습니다.'],['s','help로 명령어를, ls로 파일을 볼 수 있어요. 아래 단추를 눌러 골라도 됩니다.']];
+ s.log.forEach(l=>addLine(...l));drawDays();drawNotes();drawRep();draw();chips();bottom()}
+$('f').onsubmit=e=>{e.preventDefault();const v=$('cmd').value;$('cmd').value='';run(v);chips()};
+$('cmd').oninput=chips;
+$('cmd').onkeydown=e=>{const h=st().hist;
+ if(e.key==='ArrowUp'&&h.length){e.preventDefault();hi=hi<0?h.length-1:Math.max(0,hi-1);$('cmd').value=h[hi];chips()}
+ else if(e.key==='ArrowDown'&&hi>=0){e.preventDefault();hi++;if(hi>=h.length)hi=-1;$('cmd').value=hi<0?'':h[hi];chips()}
+ else if(e.key==='Tab'&&!e.shiftKey&&$('cmd').value&&$('chips').firstChild){e.preventDefault();$('chips').firstChild.click()}};
+$('again').onclick=()=>{S.c[CASES[S.cur].id]=fresh(CASES[S.cur]);save();show();$('title').scrollIntoView({block:'center'})};
+const ro=new ResizeObserver(draw);
+function start(d){
+ let x=d&&d.S;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(x&&x.c){S=x;for(const k in S.c)if(S.c[k].env?.fixed)S.c[k].fixT=-1e9}
+ if(!(S.cur>=0&&S.cur<Math.min(openDays(),CASES.length)))S.cur=0;
+ show();if(d&&d.v){$('cmd').value=d.v;chips()}ro.observe($('chart'));
+ let day=openDays();setInterval(()=>{T++;draw();if(openDays()!==day){day=openDays();drawDays();drawRep()}},1000)}
+SG.bar({ownRestart:true});
+start({});mark();
+}
+</script>
+</body>
+</html>
