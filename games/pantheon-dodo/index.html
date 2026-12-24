@@ -96,6 +96,36 @@ button,select{font:inherit;color:inherit}
 .btn{background:var(--gold);color:#1A1406;border:0;border-radius:999px;padding:10px 22px;font-weight:700;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
+/* 조사 그림: 달빛 스케치 위에서 단서를 찾는다. 그림이 창을 덮고, 고르면 닫히며 이야기로 돌아간다. */
+.main{position:relative}
+.scene{position:absolute;inset:0;z-index:5;background:var(--bg);container-type:size;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-content:center;gap:8px}
+.scene[hidden]{display:none}
+.pan{position:relative;align-self:end;width:min(100cqw,calc((100cqh - 52px)*12/7));aspect-ratio:12/7}
+.view{position:absolute;inset:0;overflow:hidden;border-radius:12px;border:1px solid var(--line)}
+.pic{position:relative;width:100%;height:100%}
+.pic img,.pic svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pic img+img{animation:boil 1.1s steps(1) infinite}
+@keyframes boil{0%{opacity:0}50%{opacity:1}}
+.found{position:absolute;right:12px;top:12px;font:700 13px var(--f-mono);color:var(--gold);background:rgba(12,14,20,.72);border:1px solid var(--line);border-radius:999px;padding:4px 14px;pointer-events:none}
+.cap{width:min(100cqw,calc((100cqh - 52px)*12/7));display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px;color:var(--muted);min-height:36px}
+.cap b{color:var(--ink);font-weight:700}
+.back{flex:none;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:12.5px;color:var(--gold);cursor:pointer}
+.back:hover{border-color:var(--gold)}
+.spot{cursor:pointer;outline:none}
+.spot .hit{fill:transparent}
+.spot .ob{transform-box:fill-box;transform-origin:50% 90%;transition:filter .2s,opacity .2s;opacity:.8}
+.spot:hover .ob,.spot:focus-visible .ob{opacity:1;filter:brightness(1.35) drop-shadow(0 0 7px rgba(217,178,95,.75));animation:wig .5s ease-in-out infinite}
+.spot:focus-visible .hit{stroke:var(--gold);stroke-width:2;stroke-dasharray:6 6}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-3.5deg)}75%{transform:rotate(3.5deg)}}
+.spot.off{cursor:default}
+.spot.off .ob{opacity:.34;filter:none;animation:none}
+.spot.bird-spot .ob{opacity:.94}
+/* 손가락으로 할 때는 가까이 대 볼 수 없어서 단서가 번갈아 살짝 흔들린다 */
+@media (hover:none){.spot:not(.off) .ob{animation:peek 6s ease-in-out infinite;animation-delay:calc(var(--i)*.9s)}}
+@keyframes peek{0%,12%,100%{transform:rotate(0)}3%,9%{transform:rotate(-3.5deg)}6%{transform:rotate(3.5deg)}}
+@media (max-width:960px){.scene{position:fixed;z-index:60;grid-template-rows:auto auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+  .pan{width:100%;height:min(66cqh,calc(100cqw*1.35));aspect-ratio:auto}.view{overflow-x:auto;overflow-y:hidden}.pic{width:auto;height:100%;aspect-ratio:12/7}.cap{width:100%;align-self:start}}
+
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .card h2{font:700 11.5px var(--f-mono);letter-spacing:.12em;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
 .sus{display:grid;gap:8px}
@@ -151,6 +181,21 @@ button,select{font:inherit;color:inherit}
       <div class="dock" id="dock"><p class="ask">시작하세요.</p></div>
     </section>
 
+      <section class="scene" id="scene" hidden aria-label="판테온 조사">
+        <div class="pan"><div class="view"><div class="pic">
+          <img src="/assets/img/games/pantheon-scene-1.webp" alt="달빛 한 줄기만 드는 판테온. 색색의 옷을 입은 좀비 떼 사이에 도도새가 서 있다." width="1800" height="1050"><img src="/assets/img/games/pantheon-scene-2.webp" alt="" width="1800" height="1050">
+          <svg viewBox="0 0 1200 700"><defs><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter><filter id="rough2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".024" numOctaves="2" seed="21"/><feDisplacementMap in="SourceGraphic" scale="17"/></filter></defs>
+            <g class="spot" data-k="l:back" style="--i:0" role="button" tabindex="0"><path class="hit" d="M50 280H260V470H50Z"/><g class="ob"><g filter="url(#rough)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none"><path d="M84 330L222 326M92 330L88 442M214 327L219 440M76 443L102 440M206 441L232 440"/><path d="M104 331l-9 16-3 62 26 2 0-64Z" fill="#8d6a7d" fill-opacity=".8"/><path d="M134 330l-12 14 2 42-8 38 34-2-7-38 1-40Z" fill="#6b8f98" fill-opacity=".8"/><path d="M165 329l-11 14 1 58 27-1 0-58Z" fill="#a08a58" fill-opacity=".8"/><path d="M196 328l-9 12 3 46 21 0 0-46Z" fill="#7d74a0" fill-opacity=".8"/><path d="M150 442q14-12 34 0" /></g><g filter="url(#rough2)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none" opacity=".5"><path d="M84 330L222 326M92 330L88 442M214 327L219 440M76 443L102 440M206 441L232 440"/><path d="M104 331l-9 16-3 62 26 2 0-64Z"/><path d="M134 330l-12 14 2 42-8 38 34-2-7-38 1-40Z"/><path d="M165 329l-11 14 1 58 27-1 0-58Z"/><path d="M196 328l-9 12 3 46 21 0 0-46Z"/><path d="M150 442q14-12 34 0" /></g></g></g>
+            <g class="spot" data-k="l:room" style="--i:1" role="button" tabindex="0"><path class="hit" d="M1010 270H1170V470H1010Z"/><g class="ob"><g filter="url(#rough)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none"><path d="M1046 436V312Q1086 276 1128 308V438Z" fill="#c69a55" fill-opacity=".34"/><path d="M1046 436V312Q1086 276 1128 308V438"/><path d="M1046 314L1088 328V450L1046 436Z" fill="#2a2f3a"/><circle cx="1080" cy="388" r="3"/><path d="M1096 438V360H1124V436M1096 380H1124M1096 402H1124" stroke-opacity=".6"/><path d="M1099 379v-14M1104 379v-12M1110 379l3-13M1101 401v-15M1107 401v-13M1115 401v-15" stroke-opacity=".6"/></g><g filter="url(#rough2)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none" opacity=".5"><path d="M1046 436V312Q1086 276 1128 308V438Z"/><path d="M1046 436V312Q1086 276 1128 308V438"/><path d="M1046 314L1088 328V450L1046 436Z"/><path d="M1096 438V360H1124V436M1096 380H1124M1096 402H1124" stroke-opacity=".6"/><path d="M1099 379v-14M1104 379v-12M1110 379l3-13M1101 401v-15M1107 401v-13M1115 401v-15" stroke-opacity=".6"/></g></g></g>
+            <g class="spot" data-k="l:oculus" style="--i:2" role="button" tabindex="0"><path class="hit" d="M490 520H664V612H490Z"/><g class="ob"><g filter="url(#rough)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none"><ellipse cx="665" cy="570" rx="7" ry="4.6" fill="#0b0d12" transform="rotate(-30 665 570)"/><ellipse cx="641" cy="582" rx="7" ry="4.6" fill="#0b0d12" transform="rotate(7 641 582)"/><ellipse cx="598" cy="587" rx="7" ry="4.6" fill="#0b0d12" transform="rotate(-16 598 587)"/><ellipse cx="556" cy="582" rx="7" ry="4.6" fill="#0b0d12" transform="rotate(21 556 582)"/><ellipse cx="535" cy="569" rx="7" ry="4.6" fill="#0b0d12" transform="rotate(-2 535 569)"/><ellipse cx="544" cy="555" rx="7" ry="4.6" fill="#0b0d12" transform="rotate(-25 544 555)"/><ellipse cx="579" cy="546" rx="7" ry="4.6" fill="#0b0d12" transform="rotate(12 579 546)"/><ellipse cx="624" cy="546" rx="7" ry="4.6" fill="#0b0d12" transform="rotate(-11 624 546)"/><ellipse cx="658" cy="556" rx="7" ry="4.6" fill="#0b0d12" transform="rotate(26 658 556)"/><path d="M560 560q38-14 78 2" stroke-opacity=".3"/></g><g filter="url(#rough2)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none" opacity=".5"><path d="M560 560q38-14 78 2" stroke-opacity=".3"/></g></g></g>
+            <g class="spot" data-k="l:center" style="--i:3" role="button" tabindex="0"><path class="hit" d="M668 496H820V654H668Z"/><g class="ob"><g filter="url(#rough)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none"><path d="M716 560C704 584 700 606 690 626L776 628C770 606 768 580 756 560Q736 548 716 560Z" fill="#2b2f3b" fill-opacity=".95"/><path d="M692 626q-22 4-24 14l44 2M774 628q22 0 30 12l-40 4" /><path d="M714 568Q690 588 684 616M758 568Q778 594 776 622"/><path d="M718 552C710 520 754 512 754 540C754 558 730 566 718 552Z" fill="#9aa892" fill-opacity=".9"/><path d="M716 540C708 512 752 502 758 534Q738 522 716 540Z" fill="#b9b9bd" fill-opacity=".8"/><circle cx="728" cy="541" r="3.4" fill="#f4ffe6" stroke="none"/><circle cx="742" cy="539" r="3.4" fill="#f4ffe6" stroke="none"/><path d="M730 553q6-3 11 0"/><g fill="#e0bd6b" stroke="none"><circle cx="756" cy="564" r="3"/><circle cx="764" cy="572" r="2.4"/><circle cx="748" cy="561" r="2"/><circle cx="768" cy="584" r="2"/><circle cx="757" cy="577" r="1.8"/><circle cx="775" cy="566" r="1.6"/></g></g><g filter="url(#rough2)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none" opacity=".5"><path d="M716 560C704 584 700 606 690 626L776 628C770 606 768 580 756 560Q736 548 716 560Z"/><path d="M692 626q-22 4-24 14l44 2M774 628q22 0 30 12l-40 4" /><path d="M714 568Q690 588 684 616M758 568Q778 594 776 622"/><path d="M718 552C710 520 754 512 754 540C754 558 730 566 718 552Z"/><path d="M716 540C708 512 752 502 758 534Q738 522 716 540Z"/><path d="M730 553q6-3 11 0"/><g stroke="none"></g></g></g></g>
+            <g class="spot" data-k="l:mac" style="--i:4" role="button" tabindex="0"><path class="hit" d="M838 480H1000V640H838Z"/><g class="ob"><g filter="url(#rough)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none"><path d="M868 548L968 545L974 556L862 559ZM878 560L872 622M958 558L964 620M876 592L962 590"/><path d="M892 502L946 499L950 543L890 546Z" fill="#6f8aa8" fill-opacity=".55"/><path d="M886 547L954 544L962 550L880 553Z" fill="#39424f"/><path d="M912 520q8-7 15 0q-1 12-8 13q-7-1-7-13M919 516l4-6" stroke-width="1.6"/></g><g filter="url(#rough2)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none" opacity=".5"><path d="M868 548L968 545L974 556L862 559ZM878 560L872 622M958 558L964 620M876 592L962 590"/><path d="M892 502L946 499L950 543L890 546Z"/><path d="M886 547L954 544L962 550L880 553Z"/><path d="M912 520q8-7 15 0q-1 12-8 13q-7-1-7-13M919 516l4-6" stroke-width="1.6"/></g></g></g>
+            <g class="spot" data-k="l:trash" style="--i:5" role="button" tabindex="0"><path class="hit" d="M1004 498H1190V696H1004Z"/><g class="ob"><g filter="url(#rough)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none"><path d="M1036 566L1046 664Q1086 674 1126 662L1134 564Z" fill="#1b202a" fill-opacity=".95"/><path d="M1030 566Q1084 584 1140 562Q1086 550 1030 566Z" fill="#0d1016"/><path d="M1060 584L1066 658M1086 588L1086 662M1112 582L1106 656" stroke-opacity=".35"/><path d="M1048 562L1062 520L1122 530L1112 564Z" fill="#8f7c5c" fill-opacity=".85"/><path d="M1070 534L1110 540M1068 544L1096 548" stroke-opacity=".5"/><path d="M1012 668q14-14 28-2q-12 10-28 2ZM1140 672l24-8 4 12Z" fill="#7d6f56" fill-opacity=".7"/></g><g filter="url(#rough2)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none" opacity=".5"><path d="M1036 566L1046 664Q1086 674 1126 662L1134 564Z"/><path d="M1030 566Q1084 584 1140 562Q1086 550 1030 566Z"/><path d="M1060 584L1066 658M1086 588L1086 662M1112 582L1106 656" stroke-opacity=".35"/><path d="M1048 562L1062 520L1122 530L1112 564Z"/><path d="M1070 534L1110 540M1068 544L1096 548" stroke-opacity=".5"/><path d="M1012 668q14-14 28-2q-12 10-28 2ZM1140 672l24-8 4 12Z"/></g></g></g>
+            <g class="spot bird-spot" data-k="dodo" style="--i:6" role="button" tabindex="0"><path class="hit" d="M212 392H474V696H212Z"/><g class="ob"><g filter="url(#rough)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none"><path d="M250 566q-30-16-24-42q12 4 16 14q-2-22 14-30q6 12 4 24q14-12 24-8q-2 20-18 32Z" fill="#cfd4d8" fill-opacity=".72"/><path d="M302 646L300 676M348 646L352 676M284 682q8-8 16-6l4 6m-4-6l14 4M336 682q8-8 16-6l4 6m-4-6l14 4" stroke="#a98a52" stroke-width="7" stroke-opacity=".95"/><path d="M366 520C400 560 398 640 330 652C262 660 232 606 250 562C264 530 302 524 330 520C340 500 336 470 340 450C346 414 402 410 408 446C412 476 384 486 366 520Z" fill="#76828f" fill-opacity=".82"/><path d="M262 578C284 548 330 556 336 590C318 618 280 616 262 578ZM276 588q20 12 44 2M284 600q14 6 28 0" fill="#5f6b7b" fill-opacity=".7"/><path d="M352 540q22 40-4 88M338 560q14 28-2 58" stroke-opacity=".4"/><path d="M368 428C400 420 412 444 404 462C392 476 366 474 358 456Q356 434 368 428Z" fill="#c9c6bc" fill-opacity=".9"/><path d="M396 434C430 428 458 446 460 482C452 494 444 490 440 480C428 468 408 470 394 466Z" fill="#bd9a58" fill-opacity=".92"/><path d="M398 456Q426 452 446 472M460 482q-10-14-22-18" stroke="#6d5122"/><circle cx="382" cy="444" r="8.5" fill="#f8f6ee" stroke="#39424f"/><circle cx="385" cy="444" r="4" fill="#12151c" stroke="none"/><path d="M340 424q-4-16 6-22M352 416q0-14 10-18"/><path d="M344 508Q364 520 380 504" stroke="#a86b3c" stroke-width="4"/><path d="M356 518q-14 22 8 28q24-2 12-28Z" fill="#96684a" fill-opacity=".9"/></g><g filter="url(#rough2)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none" opacity=".5"><path d="M250 566q-30-16-24-42q12 4 16 14q-2-22 14-30q6 12 4 24q14-12 24-8q-2 20-18 32Z"/><path d="M302 646L300 676M348 646L352 676M284 682q8-8 16-6l4 6m-4-6l14 4M336 682q8-8 16-6l4 6m-4-6l14 4" stroke="#a98a52" stroke-width="7" stroke-opacity=".95"/><path d="M366 520C400 560 398 640 330 652C262 660 232 606 250 562C264 530 302 524 330 520C340 500 336 470 340 450C346 414 402 410 408 446C412 476 384 486 366 520Z"/><path d="M262 578C284 548 330 556 336 590C318 618 280 616 262 578ZM276 588q20 12 44 2M284 600q14 6 28 0"/><path d="M352 540q22 40-4 88M338 560q14 28-2 58" stroke-opacity=".4"/><path d="M368 428C400 420 412 444 404 462C392 476 366 474 358 456Q356 434 368 428Z"/><path d="M396 434C430 428 458 446 460 482C452 494 444 490 440 480C428 468 408 470 394 466Z"/><path d="M398 456Q426 452 446 472M460 482q-10-14-22-18" stroke="#6d5122"/><path d="M340 424q-4-16 6-22M352 416q0-14 10-18"/><path d="M344 508Q364 520 380 504" stroke="#a86b3c" stroke-width="4"/><path d="M356 518q-14 22 8 28q24-2 12-28Z"/></g></g></g>
+          </svg>
+        </div></div><div class="found" id="found"></div></div>
+        <div class="cap"><span id="cap" aria-live="polite"></span><button type="button" class="back" id="sceneBack">돌아가기</button></div>
+      </section>
     <aside class="right">
       <div class="card"><h2>용의자</h2><div class="sus" id="sus"></div></div>
       <div class="card"><h2>증거 <span id="evCount">0 / 8</span></h2><ul class="evl" id="evl"></ul></div>
@@ -221,15 +266,42 @@ function dockHead(prompt,count,long){
 function askUI(opts,prompt){
   return new Promise(r=>{
     const cnt=opts.filter(o=>!o.hide&&!o.grp).length;
-    const dock=dockHead(prompt||'어떻게 할까?',`선택지 ${cnt}개`,cnt>6);
+    const inScene=opts.some(o=>o.loc), shown=cnt-opts.filter(o=>o.loc).length+(inScene?1:0);
+    const dock=dockHead(prompt||'어떻게 할까?',`선택지 ${shown}개`,shown>5);
     const box=document.createElement('div'); box.className='opts'; let done=false;
-    opts.filter(o=>!o.hide).forEach(o=>{
+    if(inScene){
+      const b=document.createElement('button');b.type='button';b.className='opt k-look';b.innerHTML=`<b>조사하기</b><small>둘러보기 · 10분</small>`;
+      b.onclick=()=>openScene(opts,id=>{if(done)return;done=true;busy();r(id);},b);box.append(b);
+    }
+    opts.filter(o=>!o.hide&&!o.loc).forEach(o=>{
       if(o.grp){const g=document.createElement('div');g.className='grp';g.textContent=o.grp;box.append(g);return;}
       const b=document.createElement('button');b.type='button';b.className='opt'+(o.k?' k-'+o.k:'');
       b.innerHTML=`<b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}`; if(o.off) b.disabled=true;
       b.onclick=()=>{if(done)return;done=true;dock.querySelectorAll('button').forEach(x=>x.disabled=true);busy();r(o.id);};box.append(b);});
     dock.append(box); scroll();
   });
+}
+/* 그림에서 고르기. 고른 값은 목록에서 고른 것과 같아서 저장된 기록도 그대로 이어진다. */
+const CAP='가까이 가 보자. 단서가 있으면 흔들린다.';
+let closeScene=()=>{};
+function openScene(opts,pick,from){
+  const sc=$('#scene'),cap=$('#cap'),touch=matchMedia('(hover:none)').matches;
+  const hint=touch?'옆으로 밀어 둘러보자. 흔들리는 곳을 누른다.':CAP;
+  closeScene=focus=>{sc.hidden=true;document.removeEventListener('keydown',esc);if(focus)from.focus();};
+  const esc=e=>{if(e.key==='Escape')closeScene(true);};
+  $('#found').textContent=`단서 ${Object.keys(S.ev).length} / 8`; cap.textContent=hint;
+  sc.querySelectorAll('.spot').forEach(g=>{
+    const o=opts.find(x=>x.id===g.dataset.k), off=!o||o.off;
+    g.classList.toggle('off',!!off); g.setAttribute('aria-disabled',String(!!off)); g.setAttribute('aria-label',`${o.t}. ${o.s}`);
+    const show=()=>{cap.innerHTML=`<b>${o.t}</b> · ${o.s}`;};
+    g.onpointerenter=g.onfocus=show; g.onpointerleave=g.onblur=()=>{cap.textContent=hint;};
+    const go=()=>{if(off){show();return;}closeScene();pick(o.id);};
+    g.onclick=go; g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};
+  });
+  $('#sceneBack').onclick=()=>closeScene(true);
+  document.addEventListener('keydown',esc); sc.hidden=false;
+  const v=sc.querySelector('.view'); v.scrollLeft=(v.scrollWidth-v.clientWidth)*.3;
+  $('#sceneBack').focus({preventScroll:true});
 }
 function busy(){$('#dock').classList.remove('shut');$('#dock').innerHTML='<p class="ask">…</p>';}
 async function spend(){
@@ -431,12 +503,10 @@ async function main(){
   while(!S.over){
     if(S.z>=100) return ending('bitten');
     if(S.t>=END_T) return ending('dawn');
-    const opts=[{grp:'조사 · 10분'}];
+    const opts=[];
     PLACES.forEach(([k,t,s])=>{const once=['center','oculus','trash','room'].includes(k)&&S.done[k]; const macDone=k==='mac'&&S.ev.mac;
-      opts.push({id:'l:'+k,t,s:once||macDone?'이미 조사함':s,off:once||macDone});});
-    opts.push({grp:'심문 · 10분'});
-    Object.entries(SUS).forEach(([k,s])=>opts.push({id:'t:'+k,t:s.n,s:S.talked[k]?`${S.talked[k]}번 이야기함`:s.r}));
-    opts.push({grp:'도도 · 시간 안 듦'});
+      opts.push({id:'l:'+k,t,s:once||macDone?'이미 조사함':s,off:once||macDone,loc:true});});
+    Object.entries(SUS).forEach(([k,s])=>opts.push({id:'t:'+k,t:s.n,s:S.talked[k]?`심문 10분 · ${S.talked[k]}번 함`:'심문 · 10분'}));
     opts.push({id:'dodo',t:'도도에게 묻는다',s:`도토리 ${S.acorn}개`,k:'dodo',off:S.acorn<1});
     opts.push({id:'acc',t:'범인을 지목한다',s:'되돌릴 수 없다',k:'acc'});
     const c=await ask(opts,`${fmt(S.t)} · 무엇을 할까?`);
