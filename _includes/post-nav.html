@@ -1,6 +1,6 @@
 {%- comment -%}
   Chirpy v7.6.0 post-nav.html을 바꿈: [이전 글] [목록으로] [다음 글].
-  시리즈 글이면 이전·다음을 같은 시리즈 안에서(날짜순) 고르고, 목록은 시리즈 페이지로 보낸다.
+  시리즈 글이면 이전·다음을 같은 시리즈 안에서(날짜순) 고르고, 목록은 카테고리 페이지로 보낸다.
 {%- endcomment -%}
 {%- assign prev_post = page.previous -%}
 {%- assign next_post = page.next -%}
@@ -18,8 +18,8 @@
       {%- assign next_post = series_posts[i_next] -%}
     {%- endif -%}
   {%- endfor -%}
-  {%- assign list_url = '/series/' | relative_url -%}
-  {%- assign list_label = page.series_title | default: '시리즈 목록' -%}
+  {%- assign list_url = '/categories/' | relative_url -%}
+  {%- assign list_label = page.series_title | default: '카테고리 목록' -%}
 {%- endif -%}
 <nav class="post-navigation post-nav3" aria-label="글 이동">
   {%- if prev_post.url %}

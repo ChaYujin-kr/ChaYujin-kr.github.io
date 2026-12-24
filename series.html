@@ -1,0 +1,18 @@
+---
+# 시리즈 메뉴는 카테고리로 이름을 바꿨다. 예전 주소(/series/#키)로 들어오면 카테고리의 같은 자리로 보낸다.
+layout: null
+permalink: /series/
+sitemap: false
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>카테고리로 이동</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{{ '/categories/' | absolute_url }}">
+<script>location.replace({{ '/categories/' | relative_url | jsonify }} + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url={{ '/categories/' | relative_url }}"></noscript>
+</head>
+<body><a href="{{ '/categories/' | relative_url }}">카테고리 보기</a></body>
+</html>

@@ -1,4 +1,4 @@
-# 게임 묶음(시리즈). 게임 목록(/games/)의 구역이자 시리즈 탭의 카드. 순서대로 나온다. 게임은 _data/games.yml
+# 게임 묶음(시리즈). 게임 목록(/games/)의 구역이자 카테고리 메뉴의 카드. 순서대로 나온다. 게임은 _data/games.yml
 - key: story-games
   title: "스토리 게임"
   description: "선택에 따라 결말이 달라지는 이야기"

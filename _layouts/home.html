@@ -1,0 +1,68 @@
+---
+layout: default
+# 테마의 home 레이아웃을 바꾼 것: 방문자 추이 · 인기글 · 최신 글 · 인기 태그 · 방명록.
+# 방문자 추이·인기글·방명록은 assets/js/home.js가 서버(_data/community.yml)에서 받아 그린다. 서버를 못 부르면 그 칸은 사라진다.
+---
+{% include lang.html %}
+{% assign cm = site.data.community %}
+{% assign live = false %}
+{% if cm.endpoint and cm.endpoint != '' %}{% if cm.enabled or jekyll.environment != 'production' %}{% assign live = true %}{% endif %}{% endif %}
+{% assign posts = site.posts | where_exp: 'item', 'item.hidden != true' %}
+
+<div class="home px-xl-1">
+  {% if live %}
+  <div class="home-top" id="home-top">
+    <section class="home-sec" id="home-trend" aria-labelledby="home-trend-h">
+      <h2 id="home-trend-h">방문자 추이</h2>
+      <div class="home-slot"></div>
+    </section>
+    <section class="home-sec" id="home-popular" aria-labelledby="home-popular-h">
+      <h2 id="home-popular-h">인기글</h2>
+      <div class="home-slot"></div>
+    </section>
+  </div>
+  {% endif %}
+
+  <section class="home-sec" aria-labelledby="home-latest-h">
+    <div class="home-head"><h2 id="home-latest-h">최신 글</h2><a href="{{ '/archives/' | relative_url }}" aria-label="글 전체 보기">전체 보기</a></div>
+    <div id="post-list">
+      {% for post in posts limit: 5 %}
+      <article class="card-wrapper card">
+        <a href="{{ post.url | relative_url }}" class="post-preview row g-0 flex-md-row-reverse">
+          {% assign card_body_col = '12' %}
+          {% if post.image %}
+          {% assign src = post.image.path | default: post.image %}
+          <div class="col-md-5"><img src="{{ src }}" alt="{{ post.image.alt | xml_escape | default: 'Preview Image' }}"></div>
+          {% assign card_body_col = '7' %}
+          {% endif %}
+          <div class="col-md-{{ card_body_col }}">
+            <div class="card-body d-flex flex-column">
+              <h1 class="card-title my-2 mt-md-0">{{ post.title }}</h1>
+              <div class="card-text content mt-0 mb-3"><p>{% include post-summary.html %}</p></div>
+              <div class="post-meta flex-grow-1 d-flex align-items-end">
+                <div class="me-auto">
+                  <i class="far fa-calendar fa-fw me-1"></i>{% include datetime.html date=post.date lang=lang %}
+                  <i class="far fa-folder-open fa-fw me-1"></i><span class="categories">{{ post.series_title | escape }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="home-sec home-tags" aria-labelledby="home-tags-h">
+    <div class="home-head"><h2 id="home-tags-h">인기 태그</h2><a href="{{ '/tags/' | relative_url }}" aria-label="태그 전체 보기">전체 보기</a></div>
+    {% include trending-tags.html lang=lang bare=true %}
+  </section>
+
+  {% if live %}
+  <section class="home-sec" id="home-guest" aria-labelledby="home-guest-h">
+    <h2 id="home-guest-h">방명록</h2>
+    <div class="home-slot"></div>
+  </section>
+  {% endif %}
+</div>
+<style>/* 본문에 인기 태그가 있으므로 오른쪽 칸에서는 뺀다 */ #panel-wrapper .access section:not(#access-lastmod) { display: none; }</style>
