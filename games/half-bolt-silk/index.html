@@ -210,10 +210,6 @@ body {
 </style>
 <meta property="og:image" content="https://chayujin-kr.github.io/assets/img/games/half-bolt-silk.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<style>
-.art{display:block;width:100%;height:auto;max-width:720px;margin:0 0 16px;border-radius:10px;background:#8883}
-.more summary{cursor:pointer;display:inline-block;padding:6px 0;font-size:.88em;text-decoration:underline;text-underline-offset:3px;opacity:.85}
-</style>
 </head>
 <body>
 <script src="/assets/js/story-save.js" data-game="half-bolt-silk" data-total="5"></script>
@@ -809,8 +805,6 @@ body {
     if (fr.getBoundingClientRect().top < 0) fr.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
   }
 
-  const PIC = { '14:10|함창읍, 마당': ['yard', '감이 걸린 처마 밑의 노부부'], '02:15|마당': ['bridge', '눈 덮인 다리 밑에서 아기를 감싸는 병사'], '14:00|마당, 평상': ['joined', '나란히 놓인 두 폭의 명주'] };
-  const pic = node => { const p = PIC[node.time + '|' + node.place]; return p ? `<img class="art" src="/assets/img/games/scenes/half-bolt-silk-${p[0]}.jpg" width="1200" height="480" alt="${p[1]}">` : ''; };
   let liveChoices = [];
   const keep = () => SG.save({ S, cur, editSel });
   function go(id) {
@@ -825,7 +819,7 @@ body {
     liveChoices = node.ch.filter(c => !c.if || c.if());
     const delay = reduce ? 0 : Math.min(body.length, 10) * 110 + 150;
     stage.innerHTML =
-      `<div class="scene-place">${esc(node.day)} · ${esc(node.place)}</div>` + pic(node) +
+      `<div class="scene-place">${esc(node.day)} · ${esc(node.place)}</div>` +
       `<div class="story">${body.map(renderLine).join('')}</div>` +
       `<div class="choices">${liveChoices.map((c, i) =>
         `<button class="choice fade" style="${reduce ? '' : 'animation-delay:' + (delay + i * 80) + 'ms'}" data-i="${i}">` +
@@ -866,9 +860,11 @@ body {
     setSlate('PRE', '서울', '--:--', false);
     stage.innerHTML = `
       <div class="title-wrap">
-        <img class="art" src="/assets/img/games/half-bolt-silk.jpg" width="1200" height="630" alt="달빛 아래 비단 두 자락을 나눠 쥔 두 사람">
+        <div class="eyebrow">휴먼다큐 시나리오 게임 · 촬영 닷새</div>
         <h1 class="title">명주 반 필</h1>
+        <div class="bolts" aria-hidden="true"><div class="bolt l"></div><div class="bolt r"></div></div>
         <p class="lede">전쟁 때 반으로 가른 명주 한 필. 일흔여섯 해 뒤, 당신은 그 부부의 집에 카메라를 들고 간다.</p>
+        <div class="keywords"><span>노부부</span><span>한국전쟁</span><span>비단</span><span>휴먼다큐</span></div>
         <p class="howto">장면마다 찍을지, 카메라를 내려놓을지 고르세요.</p>
         <button class="btn" data-act="start">촬영 시작</button>
       </div>`;

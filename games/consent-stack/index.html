@@ -219,10 +219,6 @@ button { font: inherit; color: inherit; }
 </style>
 <meta property="og:image" content="https://chayujin-kr.github.io/assets/img/games/consent-stack.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<style>
-.art{display:block;width:100%;height:auto;max-width:720px;margin:0 0 16px;border-radius:10px;background:#8883}
-.more summary{cursor:pointer;display:inline-block;padding:6px 0;font-size:.88em;text-decoration:underline;text-underline-offset:3px;opacity:.85}
-</style>
 </head>
 <body>
 <script src="/assets/js/story-save.js" data-game="consent-stack" data-total="10"></script>
@@ -1008,8 +1004,6 @@ function askHTML(at, s) {
 
 const echoHTML = () => (G.echo ? `<p class="echo${G.echo.sys ? ' sys' : ''}">${esc(G.echo.text)}</p>` : '');
 
-const PICS = [[/^n01$/, 'consent-stack', '서류 더미 위에 앉은 사람과 붉은 눈'], [/^n(02|14)/, 'scenes/consent-stack-gate', '질문하는 개찰구'], [/^n(03|08|10|16)/, 'scenes/consent-stack-office', '저절로 일하는 모니터들'], [/^n(06|11_|13)/, 'scenes/consent-stack-piano', '피아노를 조율하는 사람']];
-const picHTML = at => { const p = PICS.find(x => x[0].test(at)); return p ? `<img class="art" src="/assets/img/games/${p[1]}.jpg" width="1200" height="${p[1].includes('/') ? 480 : 630}" alt="${p[2]}">` : ''; };
 function renderNode(at, node, s) {
   const timed = node.timer && !G.timerOff;
   const ask = timed
@@ -1017,7 +1011,7 @@ function renderNode(at, node, s) {
     : askHTML(at, s);
   $('#scene').innerHTML =
     `<div class="formhead"><span class="no">동의 요청 #${ARCHIVE + G.frames.length + 1}</span><span>${esc(val(node.place, s))}</span><span class="when">${esc(val(node.time, s))}</span></div>` +
-    `<div class="scene-in">${echoHTML()}${picHTML(at)}<h2>${esc(node.title)}</h2><div class="prose">${bodyHTML(node, s)}</div>${ask}</div>`;
+    `<div class="scene-in">${echoHTML()}<h2>${esc(node.title)}</h2><div class="prose">${bodyHTML(node, s)}</div>${ask}</div>`;
 }
 
 function renderEnd(end, s) {

@@ -121,10 +121,6 @@ button,select{font:inherit;color:inherit}
 </style>
 <meta property="og:image" content="https://chayujin-kr.github.io/assets/img/games/pantheon-dodo.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<style>
-.art{display:block;width:100%;height:auto;max-width:720px;margin:0 0 16px;border-radius:10px;background:#8883}
-.more summary{cursor:pointer;display:inline-block;padding:6px 0;font-size:.88em;text-decoration:underline;text-underline-offset:3px;opacity:.85}
-</style>
 </head>
 <body>
 <script src="/assets/js/story-save.js" data-game="pantheon-dodo" data-total="8"></script>
@@ -141,7 +137,6 @@ button,select{font:inherit;color:inherit}
     <section class="left">
       <div class="story" id="story" aria-live="polite">
         <div class="cover">
-          <img class="art" src="/assets/img/games/pantheon-dodo.jpg" width="1200" height="630" alt="빛 아래 외알 안경을 쓴 도도새와 황금 도토리">
           <h1>판테온의 <span>도도</span></h1>
           <p class="p">패션쇼 한가운데서 디자이너가 좀비가 됐다. 도도새와 함께 03:00 전에 범인을 찾자.</p>
           <div><button class="btn" id="startBtn" type="button">런웨이로 들어간다</button></div>
@@ -202,7 +197,6 @@ function put(c,h){const d=document.createElement('div');d.className=c;d.innerHTM
 const pace=t=>RM?50:Math.min(1300,320+t.length*14);
 async function n(t){if(!t)return;await wait(pace(t));put('p',t);}
 async function say(w,t,cls=''){if(!t)return;await wait(pace(t));put('say '+cls,`<b>${w}</b><span>${t}</span>`);}
-const pic=(f,alt)=>put('pic',`<img class="art" src="/assets/img/games/${f}.jpg" width="1200" height="${f.includes('/')?480:630}" alt="${alt}">`);
 const me=t=>say('나',t,'me');
 async function gain(k){ if(S.ev[k]) return; S.ev[k]=true; await wait(RM?50:350); put('ev',`<b>증거 확보</b>${EV[k][0]} · ${EV[k][1]}`); renderBoard(); }
 async function zombie(t){await wait(RM?50:400);put('zom',t);}
@@ -235,19 +229,16 @@ async function spend(){
 async function look(k){
   S.done[k]=(S.done[k]||0)+1;
   if(k==='center'){
-    pic('pantheon-dodo','오쿨루스 아래의 도도');
     await n('');
     await n('');
     await gain('gold');
   } else if(k==='oculus'){
-    pic('scenes/pantheon-dodo-beans','둥글게 놓인 검은 콩 아홉 알');
     await n('');
     await gain('beans');
     await n('위를 보니 "별 조각" 자리가 비었다.');
     await gain('socket');
     await say('도도','꾸르륵.');
   } else if(k==='back'){
-    pic('scenes/pantheon-dodo-backstage','한 벌이 사라진 행거');
     await n('');
     await gain('cloak');
     const c=await ask([{id:'jacket',t:'루치오의 새 시즌 재킷',s:'좀비들이 존경할 옷'},{id:'hawaii',t:'하와이안 셔츠',s:'시원하긴 하다'},{id:'keep',t:'그냥 트렌치코트로 간다'}],'옷걸이에 남은 옷들이 있다.');
@@ -292,7 +283,7 @@ async function talk(k){
     if(c==='alibi'){await say('백작','자정 직전에 왔소. 파인애플 피자 같은 신성모독은 안 먹지.');S.claim=true;}
     else if(c==='pizza'){
       if(!S.claim){await say('백작','피자? 나와 무슨 상관이오.'); await n('먼저 알리바이부터 듣자.');}
-      else {await say('백작','…누가 내 이름을 도용한 거요.'); await n('상자 자국과 반지 크기가 같다.'); pic('scenes/pantheon-dodo-count','반지 낀 손과 하와이안피자'); S.lie.count='신성모독이라더니 하와이안피자를 시켰다'; renderBoard();}
+      else {await say('백작','…누가 내 이름을 도용한 거요.'); await n('상자 자국과 반지 크기가 같다.'); S.lie.count='신성모독이라더니 하와이안피자를 시켰다'; renderBoard();}
     } else if(c==='gold'){await n('백작의 소매에서 금빛이 반짝인다.'); await gain('sleeve');}
     else if(c==='mac'){await say('백작','반지 낀 사람이 나뿐이오?'); await n('');}
     else if(c==='socket'){await say('백작','수집가라면 누구나 탐내지. 나는 아니지만.');}

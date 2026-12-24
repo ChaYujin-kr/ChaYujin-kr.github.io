@@ -2,8 +2,8 @@
 - key: story-games
   title: "스토리 게임"
   description: "선택에 따라 결말이 달라지는 이야기"
-  image: /assets/img/games/story-games.jpg
+  image: /assets/img/posts/story-games.svg
 - key: learning-games
   title: "학습 게임"
   description: "장애를 직접 풀며 배우는 게임"
-  image: /assets/img/games/learning-games.jpg
+  image: /assets/img/posts/learning-games.svg
