@@ -119,6 +119,8 @@ button,select{font:inherit;color:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<meta property="og:image" content="https://chayujin-kr.github.io/assets/img/games/pantheon-dodo.jpg">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <script src="/assets/js/story-save.js" data-game="pantheon-dodo" data-total="8"></script>
@@ -136,9 +138,7 @@ button,select{font:inherit;color:inherit}
       <div class="story" id="story" aria-live="polite">
         <div class="cover">
           <h1>판테온의 <span>도도</span></h1>
-          <p class="p">로마 패션위크 피날레. 2천 년 된 판테온 안에서 자정에 열린 쇼에서, 거장 디자이너 루치오 베르데가 런웨이 한가운데 쓰러졌다. 그리고 일어났다. 좀비가 되어서. 객석의 귀빈들도 하나둘 그 뒤를 따랐다.</p>
-          <p class="p">나는 유물 감정사이자, 의뢰가 들어오면 마법 사건도 맡는 탐정이다. 그리고 내 어깨 위엔 판테온에 산다는 마지막 도도새가 앉아 있다. 이 새는 도토리를 하나 먹을 때마다 질문 하나에 "예" 아니면 "아니요"로만 답한다.</p>
-          <p class="rules">새벽 첫 빛이 오쿨루스(천장의 둥근 구멍)로 들어오는 03:00 전에 범인과 수법, 동기를 밝혀야 합니다. 조사와 심문은 한 번에 10분씩 걸리고, 그때마다 좀비 위험이 오릅니다. 옷차림이 촌스러울수록 패션 좀비가 더 몰려듭니다. 도토리는 일곱 개뿐입니다.</p>
+          <p class="p">패션쇼 한가운데서 디자이너가 좀비가 됐다. 도도새와 함께 03:00 전에 범인을 찾자.</p>
           <div><button class="btn" id="startBtn" type="button">런웨이로 들어간다</button></div>
         </div>
       </div>
@@ -160,19 +160,19 @@ const RP=StorySave.replay(SG); let resumedNow=RP.resuming();
 const wait=ms=>RP.resuming()?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 const END_T=180;
 const SUS={
-  aria:{n:'아리아 콘티',r:'수석 디자이너. 루치오의 그림자',c:'#C9A0DC'},
-  count:{n:'실베스트로 백작',r:'유물 수집가. "로마 토박이 귀족"',c:'#D9B25F'},
+  aria:{n:'아리아 콘티',r:'수석 디자이너',c:'#C9A0DC'},
+  count:{n:'실베스트로 백작',r:'수집가, "로마 토박이 귀족"',c:'#D9B25F'},
   dom:{n:'도메니코',r:'판테온 관리인. 40년째',c:'#9FB7C9'}
 };
 const EV={
-  gold:['금박 가루','루치오의 어깨에 묻은 금빛 가루. 판테온 돔 안쪽 금박과 같은 것.'],
-  beans:['검은 콩 아홉 알','오쿨루스 바로 아래 바닥. 원을 그리며 흩어져 있다.'],
-  socket:['비어 있는 홈','오쿨루스 받침돌의 작은 홈이 비어 있다. "별 조각"이 박혀 있던 자리.'],
-  cloak:['사라진 별자리 망토','백스테이지 행거에서 피날레 의상 「별자리 망토」 한 벌이 사라졌다.'],
-  mac:['맥북 속 CCTV','23:58, 별자리 망토를 입은 사람이 돔 위 점검로로 올라간다. 얼굴은 안 보이지만 손가락에 반지가 번쩍인다.'],
-  pizza:['하와이안피자 상자','주랑 쓰레기통. 주문 23:40, 주문자 "S. 백작", 배달지 판테온 뒷문. 상자에 반지 자국.'],
-  rite:['찢긴 의식서','관리인실 고문서. "레무리아: 망자를 깨우는 밤. 검은 콩 아홉 알을 뒤로 던져라" 다음 장이 찢겨 나갔다.'],
-  sleeve:['백작 소매의 금박','백작의 벨벳 소매 끝에서 반짝이는 금박 가루.']
+  gold:['금박 가루','루치오 어깨에 묻은 돔 안쪽 금박.'],
+  beans:['검은 콩 아홉 알','오쿨루스 아래, 원을 그리며 놓임.'],
+  socket:['비어 있는 홈','천장에 박혀 있던 "별 조각"이 없다.'],
+  cloak:['사라진 별자리 망토','피날레 의상 한 벌이 사라졌다.'],
+  mac:['맥북 속 CCTV','23:58, 망토 입은 사람이 돔에 오른다. 반지.'],
+  pizza:['하와이안피자 상자','23:40, "S. 백작". 상자에 반지 자국.'],
+  rite:['찢긴 의식서','"검은 콩 아홉 알로 망자를 깨운다." 뒷장은 찢김.'],
+  sleeve:['백작 소매의 금박','소매 끝에 묻은 돔의 금박.']
 };
 let S;
 function fresh(){return{t:0,z:0,acorn:7,outfitLv:0,outfit:'구겨진 트렌치코트',ev:{},lie:{},asked:{},done:{},talked:{},over:false};}
@@ -195,8 +195,8 @@ function renderBoard(){
 function scroll(){const s=$('#story');s.scrollTop=s.scrollHeight;}
 function put(c,h){const d=document.createElement('div');d.className=c;d.innerHTML=h;$('#story').append(d);scroll();return d;}
 const pace=t=>RM?50:Math.min(1300,320+t.length*14);
-async function n(t){await wait(pace(t));put('p',t);}
-async function say(w,t,cls=''){await wait(pace(t));put('say '+cls,`<b>${w}</b><span>${t}</span>`);}
+async function n(t){if(!t)return;await wait(pace(t));put('p',t);}
+async function say(w,t,cls=''){if(!t)return;await wait(pace(t));put('say '+cls,`<b>${w}</b><span>${t}</span>`);}
 const me=t=>say('나',t,'me');
 async function gain(k){ if(S.ev[k]) return; S.ev[k]=true; await wait(RM?50:350); put('ev',`<b>증거 확보</b>${EV[k][0]} · ${EV[k][1]}`); renderBoard(); }
 async function zombie(t){await wait(RM?50:400);put('zom',t);}
@@ -220,48 +220,48 @@ async function spend(){
   S.t+=10; const inc=Math.max(2,9-S.outfitLv*3);
   S.z=Math.min(100,S.z+inc); renderTop();
   put('dl',`<span>10분 경과 · ${fmt(S.t)}</span><span class="dn">좀비 위험 +${inc}</span>`);
-  if(S.t===40) await zombie('00:40 · 귀빈석의 좀비들이 일어나 로툰다를 천천히 돈다. 모두 쇼 의상을 평가하는 눈빛이다.');
-  if(S.t===90) await zombie('01:30 · 좀비 무리가 주랑 현관 쪽으로 몰려간다. 촌스러운 옷을 입은 경비원이 가장 먼저 둘러싸였다.');
-  if(S.t===140) await zombie('02:20 · 좀비가 된 루치오가 런웨이 끝에서 포즈를 잡는다. 습관인 모양이다.');
+  if(S.t===40) await zombie('00:40 · 좀비들이 옷을 평가한다.');
+  if(S.t===90) await zombie('01:30 · 촌스러운 경비원이 둘러싸였다.');
+  if(S.t===140) await zombie('');
 }
 
 /* ---------- actions ---------- */
 async function look(k){
   S.done[k]=(S.done[k]||0)+1;
   if(k==='center'){
-    await n('로툰다 한가운데. 좀비가 된 루치오가 대리석 바닥에서 천천히 몸을 일으키다 다시 넘어진다. 피날레 재킷은 여전히 완벽하다.');
-    await n('어깨에 금빛 가루가 묻어 있다. 손끝으로 문지르자 오래된 금박이 부서진다. 저 위, 돔 안쪽의 금박이다.');
+    await n('');
+    await n('');
     await gain('gold');
   } else if(k==='oculus'){
-    await n('오쿨루스 바로 아래. 달빛이 둥근 기둥처럼 떨어진다. 바닥에 검은 콩 아홉 알이 원을 그리며 흩어져 있다.');
+    await n('');
     await gain('beans');
-    await n('고개를 들어 받침돌을 비춘다. 2천 년 동안 박혀 있던 "별 조각"의 홈이 비어 있다.');
+    await n('위를 보니 "별 조각" 자리가 비었다.');
     await gain('socket');
-    await say('도도','(어깨 위에서 깃털을 부풀린다) 꾸르륵.');
+    await say('도도','꾸르륵.');
   } else if(k==='back'){
-    await n('백스테이지. 행거에 피날레 의상이 순서대로 걸려 있다. 한 칸이 비어 있다. 이름표: 「별자리 망토」.');
+    await n('');
     await gain('cloak');
-    const c=await ask([{id:'jacket',t:'루치오의 새 시즌 재킷으로 갈아입는다',s:'좀비들이 존경할 옷'},{id:'hawaii',t:'스태프의 하와이안 셔츠를 입는다',s:'시원하긴 하다'},{id:'keep',t:'그냥 트렌치코트로 간다'}],'옷걸이에 남은 옷들이 있다.');
-    if(c==='jacket'){S.outfitLv=2;S.outfit='루치오 새 시즌 재킷';renderTop(); await n('어깨선이 완벽하다. 지나가던 좀비가 나를 보고 고개를 끄덕인다. 인정한다는 뜻이다.');}
-    else if(c==='hawaii'){S.outfitLv=-1;S.outfit='하와이안 셔츠';renderTop(); await zombie('좀비 셋이 동시에 고개를 돌린다. 파인애플 무늬가 그들의 분노를 깨웠다.');}
-    else await n('트렌치코트 깃을 세운다. 탐정은 원래 이렇게 입는다.');
+    const c=await ask([{id:'jacket',t:'루치오의 새 시즌 재킷',s:'좀비들이 존경할 옷'},{id:'hawaii',t:'하와이안 셔츠',s:'시원하긴 하다'},{id:'keep',t:'그냥 트렌치코트로 간다'}],'옷걸이에 남은 옷들이 있다.');
+    if(c==='jacket'){S.outfitLv=2;S.outfit='루치오 새 시즌 재킷';renderTop(); await n('좀비가 고개를 끄덕인다.');}
+    else if(c==='hawaii'){S.outfitLv=-1;S.outfit='하와이안 셔츠';renderTop(); await zombie('좀비들이 파인애플 무늬에 분노한다.');}
+    else await n('');
   } else if(k==='mac'){
-    await n('백스테이지 책상 위 루치오의 맥북. 잠금 화면. 비밀번호 힌트: "내가 사랑한 마지막 새가 마지막으로 목격된 해".');
-    await say('도도','(맥북 화면에 자기 얼굴이 비치자 우쭐해한다)');
+    await n('힌트: "내가 사랑한 마지막 새가 마지막으로 목격된 해".');
+    await say('도도','');
     const c=await ask([{id:'1662',t:'DODO1662'},{id:'1598',t:'DODO1598'},{id:'2024',t:'DODO2024'}],'비밀번호를 입력한다.');
     if(c==='1662'){
-      await n('잠금이 풀린다. 바탕화면에 「피날레_CCTV_백업」 폴더.');
+      await n('');
       await gain('mac');
-      await n('메일함에 아리아가 보낸 메일도 있다. "이번 컬렉션도 당신 이름으로 내면, 오늘 쇼가 마지막이에요." 화가 난 건 분명하다.');
+      await n('아리아의 메일. "또 당신 이름으로 내면, 오늘이 마지막 쇼예요."');
       S.ariaMail=true;
-    } else {await n('틀렸다. 맥북이 1분간 잠긴다. 도도가 한숨 같은 소리를 낸다.'); S.done.mac=0;}
+    } else {await n('틀렸다.'); S.done.mac=0;}
   } else if(k==='trash'){
-    await n('주랑 현관 옆 쓰레기통. 좀비들을 피해 몸을 낮춘다. 맨 위에 피자 상자 하나.');
-    await n('하와이안피자. 파인애플 한 조각이 남아 있다. 영수증: 23:40 주문, 주문자 "S. 백작", 배달지 판테온 뒷문. 상자 모서리에 동그란 반지 자국.');
+    await n('');
+    await n('');
     await gain('pizza');
   } else if(k==='room'){
-    await n('관리인실. 촛불 아래 낡은 고문서들. 펼쳐진 페이지 제목: 「레무리아, 망자의 밤」.');
-    await n('"검은 콩 아홉 알을 뒤로 던지면 망자가 깨어난다." 다음 장, 망자를 다시 잠재우는 법이 적혀 있어야 할 장이 찢겨 나갔다.');
+    await n('');
+    await n('');
     await gain('rite');
   }
 }
@@ -269,33 +269,33 @@ async function talk(k){
   S.talked[k]=(S.talked[k]||0)+1;
   const opts=[{id:'alibi',t:'"자정 직전 어디 있었죠?"'}].concat(Object.keys(S.ev).map(e=>({id:e,t:`증거 제시: ${EV[e][0]}`})));
   if(k==='aria'){
-    await n('백스테이지 구석. 아리아 콘티가 바늘을 입에 물고 망가진 드레스를 고치고 있다. 좀비가 된 스승에게서 등을 돌린 채.');
+    await n('');
     const c=await ask(opts,'아리아에게 무엇을 물을까?');
-    if(c==='alibi'){await say('아리아','23시 50분부터 자정까지 피날레 모델 열두 명 피팅. 모델들한테 물어봐요.'); await n('지나가던 모델(아직 사람)이 고개를 끄덕인다.');}
-    else if(c==='mac'){await say('아리아','망토 입은 사람? 나 아니에요. 난 반지 안 껴요. 바늘 잡을 때 걸리거든요.'); await n('아리아의 손가락엔 골무만 있다.');}
-    else if(c==='cloak'){await say('아리아','별자리 망토… 그거 무거워요. 금실이 3킬로그램. 루치오가 백작한테 보여 주고 싶다고 했던 옷이에요.');}
-    else if(c==='gold'||c==='beans'){await say('아리아','난 돔 위에 올라가 본 적 없어요. 고소공포증이에요.');}
-    else {await say('아리아','(대답 없이 바느질을 계속한다) 그건 루치오한테 물어보세요. 물어볼 수 있다면요.');}
-    if(S.ariaMail) {await say('아리아','메일 봤죠? 네, 화났어요. 근데 화난 사람이 다 저주를 걸진 않아요.');}
+    if(c==='alibi'){await say('아리아','자정까지 모델 열두 명 피팅했어요.'); await n('');}
+    else if(c==='mac'){await say('아리아','난 반지 안 껴요. 바늘에 걸리거든요.'); await n('');}
+    else if(c==='cloak'){await say('아리아','루치오가 백작한테 보여 주려던 옷이에요.');}
+    else if(c==='gold'||c==='beans'){await say('아리아','난 고소공포증이에요.');}
+    else {await say('아리아','루치오한테 물어보세요.');}
+    if(S.ariaMail) {await say('아리아','메일 봤죠? 화난다고 다 저주하진 않아요.');}
   } else if(k==='count'){
-    await n('귀빈 대기실. 실베스트로 백작이 벨벳 재킷을 입고 좀비들 사이에서 태연하게 와인을 마신다. 손가락마다 반지.');
+    await n('백작이 와인을 마신다. 손가락마다 반지.');
     const c=await ask(opts,'백작에게 무엇을 물을까?');
-    if(c==='alibi'){await say('백작','바티칸 근처 만찬에 있다가 자정 직전에 왔소. 나는 로마 토박이 귀족이오. 파인애플 피자 같은 신성모독은 입에도 대지 않지.');S.claim=true;}
+    if(c==='alibi'){await say('백작','자정 직전에 왔소. 파인애플 피자 같은 신성모독은 안 먹지.');S.claim=true;}
     else if(c==='pizza'){
-      if(!S.claim){await say('백작','피자? 그게 나와 무슨 상관이오.'); await n('먼저 알리바이부터 들어 두는 게 좋겠다.');}
-      else {await say('백작','…그건… 내 이름을 누가 도용한 거요.'); await n('반지 자국. 상자 모서리의 동그란 자국과 백작의 인장 반지 크기가 똑같다.'); S.lie.count='파인애플은 신성모독이라더니 하와이안피자를 시켰다'; renderBoard();}
-    } else if(c==='gold'){await n('금박 얘기를 꺼내자 백작이 무심코 소매를 턴다. 벨벳 소매 끝에서 금빛이 반짝인다.'); await gain('sleeve');}
-    else if(c==='mac'){await say('백작','반지 낀 사람이 로마에 나 하나뿐이오?'); await n('웃고 있지만 와인잔을 쥔 손에 힘이 들어간다.');}
-    else if(c==='socket'){await say('백작','별 조각? 아, 그 전설. 판테온의 신들이 떨어뜨렸다는 돌. 수집가라면 누구나 탐내지. 나는 아니지만.');}
-    else await say('백작','탐정 양반, 좀비 사태 한가운데서 그런 걸 묻다니. 재밌군.');
+      if(!S.claim){await say('백작','피자? 나와 무슨 상관이오.'); await n('먼저 알리바이부터 듣자.');}
+      else {await say('백작','…누가 내 이름을 도용한 거요.'); await n('상자 자국과 반지 크기가 같다.'); S.lie.count='신성모독이라더니 하와이안피자를 시켰다'; renderBoard();}
+    } else if(c==='gold'){await n('백작의 소매에서 금빛이 반짝인다.'); await gain('sleeve');}
+    else if(c==='mac'){await say('백작','반지 낀 사람이 나뿐이오?'); await n('');}
+    else if(c==='socket'){await say('백작','수집가라면 누구나 탐내지. 나는 아니지만.');}
+    else await say('백작','이 난리에 그런 걸 묻다니.');
   } else {
-    await n('관리인실 앞. 도메니코가 빗자루를 든 채 좀비가 된 경비원을 조심스럽게 쓸어 내고 있다.');
+    await n('');
     const c=await ask(opts,'도메니코에게 무엇을 물을까?');
-    if(c==='alibi'){await say('도메니코','자정엔 뒷문을 지켰소. 피자 배달부가 왔길래 받아서 안으로 들여보냈지. 주문한 사람이 뒷문까지 직접 받으러 왔더군.'); await say('도메니코','망토를 쓰고 있어서 얼굴은 못 봤소. 반지가 많았지.');}
-    else if(c==='rite'){await say('도메니코','그 장은 오늘 밤 찢긴 거요. 반지 낀 손이 책장을 넘긴 자국이 남았지. 찢긴 장엔 망자를 다시 재우는 법이 적혀 있었소. 별 조각을 다시 오쿨루스에 끼우고, 새벽 첫 빛을 받게 하는 것.');S.cure=true;}
-    else if(c==='socket'){await say('도메니코','별 조각은 판테온의 심장이오. 그게 빠지면 이 안의 잠든 것들이 깨어나지. 2천 년 동안 그런 적이 없었는데.');}
-    else if(c==='beans'){await say('도메니코','레무리아 의식이오. 그런데 진짜 의식이라면 콩은 뒤로 던져야 하오. 저건 앞으로 던졌군. 책만 보고 따라 한 초짜야.');}
-    else await say('도메니코','(빗자루질을 멈추지 않는다) 나는 40년 동안 이 문을 지켰소. 오늘 밤만 빼고.');
+    if(c==='alibi'){await say('도메니코','피자 주문한 사람이 뒷문까지 받으러 왔지.'); await say('도메니코','망토를 썼소. 반지가 많더군.');}
+    else if(c==='rite'){await say('도메니코','오늘 밤 찢겼소. 별 조각을 끼우면 망자가 잠든다는 장이지.');S.cure=true;}
+    else if(c==='socket'){await say('도메니코','판테온의 심장이오. 빠지면 잠든 것들이 깨어나지.');}
+    else if(c==='beans'){await say('도메니코','진짜 의식은 콩을 뒤로 던지오. 초짜 짓이야.');}
+    else await say('도메니코','40년째 이 문을 지켰소.');
   }
 }
 const QUESTIONS=[
@@ -304,22 +304,22 @@ const QUESTIONS=[
   {id:'q3',t:'루치오는 범인의 표적이었니?',a:false,need:'gold'},
   {id:'q4',t:'범인은 하와이안피자를 먹었니?',a:true,need:'pizza'},
   {id:'q5',t:'도메니코가 콩을 던졌니?',a:false,need:'beans'},
-  {id:'q6',t:'별 조각은 아직 판테온 안에 있니?',a:true,need:'socket'},
-  {id:'q7',t:'좀비 소동은 무언가를 훔치기 위한 연막이었니?',a:true,need:'socket'},
+  {id:'q6',t:'별 조각은 아직 이 안에 있니?',a:true,need:'socket'},
+  {id:'q7',t:'좀비 소동은 도둑질의 연막이니?',a:true,need:'socket'},
   {id:'q8',t:'도도, 너는 그냥 새니?',a:false}
 ];
 async function askDodo(){
-  const qs=QUESTIONS.filter(q=>!S.asked[q.id]).map(q=>({id:q.id,t:q.t,s:q.need&&!S.ev[q.need]?'관련 증거를 먼저 찾아야 한다':'',off:q.need&&!S.ev[q.need]}));
+  const qs=QUESTIONS.filter(q=>!S.asked[q.id]).map(q=>({id:q.id,t:q.t,s:q.need&&!S.ev[q.need]?'관련 증거가 필요하다':'',off:q.need&&!S.ev[q.need]}));
   qs.push({id:'back',t:'그만둔다'});
   const c=await ask(qs,`도토리 하나에 질문 하나. 남은 도토리 ${S.acorn}개.`);
   if(c==='back') return;
   const q=QUESTIONS.find(x=>x.id===c); S.asked[c]=true; S.acorn--; renderTop();
   await me(q.t);
-  await n('도도가 도토리를 통째로 삼킨다. 꿀꺽. 그리고 눈을 감는다.');
+  await n('');
   await wait(RM?50:600);
   put('dodo',`<div class="bird"></div><div><div class="q">${q.t}</div><div class="a ${q.a?'':'no'}">${q.a?'예.':'아니요.'}</div></div>`);
-  if(c==='q8') await n('…새가 아니라고? 도도는 더 대답하지 않고 내 어깨 위에서 오쿨루스를 올려다본다.');
-  if(c==='q3') await n('루치오는 표적이 아니었다. 그냥 오쿨루스 아래에, 그 시각에 서 있었을 뿐이다.');
+  if(c==='q8') await n('…새가 아니라고?');
+  if(c==='q3') await n('');
 }
 
 /* ---------- accusation ---------- */
@@ -340,7 +340,7 @@ function accuseForm(){
 const SUS_ALL={count:1,aria:1,dom:1,lucio:1};
 async function accuse(){
   put('tick','지목');
-  await n('런웨이 끝에 선다. 좀비가 된 귀빈들이 객석에 앉아 있다. 살아 있는 사람들은 기둥 뒤에 숨어 있다.');
+  await n('');
   const v=await RP.step(()=>{live();return accuseForm();},x=>x.who in SUS_ALL&&!!x.how&&!!x.why); busy();
   const names={count:'실베스트로 백작',aria:'아리아 콘티',dom:'도메니코',lucio:'루치오 베르데 본인'};
   await me(`범인은 ${names[v.who]}입니다.`);
@@ -348,45 +348,45 @@ async function accuse(){
   const proof=(S.lie.count?1:0)+(S.ev.sleeve?1:0)+(S.ev.mac?1:0)+(S.ev.pizza?1:0);
   if(!right) return ending('wrong');
   await say('백작','증거가 있소?');
-  if(proof<2){await n('반지 낀 손이 와인잔을 내려놓는다. 증거가 부족하다. 백작이 웃으며 좀비들 사이로 걸어 나간다. 아무도 그를 막지 못한다.'); return ending('weak');}
-  if(S.lie.count) await me('로마 토박이 귀족은 파인애플을 신성모독이라 했죠. 그런데 23시 40분에 하와이안피자를 시켰어요. 판테온 뒷문으로.');
-  if(S.ev.sleeve) await me('소매의 금박은 돔 위 점검로에서만 묻어요.');
+  if(proof<2){await n('증거가 부족하다. 백작이 걸어 나간다.'); return ending('weak');}
+  if(S.lie.count) await me('신성모독이라면서, 하와이안피자를 시켰죠.');
+  if(S.ev.sleeve) await me('소매의 금박은 돔 위에서만 묻어요.');
   if(S.ev.mac) await me('CCTV 속 별자리 망토, 그리고 반지.');
-  if(!how||!why){await say('백작','하하, 범인은 맞혔는데 이야기가 엉망이군.'); await n('백작이 망토 안쪽에서 무언가를 꺼내 들고 오쿨루스 아래로 달린다.'); return ending('half');}
-  await n('백작의 얼굴이 굳는다. 그리고 벨벳 재킷 안에서 별자리 망토를 걷어 낸다. 그 안에, 별빛처럼 빛나는 작은 돌.');
-  await say('백작','이건 2천 년 동안 지붕에 박혀 있기엔 너무 아름다워.');
+  if(!how||!why){await say('백작','범인은 맞혔는데 이야기가 엉망이군.'); await n(''); return ending('half');}
+  await n('백작이 망토를 걷는다. 빛나는 돌.');
+  await say('백작','지붕에 두기엔 너무 아름답잖소.');
   return finale();
 }
 async function finale(){
   const c=await ask([
-    {id:'acorn',t:'도도에게 마지막 도토리를 준다',s:'질문 없이, 그냥 고마워서',off:S.acorn<1},
+    {id:'acorn',t:'도도에게 도토리를 준다',s:'질문 없이, 그냥 고마워서',off:S.acorn<1},
     {id:'grab',t:'백작에게 달려든다'},
-    {id:'zombie',t:'좀비들에게 백작의 옷을 가리킨다',s:'"저 벨벳, 세 시즌 지난 거예요"'}],'03:00이 다가온다. 별 조각은 백작 손에 있다.');
+    {id:'zombie',t:'좀비들에게 백작의 옷을 가리킨다',s:'"저 벨벳, 세 시즌 지난 거예요"'}],'별 조각은 백작 손에 있다.');
   if(c==='acorn'){
     S.acorn--; renderTop();
-    await n('도도가 도토리를 삼킨다. 그리고 처음으로 날개를 펼친다. 날지 못한다던 새가, 오쿨루스까지 날아오른다.');
-    await n('백작 손의 별 조각이 저절로 떠올라 도도의 부리로 들어간다. 도도가 그것을 받침돌의 빈 홈에 끼운다.');
+    await n('날지 못한다던 새가 날아오른다.');
+    await n('');
     return ending('true');
   }
   if(c==='zombie'){
-    await n('좀비들이 일제히 백작의 재킷을 본다. 세 시즌 지난 벨벳. 그들이 일어선다.');
-    await n('백작이 비명을 지르며 별 조각을 떨어뜨린다. 돌이 대리석 위를 굴러 오쿨루스 아래 달빛 속으로 들어간다.');
+    await n('세 시즌 지난 벨벳! 좀비들이 일어선다.');
+    await n('백작이 별 조각을 떨어뜨린다.');
     return ending('fashion');
   }
-  await n('백작과 엉켜 넘어진다. 별 조각이 손에서 튕겨 나간다. 도도가 그것을 부리로 받아 어디론가 사라진다.');
+  await n('튕겨 나간 별 조각을 도도가 물고 간다.');
   return ending('grab');
 }
 
 /* ---------- endings ---------- */
 const END={
-  true:['판테온의 마지막 신','새벽 첫 빛이 오쿨루스로 들어와 별 조각에 닿는다. 판테온 전체가 낮은 종소리처럼 울린다. 좀비들이 하나씩 잠에서 깨어난다. 루치오는 일어나자마자 재킷 주름부터 편다.<br><br>도도는 빛 속에서 사람의 형체를 잠깐 띠었다가 다시 새가 된다. 판테온은 "모든 신의 신전"이다. 다들 잊었지만, 도토리를 받아먹는 작은 신 하나가 2천 년째 여기 살고 있었다.'],
-  fashion:['패션은 죽지 않는다','별 조각이 달빛 속에서 제자리로 굴러가 첫 빛을 받는다. 좀비들이 깨어난다. 백작은 경찰보다 먼저 패션 평론가들에게 둘러싸였다. 다음 날 신문 1면: "판테온 좀비 사태, 원인은 유물 도둑. 범인의 재킷은 세 시즌 전 것."'],
-  grab:['도도가 가져갔다','첫 빛이 들어오기 1분 전, 별 조각이 받침돌에 딸깍 끼워졌다. 아무도 누가 끼웠는지 못 봤다. 좀비들은 깨어났고 백작은 체포됐다. 도도는 그날 이후 보이지 않는다. 판테온 바닥에 도토리 껍질만 가끔 떨어져 있다.'],
-  half:['범인만 맞혔다','백작은 체포됐지만 별 조각을 오쿨루스에 다시 끼우는 법을 아는 사람이 없었다. 첫 빛은 빈 홈을 지나갔다. 좀비가 된 귀빈들은 그 뒤로도 매년 패션위크마다 판테온 객석에 앉아 쇼를 본다. 평가는 꽤 정확하다고 한다.'],
-  weak:['증거 불충분','백작은 좀비들 사이를 유유히 빠져나갔다. 몇 달 뒤 제네바 경매 카탈로그에 "출처 미상의 별빛 운석"이 올라왔다. 도도는 그날부터 내 어깨에 앉지 않는다.'],
-  wrong:['엉뚱한 범인','런웨이 위에 침묵이 내려앉았다. 지목당한 사람은 억울하다는 듯 웃었다. 그사이 반지 낀 손 하나가 뒷문으로 빠져나갔다. 첫 빛은 빈 홈을 지나갔다.'],
-  bitten:['런웨이 좀비','좀비 위험이 한계를 넘었다. 목덜미가 서늘했다. 다음 날 아침, 판테온 객석 맨 앞줄에 새 좀비가 앉아 있었다. 트렌치코트 깃을 세운, 꽤 스타일리시한 좀비였다.'],
-  dawn:['새벽이 먼저 왔다','범인을 지목하기도 전에 첫 빛이 오쿨루스로 들어왔다. 빈 홈을 지나서. 좀비들은 깨어나지 않았다. 로마 패션위크는 그해부터 "언데드 컬렉션"이라는 이름으로 계속된다.']
+  true:['판테온의 마지막 신','새벽빛에 좀비들이 깨어난다. 판테온은 "모든 신의 신전". 도토리를 좋아하는 작은 신도 산다.'],
+  fashion:['패션은 죽지 않는다','신문 1면: "범인의 재킷은 세 시즌 전 것."'],
+  grab:['도도가 가져갔다','별 조각이 딸깍 끼워졌다. 바닥에 도토리 껍질만 남았다.'],
+  half:['범인만 맞혔다','별 조각은 되돌리지 못했다. 좀비 귀빈들은 매년 쇼를 본다.'],
+  weak:['증거 불충분','몇 달 뒤 경매에 "별빛 운석"이 나왔다. 도도는 이제 내 어깨에 앉지 않는다.'],
+  wrong:['엉뚱한 범인','반지 낀 손 하나가 뒷문으로 빠져나갔다.'],
+  bitten:['런웨이 좀비','객석 맨 앞줄에 새 좀비가 앉았다. 트렌치코트가 꽤 멋지다.'],
+  dawn:['새벽이 먼저 왔다','패션위크는 이제 "언데드 컬렉션"이다.']
 };
 function ending(k){
   S.over=true;
@@ -408,10 +408,10 @@ function ending(k){
 const PLACES=[['center','로툰다 중앙','쓰러진 루치오'],['oculus','오쿨루스 아래','달빛이 떨어지는 곳'],['back','백스테이지','옷도 갈아입을 수 있다'],['mac','루치오의 맥북','잠겨 있다'],['trash','주랑 쓰레기통','좀비가 많은 쪽'],['room','관리인실','고문서']];
 async function main(){
   S=fresh(); $('#story').innerHTML=''; renderTop(); renderBoard(); busy();
-  await n('자정. 판테온. 로마 패션위크 피날레 쇼의 마지막 음악이 멈췄다.');
-  await n('거장 루치오 베르데가 오쿨루스 아래 런웨이 한가운데서 쓰러졌다. 그리고 일어났다. 눈이 하얗게. 걸음걸이는 여전히 모델 워킹이다.');
-  await n('객석의 귀빈들이 하나둘 그 뒤를 따랐다. 판테온의 청동 문은 안에서 열리지 않는다. 살아 있는 사람은 여섯, 그리고 내 어깨 위의 도도새 한 마리.');
-  await say('도도','꾸르륵. (도토리 주머니를 부리로 톡톡 친다)');
+  await n('');
+  await n('디자이너 루치오가 쓰러졌다가 일어났다. 눈이 하얗다.');
+  await n('문은 열리지 않는다.');
+  await say('도도','꾸르륵. (도토리 주머니를 톡톡)');
   while(!S.over){
     if(S.z>=100) return ending('bitten');
     if(S.t>=END_T) return ending('dawn');

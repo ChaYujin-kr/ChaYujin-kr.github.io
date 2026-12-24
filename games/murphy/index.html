@@ -140,6 +140,11 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--teal);min-height:32px}
 @media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}nav.tabs a{padding:10px 8px;font-size:14px}.logo{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<meta property="og:image" content="https://chayujin-kr.github.io/assets/img/games/murphy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+.more summary{cursor:pointer;display:inline-block;padding:6px 0;font-size:.88em;text-decoration:underline;text-underline-offset:3px;opacity:.85}
+</style>
 </head>
 <body>
 <script src="/assets/js/story-save.js" data-game="murphy" data-total="25" data-unit="문제"></script>
@@ -714,6 +719,8 @@ const sevTag=s=>s==="P1"?'<span class="tag p1">P1 긴급</span>':s==="P2"?'<span
 const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
 function setTab(id){["home","codex","sheet"].forEach(t=>{const a=document.getElementById("t-"+t);if(a)a.classList.toggle("on",t===id);});}
 
+/* 첫 문장만 보이고 나머지는 눌러서 펼친다 */
+function fold(t,label){const e=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;");const m=/^([\s\S]+?[.?!])\s+([\s\S]+)$/.exec(String(t||""));return m?`${e(m[1])}<details class="more"><summary>${label||"자세히"}</summary>${e(m[2])}</details>`:e(t||"");}
 /* ---------- home ---------- */
 function home(){
   setTab("home");
@@ -722,10 +729,10 @@ function home(){
   const chs=CH.map((c,i)=>`<section class="ch"><h2>${i+1}장 · ${esc(c[0])}<small>${esc(c[1])}</small></h2><div class="days">${DAYS.filter(D=>D.ch===i).map(D=>{
     const ok=D.pre.every(done);
     return `<a class="dc${done(D.d)?" done":""}${D.d===nx?" next":""}" href="#day-${D.d}"><span class="st">${done(D.d)?starStr(starsOf(D.d)):""}</span><div class="n">DAY ${D.d} ${D.d===nx?"· 다음 추천":""}</div><div class="t">${esc(D.t)}</div><div class="m">${sevTag(D.sev)} ${D.pre.length?(ok?"선행 완료":"선행 DAY "+D.pre.join(", ")):"시작점"}</div></a>`;}).join("")}</div></section>`).join("");
-  app.innerHTML=`<section class="hero"><div><h1>머피의 법칙</h1><p>일어날 수 있는 장애는 결국 일어나요. 실제 GPU 없이 가상 클러스터에서 LLM 서빙 장애를 미리 터뜨려 보고, 로그와 지표를 읽어 최적화 기법으로 풀어 보세요. 앞에서 배운 기법이 뒤의 복합 장애에서 다시 나와요.</p>
+  app.innerHTML=`<section class="hero"><div><h1>머피의 법칙</h1><p>LLM 서빙 장애를 미리 터뜨려 보고 풀어 보세요.</p>
   <div class="prog"><div><b>${cnt}<span style="font-size:18px;color:var(--mute)"> / 25</span></b><span>해결한 날</span></div><div><b>${st}<span style="font-size:18px;color:var(--mute)"> / 75</span></b><span>별</span></div>${nx?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#day-${nx}">DAY ${nx} ${P.cur?"이어서 풀기":"시작"}</a>`:""}</div></div>
   <div class="heat">${cells}<div class="lg"><span><em style="background:#1d2a66"></em>미해결</span><span><em style="background:var(--blue)"></em>★</span><span><em style="background:var(--teal)"></em>★★</span><span><em style="background:var(--yel)"></em>★★★</span><span><em style="background:var(--red)"></em>다음 추천</span></div></div></section>
-  ${chs}<p class="foot">모든 클러스터·로그·수치는 학습용으로 꾸민 가상 시뮬레이션이에요. 설정 이름은 vLLM과 쿠버네티스의 공개 문서를 기준으로 했고, 실제 값은 여러분의 환경에서 부하 테스트로 정하세요. 진행 기록은 이 브라우저에만 저장돼요.</p>`;
+  ${chs}<p class="foot">수치와 로그는 학습용 가상 시뮬레이션이에요. 실제 값은 부하 테스트로 정하세요.</p>`;
 }
 
 /* ---------- day ---------- */
@@ -784,7 +791,7 @@ function day(n){
   <h1>${esc(D.t)}</h1>
   ${D.pre.length?`<div class="meta pre">응용하는 날: ${D.pre.map(p=>`<a href="#day-${p}">DAY ${p} ${done(p)?"✓":""}</a>`).join("")}</div>`:""}
   ${missing.length?`<p class="warnpre">선행 DAY ${missing.join(", ")}를 먼저 풀면 더 수월해요. 그래도 바로 도전할 수 있어요.</p>`:""}
-  <p class="brief">${esc(D.brief)}</p></section>
+  <div class="brief">${fold(D.brief,"상황 더 보기")}</div></section>
   <div class="grid2"><div class="panel"><h3>가상 클러스터</h3><div class="gpus" id="gp"></div><div class="kpis" id="kp"></div><div id="kx"></div><div class="log" id="lg" aria-live="polite"></div></div>
   <div class="panel step" id="sp"></div></div>`;
   document.getElementById("bk").onclick=()=>{location.hash="home";};
@@ -814,8 +821,8 @@ function renderStep(){
 }
 function pickOne(i,b){
   if(C.locked||b.disabled)return;const s=C.D.steps[C.i],o=s.o[i],f=document.getElementById("fb");
-  if(o[1]){b.classList.add("yes");success(`<b>정답이에요.</b> ${esc(o[2])}`+others(s,[i]));}
-  else{C.mis++;keep();b.classList.add("no");b.disabled=true;f.className="fb bad";f.innerHTML=`<b>아니에요.</b> ${esc(o[2])}`;}
+  if(o[1]){b.classList.add("yes");success(`<b>정답이에요.</b> ${fold(o[2])}`+others(s,[i]));}
+  else{C.mis++;keep();b.classList.add("no");b.disabled=true;f.className="fb bad";f.innerHTML=`<b>아니에요.</b> ${fold(o[2])}`;}
 }
 function others(s,skip){
   const rest=s.o.map((o,i)=>[o,i]).filter(([o,i])=>!skip.includes(i));
@@ -829,7 +836,7 @@ function subMany(){
   if(!C.pick.size){f.className="fb hint";f.textContent="하나 이상 골라 주세요.";return;}
   if(!wrong.length&&!miss.length){
     document.querySelectorAll("#ops .opt").forEach(b=>{const i=+b.dataset.i;b.classList.remove("sel");b.classList.add(s.o[i][1]?"yes":"no");b.disabled=true;});
-    success(`<b>정답이에요.</b><ul>${right.map(i=>`<li>${esc(s.o[i][0])}: ${esc(s.o[i][2])}</li>`).join("")}</ul>`+others(s,right));return;
+    success(`<b>정답이에요.</b><ul>${right.map(i=>`<li>${esc(s.o[i][0])}<details class="more"><summary>왜?</summary>${esc(s.o[i][2])}</details></li>`).join("")}</ul>`+others(s,right));return;
   }
   C.mis++;keep();
   let h="<b>아직이에요.</b>";
@@ -847,7 +854,7 @@ function subOrder(){
   if(C.locked)return;const s=C.D.steps[C.i],f=document.getElementById("fb");
   if(C.seq.length<s.o.length){f.className="fb hint";f.textContent=`${s.o.length}개를 모두 놓아 주세요.`;return;}
   let k=0;while(k<s.o.length&&C.seq[k]===k)k++;
-  if(k===s.o.length){success(`<b>정답이에요.</b> ${esc(s.why||"")}<ol style="margin:6px 0 0;padding-left:20px">${s.o.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`);return;}
+  if(k===s.o.length){success(`<b>정답이에요.</b> ${fold(s.why)}<ol style="margin:6px 0 0;padding-left:20px">${s.o.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`);return;}
   C.mis++;keep();f.className="fb bad";f.innerHTML=k?`<b>아직이에요.</b> 앞에서 ${k}번째까지는 맞아요. ${k+1}번째부터 다시 생각해 보세요.`:"<b>아직이에요.</b> 첫 단계부터 다시 생각해 보세요.";
 }
 function success(html){
@@ -870,7 +877,7 @@ function finish(){
   const sp=document.getElementById("sp");
   sp.innerHTML=`<div class="done-card"><h2>${D.d===25?"하루를 버텼어요":"장애 해결"}</h2><div class="stars">${starStr(stars)}</div>
   <div class="note">실수 ${C.mis}번 · 힌트 ${C.hint}번${prev>stars?` · 최고 기록 ${starStr(prev)} 유지`:""}</div>
-  <p>${esc(D.lesson)}</p><div class="note">익힌 기법</div><div class="chips">${D.tech.map(t=>`<span class="chip">${esc(T[t])}</span>`).join("")}</div>
+  <div style="margin:12px 0">${fold(D.lesson)}</div><div class="note">익힌 기법</div><div class="chips">${D.tech.map(t=>`<span class="chip">${esc(T[t])}</span>`).join("")}</div>
   <div class="row" style="margin-top:16px">${D.d===25?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#sheet">결정표 보기</a>`:following?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#day-${following.d}">DAY ${following.d}로</a>`:""}
   <button class="btn g" id="again">다시 풀기</button><a class="btn g" style="text-decoration:none;display:inline-flex;align-items:center" href="#home">로드맵</a></div>
   ${nx&&following&&nx!==following.d?`<p class="note">선행 조건 기준 다음 추천은 DAY ${nx}이에요.</p>`:""}</div>`;

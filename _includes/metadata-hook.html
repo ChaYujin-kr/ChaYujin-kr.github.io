@@ -9,6 +9,7 @@ Chirpy head 확장 지점
   · 음성: Web Speech API, 지원하지 않으면 버튼을 만들지 않음
 - AI 질문 창: assets/js/ask.js, 설정은 _data/assistant.yml (배포 빌드에서는 enabled일 때만)
 - 글 좋아요 + 댓글(Google 로그인): assets/js/community.js, 설정은 _data/community.yml (글 페이지, enabled일 때만)
+- 방문 집계(모든 페이지, 숫자만): assets/js/visit.js. 홈의 방문자 추이·인기글·방명록: assets/js/home.js, _layouts/home.html
 - 공유 글 템플릿: _includes/post-sharing.html + _data/share.yml
 - 서체·코드 색: Pretendard(직접 호스팅), 다크 모드 코드 색 GitHub Dark → assets/css/custom.css
 - 사용자 설정 대응: prefers-reduced-motion, prefers-contrast, forced-colors
@@ -128,7 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 <style>#panel-wrapper .access { display: none; }</style>{%- comment -%} 글 화면에선 목차만 남김 {%- endcomment -%}
 {%- if page.series -%}
-  {%- assign rec_list_url = '/series/' | relative_url -%}{%- assign rec_list_label = page.series_title | default: '시리즈 목록' | prepend: '목록으로 · ' -%}
+  {%- assign rec_list_url = '/categories/' | relative_url -%}{%- assign rec_list_label = page.series_title | default: '카테고리 목록' | prepend: '목록으로 · ' -%}
 {%- else -%}
   {%- assign rec_list_url = '/' | relative_url -%}{%- assign rec_list_label = '목록으로' -%}
 {%- endif %}
@@ -180,20 +181,27 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 <script src="{{ '/assets/js/ask.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 {%- endif %}
-{%- comment -%} 글 좋아요 + 댓글: 글 페이지에서만, 주소가 채워져 있을 때만. 배포 빌드에서는 enabled일 때만 {%- endcomment -%}
+{%- comment -%} 글 좋아요 + 댓글: 글 페이지에서만. 방문 집계·홈도 같은 서버를 쓴다. 주소가 채워져 있을 때만. 배포 빌드에서는 enabled일 때만 {%- endcomment -%}
 {%- assign cm = site.data.community -%}
 {%- assign cm_on = false -%}
 {%- if cm.enabled == true -%}{%- assign cm_on = true -%}{%- endif -%}
 {%- if jekyll.environment != "production" -%}{%- assign cm_on = true -%}{%- endif -%}
 {%- if cm.endpoint == nil or cm.endpoint == "" -%}{%- assign cm_on = false -%}{%- endif -%}
-{%- if page.layout != "post" -%}{%- assign cm_on = false -%}{%- endif -%}
 {%- if cm_on %}
-<link rel="stylesheet" href="{{ '/assets/css/community.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <script>
   /* 공개 값만: 서버 주소, Google OAuth 클라이언트 ID */
   window.BLOG_COMMUNITY = { endpoint: {{ cm.endpoint | jsonify }}, googleClientId: {{ cm.google_client_id | default: "" | jsonify }},
                             privacyUrl: {{ '/privacy/' | relative_url | jsonify }} };
 </script>
+<script src="{{ '/assets/js/visit.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+{%- endif %}
+{%- if cm_on and page.layout == "home" %}
+<link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<script>window.BLOG_POSTS_URL = {{ '/assets/data/posts.json' | relative_url | jsonify }};</script>
+<script src="{{ '/assets/js/home.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+{%- endif %}
+{%- if cm_on and page.layout == "post" %}
+<link rel="stylesheet" href="{{ '/assets/css/community.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <script src="{{ '/assets/js/community.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 {%- endif %}
 {%- if page.layout == "post" %}

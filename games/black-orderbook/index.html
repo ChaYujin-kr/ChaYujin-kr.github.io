@@ -113,6 +113,8 @@ canvas{width:100%;height:210px;display:block;background:var(--bg);border:1px sol
 @keyframes flash{from{opacity:.2}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){*,body::before{animation:none!important;transition:none!important}}
 </style>
+<meta property="og:image" content="https://chayujin-kr.github.io/assets/img/games/black-orderbook.jpg">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <script src="/assets/js/story-save.js" data-game="black-orderbook" data-total="8"></script>
@@ -130,8 +132,8 @@ canvas{width:100%;height:210px;display:block;background:var(--bg);border:1px sol
       <div class="story" id="story" aria-live="polite">
         <div class="cover">
           <h1>검은 <em>호가창</em></h1>
-          <p class="p">취리히, 11월. 사흘째 비가 그치지 않는다. 마레티 패밀리가 내 계좌에 2천만 프랑을 넣었다. 금요일 장 마감까지 5천만으로 만들라는 조건이었다. 나는 로비스트다. 법이 만들어지기 전에 그 법의 값을 아는 사람이다.</p>
-          <p class="rules">하루는 아침 로비, 60초짜리 장, 밤의 만남으로 이루어집니다. 장이 열리면 오른쪽 터미널에서 직접 사고팝니다. 로비로 얻은 정보로 뉴스 직전에 크게 걸면 돈은 빨리 불어나지만, 감시 수치도 함께 오릅니다. 감시가 100에 닿으면 끝입니다.</p>
+          <p class="p">2천만 프랑을 사흘 안에 5천만으로. 못 하면 호수 밑이다.</p>
+          <p class="rules">낮에는 60초 장에서 직접 사고판다. 감시 100이면 끝.</p>
           <div><button class="btn" id="startBtn" type="button">파라데플라츠로 간다</button></div>
         </div>
       </div>
@@ -154,7 +156,7 @@ canvas{width:100%;height:210px;display:block;background:var(--bg);border:1px sol
         <button class="tb" id="bClose" type="button" disabled>청산</button>
         <button class="tb lev" id="bLev" type="button" disabled>1x → 3x</button>
       </div>
-      <p class="hint" id="tHint">매수: 오를 때 번다. 공매도: 내릴 때 번다. 포지션은 자산 전부(× 레버리지)로 잡힌다. 장이 끝나면 자동 청산된다.</p>
+      <p class="hint" id="tHint">매수는 오를 때, 공매도는 내릴 때 번다. 자산 전부가 걸린다.</p>
     </section>
   </div>
 </div>
@@ -184,7 +186,7 @@ async function heat(v,why){ S.heat=Math.max(0,S.heat+v); renderTop(); if(v>0) pu
 function scroll(){const s=$('#story');s.scrollTop=s.scrollHeight;}
 function put(c,h){const d=document.createElement('div');d.className=c;d.innerHTML=h;$('#story').append(d);scroll();return d;}
 const pace=t=>RM?60:Math.min(1600,360+t.length*16);
-async function n(t){await wait(pace(t));put('p',t);}
+async function n(t){if(!t)return;await wait(pace(t));put('p',t);}
 async function say(w,t){await wait(pace(t));put('say'+(w==='나'?' me':''),`<b>${w}</b><span>${t}</span>`);}
 async function wire(t){await wait(RM?60:450);put('wire',t);}
 const canPick=(opts,id)=>opts.some(o=>!o.grp&&!o.hide&&!o.off&&o.id===id);
@@ -260,20 +262,20 @@ const luck=p=>RP.sync(()=>Math.random()<p,v=>typeof v==='boolean');
 async function session(cfg){
   let played=false;
   const r=await RP.step(async()=>{
-    if(resumedNow){ live(); await askUI([{id:'go',t:'장을 연다',s:'60초 동안 진행된다'}],'지난번에 이어서. 장이 곧 열린다.'); }
+    if(resumedNow){ live(); await askUI([{id:'go',t:'장을 연다',s:'60초 동안 진행된다'}],'이어서. 장이 곧 열린다.'); }
     played=true; const warn=await trade(cfg);
     return {P:S.P,cash:S.cash,heat:S.heat,lev:S.lev,warn};
   },v=>['P','cash','heat','lev'].every(k=>Number.isFinite(v[k])));
   if(played) return;
   S.P=r.P; S.cash=r.cash; S.heat=r.heat; S.lev=r.lev; if(r.warn) put('warn',WARN(+r.warn)); renderTerm();
 }
-const WARN=v=>'FINMA 이상거래 탐지: 보도 직전 진입 기록 · 감시 +'+v;
+const WARN=v=>'FINMA 탐지: 보도 직전 진입 · 감시 +'+v;
 function trade(cfg){
   return new Promise(resolve=>{
     series=[S.P]; marks=[]; const s={open:S.P,t:0,live:true,pending:0,pendingTicks:0,flagged:false}; S.session=s;
     $('#tNews').textContent='장 시작'; $('#tNews').className='news';
     $('#tClk').classList.add('live');
-    busy(cfg.hint||'장이 열렸다. 오른쪽 터미널에서 거래하세요. (단축키 B 매수 · S 공매도 · C 청산)');
+    busy(cfg.hint||'거래하세요. (B 매수 · S 공매도 · C 청산)');
     if(innerWidth<=980) $('.term').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
     renderTerm(); sizeCanvas();
     let tick=0;
@@ -306,105 +308,105 @@ function trade(cfg){
 /* ---------- days ---------- */
 async function day1(){
   put('dayline','수요일');
-  await n('보건위원회 표결이 오늘 오후다. 헬베티아 바이오의 신약 「알펜실」 승인 권고가 걸려 있다. 캐스팅보트는 슈나이더 의원.');
+  await n('오늘 신약 「알펜실」 표결. 슈나이더 의원에게 달렸다.');
   const c=await ask([
-    {id:'data',t:'공청회 자료를 건넨다',s:'합법. 결과는 반반, 시각은 모른다'},
-    {id:'bribe',t:'쿠어의 별장 열쇠를 건넨다',s:'뇌물. <em>감시 +20</em>. 결과와 표결 시각을 안다'},
-    {id:'photo',t:'그의 사진을 꺼낸다',s:'협박. <em>감시 +10</em>. 결과와 시각을 안다. 원한이 남는다'}],'의원 사무실 앞 복도. 우산에서 물이 떨어진다.');
+    {id:'data',t:'공청회 자료를 건넨다',s:'합법. 결과도 시각도 모른다'},
+    {id:'bribe',t:'쿠어의 별장 열쇠를 건넨다',s:'<em>감시 +20</em>. 결과와 시각을 안다'},
+    {id:'photo',t:'그의 사진을 꺼낸다',s:'<em>감시 +10</em>. 결과와 시각을 안다. 원한이 남는다'}],'의원 사무실 앞.');
   busy(); S.f.lobby1=c;
   let pos=true, known=true;
-  if(c==='data'){await say('슈나이더','검토해 보지요. 약속은 못 합니다.'); pos=luck(0.6); known=false;}
-  else if(c==='bribe'){await n('열쇠가 서랍 안으로 사라진다. 그는 고맙다는 말도 하지 않는다.'); await say('슈나이더','표결은 2시 35분입니다. 7 대 6이 될 겁니다.'); await heat(20,'뇌물');}
-  else {await n('사진을 책상 위에 엎어 둔다. 그의 얼굴에서 핏기가 빠진다.'); await say('슈나이더','…2시 35분. 찬성하겠습니다. 이번 한 번만.'); S.f.grudge=true; await heat(10,'협박');}
+  if(c==='data'){await say('슈나이더','검토는 하지요.'); pos=luck(0.6); known=false;}
+  else if(c==='bribe'){await n(''); await say('슈나이더','2시 35분. 승인입니다.'); await heat(20,'뇌물');}
+  else {await n(''); await say('슈나이더','…2시 35분. 찬성하겠습니다.'); S.f.grudge=true; await heat(10,'협박');}
   await session({drift:0.0002,
     news:[{t:35,jump:pos?0.12:-0.14,title:pos?'보건위원회, 알펜실 승인 권고 7:6':'보건위원회, 알펜실 표결 보류'}],
-    hint:known?'슈나이더: 표결은 2시 35분 · <b>장 시작 35초 뒤</b> · 승인':'복도 소문: 표결은 오후 중반쯤. 분위기는 반반이다.'});
+    hint:known?'2시 35분 · <b>장 시작 35초 뒤</b> · 승인':'소문: 오후 중반쯤, 반반.'});
   await n(`장 마감. 종가 ${S.P.toFixed(2)}. 자산 ${M(equity())}.`);
 }
 async function eve1(){
-  await n('밤. 크로넨할레의 바. 벽에 걸린 진짜 샤갈 아래, 에밀 바르트가 위스키를 굴리고 있다. 내가 이 바닥에 들어올 때 다리를 놔 준 사람이다.');
-  await say('에밀','비 오는 날 네가 날 찾을 땐 늘 큰일이지.');
-  await say('에밀','돈이 크면 숨길 곳도 커야 해. 우리 은행이 고트하르트의 옛 군 벙커를 금고로 쓰거든. 핵폭탄도 못 뚫어.');
+  await n('');
+  await say('에밀','');
+  await say('에밀','돈 숨길 곳이 필요하지? 우리 금고는 산속 군 벙커야.');
   let c=await ask([{id:'emil',t:'에밀의 벙커 금고에 맡긴다',s:'스위스 은행가의 비밀 엄수'},{id:'own',t:'내 번호 계좌에 둔다',s:'나만 아는 번호'}],'수익은 어디에 둘까.');
   busy();
   if(c==='emil'){S.f.emil=true; await say('에밀','현명해. 내일 서류 보낼게.');}
-  else {S.f.own=true; await say('에밀','…그래. 네 돈이지.'); await n('잔을 내려놓는 소리가 조금 컸다.');}
-  c=await ask([{id:'see',t:'벙커를 직접 보고 싶다고 한다'},{id:'tired',t:'오늘은 피곤하다'}]);
+  else {S.f.own=true; await say('에밀','…그래. 네 돈이지.'); await n('');}
+  c=await ask([{id:'see',t:'벙커를 보고 싶다고 한다'},{id:'tired',t:'오늘은 피곤하다'}]);
   busy();
   if(c==='see'){
-    await n('밤 열한 시. 에밀의 차가 고트하르트 옛길을 오른다. 바위산 속에 박힌 강철문.');
-    await n('에밀이 키패드를 누른다. 1, 2, 9, 1. 스위스가 생긴 해다. 은행가다운 낭만이다.');
+    await n('');
+    await n('강철문. 에밀이 1, 2, 9, 1을 누른다.');
     S.f.code=true; put('warn','기억해 둔다 · 벙커 문 번호 1291');
-    await n('문 안은 생각보다 넓다. 회의실, 금괴 선반, 그리고 안에서만 열리는 두 번째 문.');
-  } else await n('호텔로 돌아와 젖은 코트를 벗는다. 창밖으로 트램 불빛이 번진다.');
+    await n('안에서만 열리는 두 번째 문도 있다.');
+  } else await n('');
 }
 async function day2(){
   put('dayline','목요일');
-  await say('루카','(전화) 보스가 기뻐하셔. 오늘도 기대한대.');
-  await n('그런데 경쟁 로비 쪽에서 냄새가 난다. 미국 제약사가 알펜실 임상 데이터를 기자에게 흘린다는 소문.');
+  await say('루카','');
+  await n('오늘 경쟁사가 악재를 흘린다는 소문이다.');
   const c=await ask([
-    {id:'rebut',t:'다른 기자에게 반박 자료를 흘린다',s:'<em>감시 +5</em>. 하락 폭을 줄인다. 시각은 모른다'},
-    {id:'learn',t:'그 기자의 마감 시각을 알아낸다',s:'<em>감시 +5</em>. 보도 시각을 정확히 안다'},
+    {id:'rebut',t:'반박 기사를 준비한다',s:'<em>감시 +5</em>. 하락 폭을 줄인다'},
+    {id:'learn',t:'보도 시각을 알아낸다',s:'<em>감시 +5</em>. 시각을 정확히 안다'},
     {id:'none',t:'차트만 본다',s:'아무것도 하지 않는다'}],'정보는 오늘도 돈이다.');
   busy();
   let jump=-0.18, known=false;
-  if(c==='rebut'){jump=-0.07; await n('경제지 데스크에 봉투 하나. 반박 기사가 같은 시간에 나간다.'); await heat(5,'언론 공작');}
-  else if(c==='learn'){known=true; await n('기자의 편집장에게 점심을 산다. 계산서 밑에 적힌 숫자. 10시 25분.'); await heat(5,'정보 매수');}
-  else await n('창밖에 비. 화면에 숫자. 아무것도 모르는 채로 장을 맞는다.');
+  if(c==='rebut'){jump=-0.07; await n(''); await heat(5,'언론 공작');}
+  else if(c==='learn'){known=true; await n('편집장의 귀띔, 10시 25분.'); await heat(5,'정보 매수');}
+  else await n('');
   await session({drift:0,
     news:[{t:25,jump,title:'알펜실 임상 3상 부작용 은폐 의혹 보도'},{t:48,jump:0.05,title:'헬베티아 바이오, "근거 없는 보도" 반박 성명'}],
-    hint:known?'편집장: 보도는 10시 25분 · <b>장 시작 25초 뒤</b> · 하락 · 48초쯤 반박 성명':c==='rebut'?'오전 중 악재가 나온다. 반박 기사가 충격을 줄일 것이다.':'소문: 오늘 악재가 나온다는데, 언제인지는 모른다.'});
+    hint:known?'10시 25분 · <b>장 시작 25초 뒤</b> · 하락 · 48초쯤 반박 성명':c==='rebut'?'오전 중 악재. 충격은 줄어든다.':'소문: 오늘 악재. 시각은 모른다.'});
   await n(`장 마감. 종가 ${S.P.toFixed(2)}. 자산 ${M(equity())}.`);
 }
 async function eve2(){
-  await n('밤 열 시, 11번 트램. 맞은편에 회색 코트가 앉는다.');
+  await n('');
   await say('레아','FINMA의 레아 뮐러입니다.');
-  if(S.heat>=30) await say('레아',`수요일 오후, 보도 직전에 레버리지를 크게 잡으셨더군요. 운이 좋으시네요.`);
-  else await say('레아','당신 이름이 마레티 쪽 서류에 있어요.');
-  await say('레아','내가 원하는 건 당신이 아니라 마레티예요. 금요일에 녹음기를 차고 그들을 만나면, 당신은 피의자가 아니라 증인이 됩니다.');
-  let c=await ask([{id:'yes',t:'녹음기를 받는다',s:'증인 보호. 감시 수치로는 체포되지 않는다'},{id:'no',t:'거절한다'},{id:'tell',t:'루카에게 알린다',s:'<em>감시 +15</em>'}],'트램이 리마트 강을 건넌다.');
+  if(S.heat>=30) await say('레아',`보도 직전에 크게 거셨더군요. 운이 좋으시네요.`);
+  else await say('레아','마레티 쪽 서류에 당신 이름이 있어요.');
+  await say('레아','녹음기를 차고 마레티를 만나면, 당신은 증인이 됩니다.');
+  let c=await ask([{id:'yes',t:'녹음기를 받는다',s:'감시 수치로 체포되지 않는다'},{id:'no',t:'거절한다'},{id:'tell',t:'루카에게 알린다',s:'<em>감시 +15</em>'}],'트램이 리마트 강을 건넌다.');
   busy();
-  if(c==='yes'){S.f.wire=true; await n('담뱃갑만 한 녹음기가 코트 안주머니로 들어온다.'); await say('레아','금요일 밤, 우리가 근처에 있을 겁니다.');}
-  else if(c==='no'){await say('레아','마음 바뀌면 연락해요. 금요일 전에.');}
-  else {await n('루카에게 문자를 보낸다. 답장은 한 단어. "알았다."'); await heat(15,'FINMA가 당신을 주목한다');}
+  if(c==='yes'){S.f.wire=true; await n(''); await say('레아','금요일 밤, 근처에 있을게요.');}
+  else if(c==='no'){await say('레아','');}
+  else {await n('루카의 답장은 한 단어. "알았다."'); await heat(15,'FINMA가 당신을 주목한다');}
   await n('호텔 앞. 에밀의 전화.');
-  await say('에밀','내일이 마지막이지? 금요일까지 5천만, 할 수 있겠어?');
-  await n('나는 에밀에게 숫자를 말한 적이 없다.');
+  await say('에밀','금요일까지 5천만, 할 수 있겠어?');
+  await n('그 숫자를 말한 적이 없다.');
   S.f.suspect=true;
   if(S.f.emil){
-    c=await ask([{id:'move',t:'에밀의 금고에서 돈을 빼 내 번호 계좌로 옮긴다',s:'<em>감시 +5</em> · 밤사이 대규모 이체'},{id:'stay',t:'모른 척한다'}],'통화가 끝났다.');
+    c=await ask([{id:'move',t:'돈을 내 번호 계좌로 옮긴다',s:'<em>감시 +5</em> · 밤사이 대규모 이체'},{id:'stay',t:'모른 척한다'}],'통화가 끝났다.');
     busy();
-    if(c==='move'){S.f.emil=false;S.f.own=true; await n('새벽 두 시. 이체 버튼을 누른다. 에밀의 은행 로고가 화면에서 사라진다.'); await heat(5,'야간 대규모 이체');}
-    else await n('침대에 누워 천장을 본다. 숫자 하나가 계속 떠오른다. 5천만.');
+    if(c==='move'){S.f.emil=false;S.f.own=true; await n(''); await heat(5,'야간 대규모 이체');}
+    else await n('');
   } else {
-    c=await ask([{id:'q',t:'"그 숫자, 누구한테 들었어?"'},{id:'quiet',t:'모른 척한다'}],'수화기 너머 에밀이 기다린다.');
+    c=await ask([{id:'q',t:'"그 숫자, 누구한테 들었어?"'},{id:'quiet',t:'모른 척한다'}],'에밀이 기다린다.');
     busy();
-    if(c==='q'){await say('에밀','…루카가, 아니, 그냥 소문이지. 잘 자.'); await n('뚝. 끊긴 전화가 오래 손에 남는다.');}
+    if(c==='q'){await say('에밀','…루카가, 아니, 그냥 소문이지.'); await n('');}
     else await say('에밀','잘 자, 친구.');
   }
 }
 async function day3(){
   put('dayline','금요일');
-  await n('오늘 연방보건청이 알펜실 최종 승인을 발표한다. 이 한 번에 모든 게 갈린다.');
+  await n('오늘 최종 승인 발표. 여기서 갈린다.');
   const lobby=S.f.lobby1;
   const c=await ask([
-    {id:'sch',t:'슈나이더에게 마지막 부탁을 한다',s:lobby==='bribe'?'그는 이미 열쇠를 받았다':lobby==='photo'?'그는 사진을 잊지 않았다':'그는 당신에게 빚진 게 없다'},
-    {id:'aide',t:'연방 각료 보좌관을 매수한다',s:'<em>감시 +25</em> · 확실하다'},
+    {id:'sch',t:'슈나이더에게 부탁한다',s:lobby==='bribe'?'그는 이미 열쇠를 받았다':lobby==='photo'?'그는 사진을 잊지 않았다':'그는 당신에게 빚진 게 없다'},
+    {id:'aide',t:'장관 보좌관을 매수한다',s:'<em>감시 +25</em> · 확실하다'},
     {id:'none',t:'정보 없이 간다',s:'운에 맡긴다'}],'마지막 아침.');
   busy();
   let pos, known=true, hint;
   if(c==='sch'){
-    if(lobby==='bribe'){pos=true; await say('슈나이더','2시 40분. 승인입니다. 그리고 이걸로 끝입시다.');}
-    else if(lobby==='photo'){pos=false; await say('슈나이더','(웃음) 2시 40분. 승인입니다. 걱정 마세요.'); S.f.betrayed=true;}
+    if(lobby==='bribe'){pos=true; await say('슈나이더','2시 40분. 승인입니다. 이걸로 끝입시다.');}
+    else if(lobby==='photo'){pos=false; await say('슈나이더','(웃음) 2시 40분. 승인입니다.'); S.f.betrayed=true;}
     else {pos=luck(0.5); known=false; await say('슈나이더','저도 모릅니다. 진짜로요.');}
-    hint=known?'슈나이더: 발표는 2시 40분 · <b>장 시작 40초 뒤</b> · 승인':'발표 시각도, 결과도 모른다.';
+    hint=known?'2시 40분 · <b>장 시작 40초 뒤</b> · 승인':'발표 시각도, 결과도 모른다.';
   } else if(c==='aide'){
-    pos=true; await n('보좌관의 차 트렁크에 서류 가방을 넣는다. "40초 뒤에 웃게 될 겁니다."'); await heat(25,'공무원 매수');
+    pos=true; await n(''); await heat(25,'공무원 매수');
     hint='보좌관: 발표는 <b>장 시작 40초 뒤</b> · 승인';
-  } else {pos=luck(0.55); known=false; hint='발표가 오늘 오후에 나온다는 것만 안다.';}
+  } else {pos=luck(0.55); known=false; hint='시각도 결과도 모른다.';}
   await session({drift:0.0001,
     news:[{t:40,jump:pos?0.2:-0.25,title:pos?'연방보건청, 알펜실 최종 승인':'연방보건청, 알펜실 승인 거부'}],hint});
-  if(S.f.betrayed&&!pos) await n('슈나이더는 웃으면서 거짓말을 했다. 사진값이다.');
+  if(S.f.betrayed&&!pos) await n('슈나이더가 거짓말을 했다.');
   await n(`장 마감. 종가 ${S.P.toFixed(2)}. 최종 자산 ${M(equity())}.`);
 }
 
@@ -412,41 +414,41 @@ async function day3(){
 async function bunker(){
   put('dayline','금요일 밤 · 고트하르트');
   const eq=equity(), hit=eq>=50e6;
-  await n('눈이 비로 바뀌고, 다시 눈이 된다. 바위산 속 강철문 앞에 에밀이 서 있다.');
+  await n('');
   await say('에밀','다들 안에서 기다려.');
-  await n('벙커 회의실. 마레티 노인이 코트를 벗지 않은 채 앉아 있다. 루카가 문 옆에 선다.');
+  await n('마레티 노인이 앉아 있다.');
   await say('마레티','숫자.');
   await wire(`최종 자산  ${M(eq)}\n목표       50.00M CHF`);
   await say('마레티',hit?'훌륭하군. 정말 훌륭해.':'5천만이라고 했을 텐데.');
-  await say('에밀',S.f.emil?'돈은 저희 은행에 안전합니다, 돈 마레티. 거래 기록은 전부 이 친구 이름으로 되어 있고요.':'거래 기록은 전부 이 친구 이름입니다. FINMA는 죽은 사람한테는 관심이 없죠.');
-  await n('루카가 총을 꺼낸다. 처음부터 그렇게 짜여 있었다. 내가 벌고, 내가 죽고, 사건은 거기서 끝난다.');
+  await say('에밀',S.f.emil?'돈은 저희 은행에, 기록은 전부 이 친구 이름입니다.':'기록은 전부 이 친구 이름입니다.');
+  await n('루카가 총을 꺼낸다.');
   const c=await ask([
     {id:'wire',t:'"레아, 지금이야."',hide:!S.f.wire},
     {id:'door',t:'문으로 뛰어 1291을 누른다',hide:!S.f.code},
-    {id:'acct',t:'"돈은 내 번호 계좌에 있어. 나 없이는 못 꺼내."',hide:!S.f.own},
+    {id:'acct',t:'"돈은 내 계좌에 있어. 나 없이는 못 꺼내."',hide:!S.f.own},
     {id:'beg',t:'애원한다'}],'방아쇠에 손가락이 걸린다.');
   busy();
-  if(c==='wire'){await n('코트 안에서 녹음기가 조용히 돌고 있다. 강철문 너머로 헬기 소리.'); await n('루카가 총을 내려놓는다. 마레티는 끝까지 코트를 벗지 않는다.'); return ending('witness');}
+  if(c==='wire'){await n('문 너머로 헬기 소리.'); await n(''); return ending('witness');}
   if(c==='door'){
-    await n('의자를 차고 문으로 뛴다. 1, 2, 9, 1. 등 뒤에서 총성. 귀가 먹먹하다.');
-    await n('강철문이 닫히는 소리는 생각보다 조용했다. 안에서만 열리는 문. 이번엔 바깥에서 잠겼다.');
+    await n('1, 2, 9, 1. 등 뒤에서 총성.');
+    await n('강철문이 닫힌다.');
     return ending(S.f.own&&hit?'snow':'empty');
   }
   if(c==='acct'){
-    if(hit){await say('마레티','(한참 웃는다) 에밀, 자네 친구가 자네보다 낫군.'); await n('마레티가 손짓하자 루카의 총구가 천천히 에밀 쪽으로 돌아간다.'); return ending('account');}
-    await say('마레티','5천만이 아니면, 그 번호는 아무 의미가 없어.'); return ending('lake');
+    if(hit){await say('마레티','(웃는다) 에밀, 자네 친구가 자네보다 낫군.'); await n('총구가 에밀 쪽으로 돌아간다.'); return ending('account');}
+    await say('마레티','5천만이 아니면 의미 없어.'); return ending('lake');
   }
-  await n('목소리가 떨린다. 마레티가 처음으로 코트 단추를 푼다.'); return ending('door');
+  await n(''); return ending('door');
 }
 const END={
-  snow:['결말 · S','눈 속으로',['고트하르트 옛길을 혼자 걸어 내려왔다. 눈이 발자국을 금방 덮었다.','월요일, 번호 계좌에서 5천만 프랑이 세 번 이름을 바꿨다. 파라데플라츠에는 여전히 비가 온다. 나는 거기 없다.']],
-  account:['결말 · A','번호 계좌',['에밀은 그날 밤 벙커에 남았다. 나는 마레티의 새 회계사가 되었다.','살아남았다. 다만 이제 내 계좌 번호를 아는 사람이 하나 더 있다. 그 사람은 코트를 벗지 않는다.']],
-  witness:['결말 · A','증인',['마레티 패밀리 스위스 지부 일곱 명이 기소됐다. 에밀 바르트의 은행은 영업정지를 당했다.','나는 이름을 바꾸고 루체른 근처 작은 마을에서 산다. 돈은 한 푼도 남지 않았다. 가끔 주식 창을 켰다가 그냥 끈다.']],
-  empty:['결말 · B','빈손의 눈길',['문은 닫혔다. 살아서 산을 내려왔다.','하지만 돈은 에밀의 장부 속에 있거나, 처음부터 목표에 모자랐다. 무일푼으로, 쫓기며, 살아 있다. 느와르에선 그 정도면 해피엔딩이다.']],
-  lake:['결말 · C','호수',['사흘 뒤, 취리히 호수 유람선 선장이 신고를 했다.','신문 경제면 구석에 짧은 기사가 실렸다. "주가조작 의혹 한국인 로비스트, 숨진 채 발견. 단독 범행으로 결론."']],
-  door:['결말 · C','벙커의 문',['총성은 바위산 밖으로 새어 나가지 않았다. 군 벙커는 원래 그러라고 만든 곳이다.','FINMA는 그다음 주 사건을 종결했다. 피의자 사망. 에밀 바르트는 그해 겨울 승진했다.']],
-  arrest:['결말 · F','취리히 경찰서',['장이 끝나자마자 사무실 문이 열렸다. 레아 뮐러가 수갑을 들고 서 있었다.','"운이 너무 좋으셨어요." 마레티는 하루 만에 내 존재를 부인했다. 감방은 춥지 않았다. 호수보다는.']],
-  broke:['결말 · F','마진 콜',['레버리지는 양쪽으로 베는 칼이다. 계좌가 0이 되는 데 40초면 충분했다.','그날 밤 루카가 호텔 방문을 두드렸다. 비가 그쳤다.']]
+  snow:['결말 · S','눈 속으로',['','월요일, 5천만 프랑이 사라졌다. 나도.']],
+  account:['결말 · A','번호 계좌',['에밀은 벙커에 남았고, 나는 마레티의 회계사가 되었다.','살아남았다. 아직은.']],
+  witness:['결말 · A','증인',['마레티 패밀리 일곱 명이 기소됐다.','나는 이름을 바꿨다. 돈은 한 푼도 없다.']],
+  empty:['결말 · B','빈손의 눈길',['살아서 산을 내려왔다.','무일푼으로. 느와르에선 해피엔딩이다.']],
+  lake:['결말 · C','호수',['','"주가조작 의혹 로비스트, 숨진 채 발견."']],
+  door:['결말 · C','벙커의 문',['총성은 산 밖으로 새지 않았다.','에밀은 그해 겨울 승진했다.']],
+  arrest:['결말 · F','취리히 경찰서',['레아가 수갑을 들고 서 있었다.','"운이 너무 좋으셨어요."']],
+  broke:['결말 · F','마진 콜',['계좌가 0이 되는 데 40초면 충분했다.','루카가 방문을 두드렸다.']]
 };
 function ending(k){
   S.over=true;
@@ -455,7 +457,7 @@ function ending(k){
   const card=document.createElement('section'); card.className='end';
   card.innerHTML=`<span class="lab">${lab}</span><h2>${title}</h2>${lines.map(l=>`<p class="p">${l}</p>`).join('')}
     <div class="stats"><div><span>최종 자산</span><b>${M(equity())}</b></div><div><span>FINMA 감시</span><b>${Math.round(S.heat)}</b></div><div><span>목표 달성</span><b>${equity()>=50e6?'예':'아니요'}</b></div></div>
-    <p class="hint">에밀은 처음부터 마레티 쪽이었다. 숫자 5천만을 알고 있던 게 단서였다.${S.f.code?'':' 수요일 밤 벙커를 봤다면 문 번호를 알 수 있었다.'}${S.f.wire?'':' 레아의 녹음기는 또 다른 출구였다.'}</p>`;
+    <p class="hint">에밀은 처음부터 마레티 쪽이었다. 숫자 5천만을 알고 있던 게 단서였다.${S.f.code?'':' 벙커를 봤다면 문 번호를 알았을 것이다.'}${S.f.wire?'':' 레아의 녹음기도 출구였다.'}</p>`;
   const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='수요일 아침으로'; b.onclick=()=>location.reload();
   card.append(b); $('#story').append(card); scroll();
   $('#dock').innerHTML='<p class="ask">파일이 닫혔다.</p>';
@@ -464,10 +466,10 @@ function arrested(){ return S.heat>=100&&!S.f.wire; }
 
 async function main(){
   S=fresh(); $('#story').innerHTML=''; renderTop(); renderTerm(); sizeCanvas(); busy();
-  await n('파라데플라츠, 은행들이 불을 끄는 시간. 트램 정류장 옆 카페. 맞은편에 루카가 앉는다. 마레티 패밀리의 회계사라고들 부른다.');
-  await say('루카','2천만 프랑이 네 계좌에 들어갔다. 금요일 장 마감까지 5천만으로 만들어.');
+  await n('');
+  await say('루카','2천만을 금요일까지 5천만으로 만들어.');
   await say('루카','못 하면… 취리히 호수는 깊어.');
-  await n('종목은 헬베티아 바이오. 신약 승인이 이번 주에 걸려 있다. 정보만 있으면 된다. 나는 정보를 사는 사람이다.');
+  await n('종목은 신약을 앞둔 헬베티아 바이오. 필요한 건 정보다.');
   const steps=[[day1,eve1],[day2,eve2],[day3,null]];
   for(let i=0;i<3;i++){
     S.day=i+1; renderTop();

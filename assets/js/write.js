@@ -967,7 +967,7 @@
     const notes = [`받은 파일을 저장소의 ${plan.path} 에 넣고 커밋하면 게시됩니다.`];
     if (s.image.mode !== "none" && s.image.mode !== "keep") notes.push("썸네일 파일은 내려받기에 포함되지 않습니다. 머리말의 image 경로에 맞춰 따로 넣으세요.");
     if (uploadRefs(s.body).length) notes.push("본문에 넣은 이미지는 내려받기에 포함되지 않습니다. 파일의 (upload:이름) 부분을 직접 올린 이미지 경로로 바꾸세요.");
-    if (s.series.mode === "new") notes.push("새 시리즈는 _data/series.yml 에 직접 추가해야 시리즈 탭에 소개가 나옵니다.");
+    if (s.series.mode === "new") notes.push("새 시리즈는 _data/series.yml 에 직접 추가해야 카테고리 메뉴에 소개가 나옵니다.");
     showErrors(notes);
   }
 
