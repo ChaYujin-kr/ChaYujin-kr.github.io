@@ -56,6 +56,14 @@ Chirpy head 확장 지점
 <!-- Google Tag Manager: GA4 태그는 GTM 컨테이너 안에서 설정 (_gtm/README.md) -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MJMC3GPS');</script>
 {%- endif %}
+{%- comment -%} 오른쪽 칸: 글 화면은 최근 업데이트 + 목차, 홈은 비움(본문에 인기 태그가 있음), 나머지는 인기 태그만 {%- endcomment -%}
+{%- if page.layout == "post" %}
+<style>#panel-wrapper .access section:not(#access-lastmod) { display: none; }</style>
+{%- elsif page.layout == "home" %}
+<style>#panel-wrapper .access { display: none; }</style>
+{%- else %}
+<style>#access-lastmod { display: none; }</style>
+{%- endif %}
 <link rel="stylesheet" href="{{ '/assets/css/custom.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <style>
   .series-nav { border: 1px solid var(--main-border-color, #d0d7de); border-radius: 8px; padding: .65rem 1rem; margin: 0 0 1rem; }
@@ -127,7 +135,6 @@ document.addEventListener("DOMContentLoaded", () => {
   update();
 });
 </script>
-<style>#panel-wrapper .access { display: none; }</style>{%- comment -%} 글 화면에선 목차만 남김 {%- endcomment -%}
 {%- if page.series -%}
   {%- assign rec_list_url = '/categories/' | relative_url -%}{%- assign rec_list_label = page.series_title | default: '카테고리 목록' | prepend: '목록으로 · ' -%}
 {%- else -%}
