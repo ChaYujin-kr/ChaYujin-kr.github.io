@@ -283,14 +283,18 @@ html:root[data-bs-theme=dark] .rec-card { background: #1c1c1e; border-color: #2c
 .post-new-link { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .9rem; font-size: .9rem; font-weight: 600; border: 1px solid var(--main-border-color, #d0d7de); border-radius: 999px; color: var(--text-color, inherit); }
 .post-new-link:hover { background: var(--sidebar-hover-bg, rgba(0, 0, 0, .05)); text-decoration: none; }
 
-/* 게임 목록 (games.html) */
-.game-lib { margin-top: 1.25rem; align-items: stretch; }
-.game-card { min-width: 0; display: flex; flex-direction: column; border-top: 1px solid var(--main-border-color, #d0d7de); padding-top: .25rem; }
-.game-card .series-desc { flex: 1; }
-.content .game-go { align-self: flex-start; display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--link-color, #0b5cad) !important; border-radius: 999px; font-size: .9rem; font-weight: 600; text-decoration: none; }
-.content .game-go.on { background: var(--link-color, #0b5cad); color: var(--main-bg, #fff) !important; }
-.game-go:focus-visible { outline: 3px solid var(--link-color, #0b5cad); outline-offset: 3px; }
-@media (prefers-contrast: more) { .game-card { border-color: currentColor; } }
+/* 게임 목록 (games.html): 그림이 곧 버튼 */
+.game-lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.75rem 1.25rem; margin: 1rem 0 2.5rem; }
+.content a.game-card { display: grid; align-content: start; min-width: 0; color: var(--text-color); border: 0; text-decoration: none; border-radius: 12px; }
+.game-thumb { position: relative; display: block; overflow: hidden; border-radius: 12px; aspect-ratio: 1200 / 630; background-size: cover; background-position: center; transition: transform .18s, box-shadow .18s; }
+.game-card:hover .game-thumb { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0, 0, 0, .24); }
+.game-card:focus-visible { outline: 3px solid var(--link-color, #0b5cad); outline-offset: 4px; }
+.game-badge { position: absolute; left: .6rem; bottom: .6rem; padding: .2rem .7rem; border-radius: 999px; background: #fff; color: #111; font-size: .85rem; font-weight: 700; }
+.game-badge[hidden] { display: none; }
+.game-name { margin-top: .6rem; font-size: 1.15rem; font-weight: 700; line-height: 1.35; color: var(--heading-color); }
+.game-line { font-size: .92rem; line-height: 1.5; }
+.game-meta { font-size: .85rem; color: var(--text-muted-color); }
+@media (prefers-reduced-motion: reduce) { .game-thumb { transition: none; } .game-card:hover .game-thumb { transform: none; } }
 /* 아카이브: 제목 앞 [시리즈명] */
 #archives .archive-series { color: var(--text-muted-color); margin-right: .2rem; }
 /* 좁은 화면에서는 [시리즈명]을 제목 윗줄에 두어 제목이 잘리지 않게. 날짜·세로선·점은 왼쪽 여백에 고정 */

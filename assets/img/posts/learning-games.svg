@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#14213d"/>
-  <circle cx="1040" cy="120" r="260" fill="#9ad1d4" opacity=".10"/>
-  <circle cx="1120" cy="560" r="180" fill="#9ad1d4" opacity=".08"/>
-  <text x="80" y="140" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif" font-size="34" fill="#9ad1d4" letter-spacing="2">학습 게임</text>
-  <text x="72" y="380" font-family="'Fira Code',Consolas,monospace" font-weight="700" font-size="220" fill="#9ad1d4">$ help</text>
-  <text x="80" y="520" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif" font-weight="700" font-size="64" fill="#f8fafc">장애를 풀며 배우기</text>
-</svg>

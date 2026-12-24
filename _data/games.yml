@@ -2,59 +2,61 @@
 # series: 아래 묶음(_data/game_series.yml의 key)
 # date: 아카이브에 나오는 공개일
 # total·unit: 결말/문제/사건의 수와 단위. total은 게임 페이지의 data-total과 같아야 함(_tests/story-save.test.mjs가 확인)
-- slug: murphy
-  series: learning-games
-  title: "머피의 법칙"
-  description: "GPU 없이 가상 클러스터에서 LLM 서빙 장애 25개를 풀어 보는 연습장. 로그와 지표를 읽고 KV 캐시, 배칭, 라우팅, 오토스케일, 보안 문제를 단계별로 해결한다."
-  total: 25
-  unit: 문제
-  date: 2026-12-25 02:19:00 +0900
-- slug: night-duty
-  series: learning-games
-  title: "새벽 당직"
-  description: "하루에 한 사건씩 열리는 디버깅 추리 게임. 가짜 터미널에 명령어를 치며 결제 오류, 시간대, 디스크, 캐시 장애의 원인을 찾아 고친다."
-  total: 7
-  unit: 사건
+# 적은 순서대로 나온다. 스토리 게임이 먼저, 학습 게임은 그 아래.
+# 표지 그림: assets/img/games/<slug>.jpg (tools/game-art 에서 만듦)
+- slug: pantheon-dodo
+  series: story-games
+  title: "판테온의 도도"
+  description: "도도새와 푸는 좀비 패션쇼 사건"
+  total: 8
+  unit: 결말
   date: 2026-12-25 02:19:00 +0900
 - slug: red-bean-ninja
   series: story-games
   title: "팥의 인술"
-  description: "닌자 학원 꼴찌 아즈키와 1등 시로가 한 조가 되어 봄 화과자 경연에 나간다. 팥 앙금, 삼색 당고, 도라야끼 미니게임 세 판과 결말 네 개."
+  description: "꼴찌 닌자의 화과자 경연"
   total: 4
-  unit: 결말
-  date: 2026-12-25 02:19:00 +0900
-- slug: pantheon-dodo
-  series: story-games
-  title: "판테온의 도도"
-  description: "자정의 판테온, 패션쇼 한가운데서 디자이너가 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임."
-  total: 8
   unit: 결말
   date: 2026-12-25 02:19:00 +0900
 - slug: black-orderbook
   series: story-games
   title: "검은 호가창"
-  description: "비 오는 취리히, 사흘 안에 2천만 프랑을 5천만으로 만들어야 한다. 아침엔 로비, 낮엔 60초짜리 장, 밤엔 만남이 이어지는 금융 느와르."
+  description: "사흘 안에 5천만 프랑, 60초 거래"
   total: 8
   unit: 결말
   date: 2026-12-25 02:19:00 +0900
 - slug: greenhouse-carousel
   series: story-games
   title: "온실의 회전목마"
-  description: "1958년 8월 어느 오후의 냄새를 다시 만들어 달라는 의뢰. 조향사가 되어 사흘 동안 오래된 집에서 향과 기억을 모은다."
+  description: "1958년 여름의 냄새를 만드는 조향사"
   total: 4
   unit: 결말
   date: 2026-12-25 02:19:00 +0900
 - slug: half-bolt-silk
   series: story-games
   title: "명주 반 필"
-  description: "한국전쟁 때 반으로 가른 명주 한 필, 그리고 노부부. 다큐멘터리 PD가 되어 카메라를 켤지 내려놓을지 고르는 닷새간의 촬영."
+  description: "전쟁이 반으로 가른 비단 한 필"
   total: 5
   unit: 결말
   date: 2026-12-25 02:19:00 +0900
 - slug: consent-stack
   series: story-games
   title: "동의 스택"
-  description: "2041년 서울, AI 대리인이 나 대신 동의를 누른다. 쌓인 동의를 맨 위부터 철회하며 하룻밤을 다시 고르는 이야기."
+  description: "AI가 나 대신 동의를 누르는 서울"
   total: 10
   unit: 결말
+  date: 2026-12-25 02:19:00 +0900
+- slug: night-duty
+  series: learning-games
+  title: "새벽 당직"
+  description: "새벽에 울린 경보, 명령어로 범인 찾기"
+  total: 7
+  unit: 사건
+  date: 2026-12-25 02:19:00 +0900
+- slug: murphy
+  series: learning-games
+  title: "머피의 법칙"
+  description: "불타는 GPU를 구하라, LLM 서빙 장애 25개"
+  total: 25
+  unit: 문제
   date: 2026-12-25 02:19:00 +0900
