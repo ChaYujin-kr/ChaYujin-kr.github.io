@@ -46,7 +46,7 @@ social:
 
 # Site Verification Settings
 webmaster_verifications:
-  google: # fill in your Google verification code
+  google: 5W8VJsKdP0QNhCex88tu4ad88sbtXRhfppRq1Bzd3lc # Google Search Console 소유권 확인
   bing: # fill in your Bing verification code
   alexa: # fill in your Alexa verification code
   yandex: # fill in your Yandex verification code
