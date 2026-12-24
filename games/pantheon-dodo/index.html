@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>판테온의 도도 · 스토리 게임</title>
-<meta name="description" content="자정의 판테온, 패션쇼 한가운데서 디자이너가 쓰러지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
+<meta name="description" content="로마의 옛 극장 판테온, 천장의 보석이 사라지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
 <link rel="canonical" href="https://chayujin-kr.github.io/games/pantheon-dodo/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="판테온의 도도">
-<meta property="og:description" content="자정의 판테온, 패션쇼 한가운데서 디자이너가 쓰러지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
+<meta property="og:description" content="로마의 옛 극장 판테온, 천장의 보석이 사라지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
 <meta property="og:url" content="https://chayujin-kr.github.io/games/pantheon-dodo/">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +25,7 @@
 body{background:var(--bg);color:var(--ink);font:14.5px/1.7 var(--f-ui);
   background-image:radial-gradient(ellipse 34% 60% at 38% -10%,rgba(191,211,230,.16),transparent 70%)}
 button,select{font:inherit;color:inherit}
-.app{max-width:1240px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;
+.app{max-width:1500px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px}
 
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;border-bottom:1px solid var(--line);padding-bottom:12px}
@@ -47,41 +47,60 @@ button,select{font:inherit;color:inherit}
 .outfit{font-size:12px;color:var(--muted)}
 .outfit b{color:var(--gold);font-weight:500}
 
-.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;min-height:0}
-.left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;min-height:0}
-.right{display:flex;flex-direction:column;gap:12px;min-height:0}
-.story{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:11px;padding:4px 6px 16px 2px}
-@media (min-width:961px){html,body{height:100%}body{display:flex;flex-direction:column}.app{flex:1 1 0;min-height:0;width:100%}.right{overflow:auto}}
-@media (max-width:960px){.main{grid-template-columns:minmax(0,1fr)}.story{max-height:56vh}}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;min-height:0}
+/* 그림이 메인이다. 왼쪽은 그림과 장소, 오른쪽 패널은 이야기와 수첩. */
+.scene{min-height:0;min-width:0;container-type:size;display:grid;grid-template-rows:auto auto;align-content:start;justify-items:center;gap:10px}
+.pan,.places{width:min(100cqw,calc((100cqh - 68px)*12/7))}
+.pan{position:relative;aspect-ratio:12/7}
+.places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.places button{min-height:52px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:14px;line-height:1.35}
+.places small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.places button:hover{border-color:var(--gold)}
+.places button[aria-current]{border-color:var(--gold);background:var(--panel2);color:var(--gold)}
+.panel{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:10px;cursor:pointer;color:var(--muted);font-size:13.5px}
+.tabs button[aria-selected=true]{color:var(--gold);border-color:var(--gold);font-weight:700}
+.pane{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.pane[hidden]{display:none}
+.notes{display:block;overflow-y:auto;padding:14px 16px}
+.notes h2{font:700 11.5px var(--f-mono);letter-spacing:.12em;color:var(--muted);margin:0 0 8px;display:flex;justify-content:space-between}
+.notes .evl{margin-bottom:20px}
+.story{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:11px;padding:14px 16px}
+@media (min-width:961px){html,body{height:100%}body{display:flex;flex-direction:column}.app{flex:1 1 0;min-height:0;width:100%;box-sizing:border-box}}
+@media (max-width:960px){body{display:flex;flex-direction:column;min-height:100dvh}.app{flex:1 0 auto;width:100%;box-sizing:border-box;grid-template-columns:minmax(0,1fr)}
+  .main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(330px,1fr);gap:10px}.scene{container-type:inline-size}.pan,.places{width:100%}.pan{aspect-ratio:auto;height:32vh}
+    .logo small{display:none}.panel{height:0;min-height:100%}.dock{max-height:46vh;overflow-y:auto;padding:10px 12px}.opt{padding:8px 12px}.places{gap:6px}.places button{padding:5px 4px;font-size:13px;min-height:46px}.places small{font-size:11px}}
 
-.p{font:15.5px/1.9 var(--f-story);max-width:62ch;animation:rise .4s ease-out}
-.say{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;max-width:64ch;animation:rise .4s ease-out}
+.p{font:15px/1.8 var(--f-story);margin:0;animation:rise .4s ease-out}
+.say{display:grid;grid-template-columns:52px minmax(0,1fr);gap:9px;animation:rise .4s ease-out}
 .say b{font-size:12px;color:var(--gold);text-align:right;padding-top:4px;font-weight:500}
-.say span{font:15.5px/1.85 var(--f-story)}
+.say span{font:15px/1.75 var(--f-story)}
 .say.me b,.say.me span{color:var(--muted)}
-.dodo{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;max-width:62ch;animation:rise .4s ease-out;background:var(--panel);border:1px solid var(--acorn);border-radius:12px;padding:10px 12px}
+.dodo{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;animation:rise .4s ease-out;background:var(--panel);border:1px solid var(--acorn);border-radius:12px;padding:10px 12px}
 .bird{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 62% 38%,#fff 0 5px,#222 5px 8px,transparent 8px),radial-gradient(circle at 50% 60%,#8B8F99 0 60%,#6E727C 61%);position:relative}
 .bird::after{content:"";position:absolute;right:-10px;top:24px;width:22px;height:12px;border-radius:2px 12px 12px 2px;background:#D9B25F}
 .dodo .q{font-size:12.5px;color:var(--muted)}
 .dodo .a{font:28px/1.1 var(--f-disp);color:var(--gold)}
 .dodo .a.no{color:var(--red)}
-.ev{border-left:2px solid var(--gold);padding:4px 10px;font-size:13px;max-width:62ch;animation:rise .4s ease-out}
+.ev{border-left:2px solid var(--gold);padding:4px 10px;font-size:13px;animation:rise .4s ease-out}
 .ev b{display:block;font:700 11px var(--f-mono);color:var(--gold);letter-spacing:.08em}
-.zom{border:1px solid var(--zom);color:var(--zom);border-radius:8px;padding:7px 12px;font-size:13px;max-width:62ch;animation:rise .4s ease-out}
+.evl,.end .next{margin:0;padding:0}
+.end h2,.end p{margin:0}
+.hint{font-size:12.5px;color:var(--sky)}
+.end .next{list-style:none;display:grid;gap:5px;font-size:13.5px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn.alt{background:none;border:1px solid var(--gold);color:var(--gold)}
+.zom{border:1px solid var(--zom);color:var(--zom);border-radius:8px;padding:7px 12px;font-size:13px;animation:rise .4s ease-out}
 .dl{font:700 12px var(--f-mono);display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);animation:rise .4s ease-out}
 .dl .up{color:var(--zom)}.dl .dn{color:var(--red)}
 .tick{display:flex;align-items:center;gap:12px;font:700 12px var(--f-mono);color:var(--sky);letter-spacing:.14em;margin-top:6px}
 .tick::before,.tick::after{content:"";height:1px;flex:1;background:var(--line)}
 
-.dock{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:74px}
-.ask{font-size:13px;color:var(--muted);margin-bottom:8px}
-.fold{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0;margin-bottom:8px;text-align:left;cursor:pointer;font-size:13px;color:var(--muted)}
-.fold b{flex:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:500;color:var(--gold)}
-.fold:hover b{border-color:var(--gold)}
-.dock.shut{min-height:0}
-.dock.shut .fold{margin-bottom:0}
-.dock.shut .fold~*{display:none}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.dock{border-top:1px solid var(--line);padding:12px 14px}
+.dock:empty{display:none}
+.ask{font-size:13px;color:var(--muted);margin:0 0 8px}
+.opts{display:grid;gap:7px}
 .opt{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;text-align:left;cursor:pointer;display:grid;gap:2px;transition:border-color .15s}
 .opt:hover{border-color:var(--gold)}
 .opt small{font-size:11.5px;color:var(--muted)}
@@ -90,27 +109,28 @@ button,select{font:inherit;color:inherit}
 .opt[disabled]{opacity:.38;cursor:default}
 .grp{font:700 11px var(--f-mono);color:var(--muted);letter-spacing:.1em;grid-column:1/-1;margin-top:4px}
 .form{display:grid;gap:8px}
-.form label{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.form label{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;align-items:center;font-size:13px;color:var(--muted)}
 .form select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
 @media (max-width:520px){.form label{grid-template-columns:1fr}}
 .btn{background:var(--gold);color:#1A1406;border:0;border-radius:999px;padding:10px 22px;font-weight:700;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
-/* 조사 그림: 달빛 스케치 위에서 단서를 찾는다. 그림이 창을 덮고, 고르면 닫히며 이야기로 돌아간다. */
-.main{position:relative}
-.scene{position:absolute;inset:0;z-index:5;background:var(--bg);container-type:size;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-content:center;gap:8px}
-.scene[hidden]{display:none}
-.pan{position:relative;align-self:end;width:min(100cqw,calc((100cqh - 52px)*12/7));aspect-ratio:12/7}
 .view{position:absolute;inset:0;overflow:hidden;border-radius:12px;border:1px solid var(--line)}
 .pic{position:relative;width:100%;height:100%}
 .pic img,.pic svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pic img+img{animation:boil 1.1s steps(1) infinite}
 @keyframes boil{0%{opacity:0}50%{opacity:1}}
 .found{position:absolute;right:12px;top:12px;font:700 13px var(--f-mono);color:var(--gold);background:rgba(12,14,20,.72);border:1px solid var(--line);border-radius:999px;padding:4px 14px;pointer-events:none}
-.cap{width:min(100cqw,calc((100cqh - 52px)*12/7));display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px;color:var(--muted);min-height:36px}
+.cap{position:absolute;left:12px;top:12px;max-width:calc(100% - 150px);box-sizing:border-box;font-size:13.5px;color:var(--muted);background:rgba(12,14,20,.78);border:1px solid var(--line);border-radius:999px;padding:5px 14px;pointer-events:none}
+.cap:empty{display:none}
 .cap b{color:var(--ink);font-weight:700}
-.back{flex:none;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:12.5px;color:var(--gold);cursor:pointer}
-.back:hover{border-color:var(--gold)}
+.pic [data-place]{display:none}
+.pic[data-at=rot] [data-place=rot],.pic[data-at=back] [data-place=back],.pic[data-at=vip] [data-place=vip],.pic[data-at=room] [data-place=room]{display:inline}
+/* 이야기가 나오는 동안에는 고를 수 없다 */
+.pic:not(.ready) .spot{pointer-events:none}
+.spot.who .ob{transform-origin:50% 100%}
+.pic[data-at=back] .bird-spot{transform:translateX(118px)}
+.spot.who.off .ob,.pic.cov .ob{opacity:1!important}
 .spot{cursor:pointer;outline:none}
 .spot .hit{fill:transparent}
 .spot .ob{transform-box:fill-box;transform-origin:50% 90%;transition:filter .2s,opacity .2s;opacity:1}
@@ -123,8 +143,7 @@ button,select{font:inherit;color:inherit}
 /* 손가락으로 할 때는 가까이 대 볼 수 없어서 단서가 번갈아 살짝 흔들린다 */
 @media (hover:none){.spot:not(.off) .ob{animation:peek 6s ease-in-out infinite;animation-delay:calc(var(--i)*.9s)}}
 @keyframes peek{0%,12%,100%{transform:rotate(0)}3%,9%{transform:rotate(-3.5deg)}6%{transform:rotate(3.5deg)}}
-@media (max-width:960px){.scene{position:fixed;z-index:60;grid-template-rows:auto auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
-  .pan{width:100%;height:min(66cqh,calc(100cqw*1.35));aspect-ratio:auto}.view{overflow-x:auto;overflow-y:hidden}.pic{width:auto;height:100%;aspect-ratio:12/7}.cap{width:100%;align-self:start}}
+@media (max-width:960px){.view{overflow-x:auto;overflow-y:hidden}.pic{width:auto;height:100%;aspect-ratio:12/7}}
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .card h2{font:700 11.5px var(--f-mono);letter-spacing:.12em;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
@@ -133,23 +152,23 @@ button,select{font:inherit;color:inherit}
 .su i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:15px var(--f-disp);font-style:normal;color:#14161C}
 .su b{display:block;font-size:13px}
 .su small{color:var(--muted)}
-.su .lie{color:var(--red);font-weight:700}
+.su .said{margin-top:3px;padding-left:8px;border-left:2px solid var(--line)}
+.evl li.gh{border:0;padding:0;margin-top:4px;font:700 11.5px var(--f-ui);color:var(--gold)}
 .evl{list-style:none;display:grid;gap:7px}
 .evl li{font-size:12.5px;border-left:2px solid var(--line);padding-left:8px;color:var(--muted)}
 .evl li.got{border-color:var(--gold);color:var(--ink)}
 .evl li b{display:block;font-size:13px}
 
-.cover{max-width:620px;display:grid;gap:12px;align-self:center;margin-top:1vh}
-.cover h1{font:48px/1.1 var(--f-disp)}
+.cover{display:grid;gap:12px;}
+.cover h1{margin:0;font:38px/1.15 var(--f-disp)}
 .cover h1 span{color:var(--gold)}
 .cover .rules{font-size:13px;color:var(--muted)}
-.end{max-width:620px;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:22px;display:grid;gap:10px;animation:rise .5s ease-out}
+.end{background:var(--panel2);border:1px solid var(--gold);border-radius:14px;padding:16px;display:grid;gap:10px;animation:rise .5s ease-out}
 .end .lab{font:700 11.5px var(--f-mono);color:var(--gold);letter-spacing:.12em}
-.end h2{font:32px/1.15 var(--f-disp)}
+.end h2{font:26px/1.2 var(--f-disp)}
 .end .truth{border-left:2px solid var(--gold);padding-left:12px;font:14.5px/1.85 var(--f-story)}
-.end .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-@media (max-width:520px){.end .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.end .stats div{background:var(--panel2);border-radius:8px;padding:6px 8px;display:grid;font-size:11.5px;color:var(--muted)}
+.end .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.end .stats div{background:var(--panel);border-radius:8px;padding:6px 8px;display:grid;font-size:11.5px;color:var(--muted)}
 .end .stats b{font:700 15px var(--f-mono);color:var(--ink)}
 
 @keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -162,7 +181,7 @@ button,select{font:inherit;color:inherit}
 <script src="/assets/js/story-save.js" data-game="pantheon-dodo" data-total="8"></script>
 <div class="app">
   <header class="top">
-    <div class="logo">판테온의 도도<small>ROMA · FASHION WEEK · MIDNIGHT</small></div>
+    <div class="logo">판테온의 도도<small>ROME · FASHION WEEK · MIDNIGHT</small></div>
     <div class="clock" id="clock">00:00<small>새벽 첫 빛 03:00</small></div>
     <div class="meter" id="zm"><span>좀비 위험 <b id="zNum">0</b></span><div class="tr"><i id="zBar"></i></div></div>
     <div class="acorns" id="acorns" aria-label="도토리"></div>
@@ -170,36 +189,50 @@ button,select{font:inherit;color:inherit}
   </header>
 
   <div class="main">
-    <section class="left">
-      <div class="story" id="story" aria-live="polite">
-        <div class="cover">
-          <h1>판테온의 <span>도도</span></h1>
-          <p class="p">패션쇼 한가운데서 디자이너가 쓰러지고 귀빈들은 좀비가 됐다. 도도새와 함께 03:00 전에 범인을 찾자.</p>
-          <div><button class="btn" id="startBtn" type="button">런웨이로 들어간다</button></div>
-        </div>
-      </div>
-      <div class="dock" id="dock"><p class="ask">시작하세요.</p></div>
-    </section>
-
-      <section class="scene" id="scene" hidden aria-label="판테온 조사">
-        <div class="pan"><div class="view"><div class="pic">
-          <img src="/assets/img/games/pantheon-scene-1.webp" alt="달빛 한 줄기만 드는 판테온. 색색의 옷을 입은 좀비 떼 사이에 도도새가 서 있다." width="1800" height="1050"><img src="/assets/img/games/pantheon-scene-2.webp" alt="" width="1800" height="1050">
+    <section class="scene" id="scene" aria-label="판테온">
+      <div class="pan"><div class="view"><div class="pic">
+          <img id="pic1" src="/assets/img/games/pantheon-scene-1.webp" alt="달빛 한 줄기만 드는 극장. 색색의 옷을 입은 좀비 떼 사이에 도도새가 서 있다." width="1800" height="1050"><img id="pic2" src="/assets/img/games/pantheon-scene-2.webp" alt="" width="1800" height="1050">
           <svg viewBox="0 0 1200 700"><defs><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter><filter id="rough2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".024" numOctaves="2" seed="21"/><feDisplacementMap in="SourceGraphic" scale="17"/></filter></defs>
-            <g class="spot" data-k="l:back" style="--i:0" role="button" tabindex="0"><path class="hit" d="M50 280H260V470H50Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M52 442Q150 452 250 442" stroke-opacity=".25"/><path d="M80 328H232M90 328V440M222 328V440M76 442H106M206 442H238"/><circle cx="80" cy="328" r="3" fill="#eaf0f6"/><circle cx="232" cy="328" r="3" fill="#eaf0f6"/><path d="M108 328q5-6 6 1q-1 5-6 7l-13 8M108 336l13 8" stroke-width="2"/><path d="M99 344L117 344L124 360L119 364L122 414H94L97 364L92 360Z" fill="#c0587f"/><path d="M108 346V412M101 344l7 9 7-9" stroke="#f0c1d2" stroke-width="2.4"/><path d="M140 328q5-6 6 1q-1 5-6 7l-13 8M140 336l13 8" stroke-width="2"/><path d="M133 344H147L149 370L160 424Q140 430 121 424L131 370Z" fill="#3f9fae"/><path d="M131 371H149M136 378L130 420M144 378L150 420" stroke="#bfe6ea" stroke-width="2.4"/><path d="M173 328q5-6 6 1q-1 5-6 7l-13 8M173 336l13 8" stroke-width="2"/><path d="M163 344H183L191 366L185 370V404H161V370L155 366Z" fill="#d0a540"/><path d="M173 346V402M161 384H185" stroke="#8a5b28" stroke-width="2.4"/><path d="M204 328q5-6 6 1q-1 5-6 7l-13 8M204 336l13 8" stroke-width="2"/><path d="M194 344H214L219 356L213 359V388H195V359L189 356Z" fill="#7f6cc4"/><path d="M196 366H212M196 376H212" stroke="#d6cdf4" stroke-width="2.4"/><path d="M112 440q0-12 10-10l14 7q8 3 2 5h-24ZM144 440q0-12 10-10l14 7q8 3 2 5h-24Z" fill="#7b3140" stroke-width="2"/></g></g></g>
-            <g class="spot" data-k="l:room" style="--i:1" role="button" tabindex="0"><path class="hit" d="M1010 270H1170V470H1010Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M1050 440L1128 440L1150 468H1022Z" fill="#ffd27a" fill-opacity=".16" stroke="none"/><path d="M1038 440V310Q1087 266 1136 310V440Z" fill="#4a5468"/><path d="M1048 440V314Q1087 280 1126 314V440Z" fill="#d79f4e"/><path d="M1096 344H1124V436H1096Z" fill="#7a4f2c"/><path d="M1096 374H1124M1096 405H1124"/><path d="M1101 372V352M1118 372V354M1101 403V383M1112 403V385" stroke="#c2453f" stroke-width="5"/><path d="M1108 372V349M1119 403V382M1103 434V414" stroke="#3f9fae" stroke-width="5"/><path d="M1113 372V356M1106 403V381M1112 434V412M1119 434V417" stroke="#efe0b8" stroke-width="4"/><path d="M1048 314L1090 330V454L1048 440Z" fill="#33405a"/><path d="M1055 330L1083 341V376L1055 367ZM1055 380L1083 389V438L1055 428Z" stroke-width="1.8" stroke-opacity=".6"/><circle cx="1083" cy="383" r="3.5" fill="#ffd566" stroke="none"/></g></g></g>
-            <g class="spot" data-k="l:oculus" style="--i:2" role="button" tabindex="0"><path class="hit" d="M490 520H664V612H490Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><ellipse cx="665" cy="570" rx="9" ry="6" fill="#0b0d12" transform="rotate(-30 665 570)"/><ellipse cx="641" cy="582" rx="9" ry="6" fill="#0b0d12" transform="rotate(7 641 582)"/><ellipse cx="598" cy="587" rx="9" ry="6" fill="#0b0d12" transform="rotate(-16 598 587)"/><ellipse cx="556" cy="582" rx="9" ry="6" fill="#0b0d12" transform="rotate(21 556 582)"/><ellipse cx="535" cy="569" rx="9" ry="6" fill="#0b0d12" transform="rotate(-2 535 569)"/><ellipse cx="544" cy="555" rx="9" ry="6" fill="#0b0d12" transform="rotate(-25 544 555)"/><ellipse cx="579" cy="546" rx="9" ry="6" fill="#0b0d12" transform="rotate(12 579 546)"/><ellipse cx="624" cy="546" rx="9" ry="6" fill="#0b0d12" transform="rotate(-11 624 546)"/><ellipse cx="658" cy="556" rx="9" ry="6" fill="#0b0d12" transform="rotate(26 658 556)"/><path d="M560 560q38-14 78 2" stroke-opacity=".3"/></g></g></g>
-            <g class="spot" data-k="l:center" style="--i:3" role="button" tabindex="0"><path class="hit" d="M640 566H866V660H640Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><ellipse cx="748" cy="640" rx="92" ry="12" fill="#05070c" fill-opacity=".45" stroke="none"/><path d="M768 602Q800 598 832 616L846 630Q850 640 838 640L766 638Z" fill="#3b4258"/><path d="M790 618Q816 620 836 636" stroke-width="1.8" stroke-opacity=".6"/><path d="M836 640l6-24q10-6 12 2l0 22Z" fill="#8a4b34"/><path d="M700 612Q716 592 746 594Q774 596 782 612L780 640H706Q692 628 700 612Z" fill="#23283a"/><path d="M716 600q-6 14 2 24q18 14 42 12" stroke-width="13" stroke="#eaf0f6"/><path d="M716 600q-6 14 2 24q18 14 42 12" stroke-width="8.5" stroke="#323a52" stroke-opacity="1"/><path d="M760 632q12-4 18 2q-4 8-18 6Z" fill="#e3b08f" stroke-width="2"/><path d="M694 604q10-6 16 2l-2 22q-10 4-16-4Z" fill="#c2453f" stroke-width="2"/><path d="M700 624q-10 10-6 18l14-2Z" fill="#c2453f" stroke-width="2"/><path d="M698 610C698 632 664 636 660 614C658 594 692 586 698 610Z" fill="#e3b08f"/><path d="M702 602C700 580 666 576 656 596C650 606 654 618 658 622C662 610 666 602 676 602Q690 604 702 602Z" fill="#d4d4d8"/><path d="M668 590q12-6 24 4" stroke-width="1.5" stroke="#8d9099"/><path d="M668 614q4 4 8 0M683 613q4 4 8 0" stroke="#4a2f28" stroke-width="2.2"/><path d="M679 616l-2 6h4" stroke="#a56f55" stroke-width="1.6"/><path d="M675 627q5-2 9 0" stroke="#8a4b3c" stroke-width="2"/><g fill="#ffd566" stroke="none"><circle cx="722" cy="597" r="3.6"/><circle cx="732" cy="592" r="2.6"/><circle cx="742" cy="598" r="3"/><circle cx="728" cy="604" r="2.2"/><circle cx="738" cy="584" r="2"/><circle cx="750" cy="590" r="2.4"/><path d="M724 578l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM754 576l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.500Z"/></g></g></g></g>
-            <g class="spot" data-k="l:mac" style="--i:4" role="button" tabindex="0"><path class="hit" d="M838 480H1000V640H838Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M862 547H976V559H862ZM876 559V624M962 559V624M876 594H962" /><path d="M863 548H975V558H863Z" fill="#7a5a3c"/><path d="M892 496Q892 492 896 492H944Q948 492 948 496V538H892Z" fill="#2b3040"/><path d="M897 497H943V534H897Z" fill="#7fb4e6" stroke="none"/><path d="M880 540H960L968 548H872Z" fill="#c3cad4"/><path d="M888 543.500H952" stroke="#5b6474" stroke-width="2" stroke-dasharray="4 3"/><path d="M912 516v-5q8-9 16 0v5M909 516H931V529H909Z" fill="#f4f7fa" stroke="#2b3040" stroke-width="2"/><path d="M870 494L862 486M866 512H856M970 494L978 486M974 512H984" stroke="#7fb4e6" stroke-opacity=".7"/></g></g></g>
-            <g class="spot" data-k="l:trash" style="--i:5" role="button" tabindex="0"><path class="hit" d="M1004 456H1194V696H1004Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><ellipse cx="1086" cy="668" rx="66" ry="10" fill="#05070c" fill-opacity=".45" stroke="none"/><path d="M1040 562Q1085 552 1130 562Z" fill="#0d1016"/><g transform="translate(1084 520) rotate(-9)"><path d="M-56-38H56V46H-56Z" fill="#f3e6cd" stroke="#fff"/><path d="M-56-38L-48-46H64L56-38M56-38L64-46V38L56 46" fill="#cdb48c"/><path d="M-50-32H50V-13H-50Z" fill="#cf3f36" stroke="none"/><text x="0" y="-16.5" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="17" letter-spacing="2.5" fill="#fff" stroke="none">PIZZA</text><circle cx="0" cy="17" r="24" fill="#c98438" stroke="#8a5423"/><circle cx="0" cy="17" r="19" fill="#f6cf5c" stroke="none"/><path d="M0 17V-2M0 17L17 26M0 17L-17 26" stroke="#c98438" stroke-width="1.8"/><g fill="#e8808a" stroke="none"><circle cx="-9" cy="10" r="3.6"/><circle cx="9" cy="9" r="3.6"/><circle cx="1" cy="29" r="3.6"/></g><path d="M-3 7l5-2 1 5ZM10 19l5 1-3 4ZM-14 19l5-1 0 5Z" fill="#fff08a" stroke="#b98a20" stroke-width="1"/></g><path d="M1036 566L1046 662Q1085 672 1124 662L1134 566Q1085 580 1036 566Z" fill="#39424f"/><path d="M1030 562Q1085 580 1140 562L1138 572Q1085 588 1032 572Z" fill="#525d6d"/><path d="M1060 586L1066 660M1085 588V664M1110 586L1104 660" stroke-opacity=".45"/><path d="M1034 588q-10 2-6 14l9 4M1136 588q10 2 6 14l-9 4" /><path d="M1140 640l42 8q4 10-8 12Z" fill="#f6cf5c" stroke="#c98438"/><path d="M1182 647q8 4-6 14" stroke="#c98438" stroke-width="6"/><circle cx="1166" cy="649" r="3" fill="#e8808a" stroke="none"/></g></g></g>
+           <g data-place="rot">
+            <g class="spot" data-k="l:oculus" style="--i:4" role="button" tabindex="0"><path class="hit" d="M490 520H640V612H490Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><ellipse cx="665" cy="570" rx="9" ry="6" fill="#0b0d12" transform="rotate(-30 665 570)"/><ellipse cx="641" cy="582" rx="9" ry="6" fill="#0b0d12" transform="rotate(7 641 582)"/><ellipse cx="598" cy="587" rx="9" ry="6" fill="#0b0d12" transform="rotate(-16 598 587)"/><ellipse cx="556" cy="582" rx="9" ry="6" fill="#0b0d12" transform="rotate(21 556 582)"/><ellipse cx="535" cy="569" rx="9" ry="6" fill="#0b0d12" transform="rotate(-2 535 569)"/><ellipse cx="544" cy="555" rx="9" ry="6" fill="#0b0d12" transform="rotate(-25 544 555)"/><ellipse cx="579" cy="546" rx="9" ry="6" fill="#0b0d12" transform="rotate(12 579 546)"/><ellipse cx="624" cy="546" rx="9" ry="6" fill="#0b0d12" transform="rotate(-11 624 546)"/><ellipse cx="658" cy="556" rx="9" ry="6" fill="#0b0d12" transform="rotate(26 658 556)"/><path d="M560 560q38-14 78 2" stroke-opacity=".3"/></g></g></g>
+            <g class="spot" data-k="l:center" style="--i:0" role="button" tabindex="0"><path class="hit" d="M632 544H866V660H632Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><ellipse cx="748" cy="640" rx="92" ry="12" fill="#05070c" fill-opacity=".45" stroke="none"/><path d="M768 602Q800 598 832 616L846 630Q850 640 838 640L766 638Z" fill="#3b4258"/><path d="M790 618Q816 620 836 636" stroke-width="1.8" stroke-opacity=".6"/><path d="M836 640l6-24q10-6 12 2l0 22Z" fill="#8a4b34"/><path d="M700 612Q716 592 746 594Q774 596 782 612L780 640H706Q692 628 700 612Z" fill="#23283a"/><path d="M716 600q-6 14 2 24q18 14 42 12" stroke-width="13" stroke="#eaf0f6"/><path d="M716 600q-6 14 2 24q18 14 42 12" stroke-width="8.5" stroke="#323a52" stroke-opacity="1"/><path d="M760 632q12-4 18 2q-4 8-18 6Z" fill="#e3b08f" stroke-width="2"/><path d="M694 604q10-6 16 2l-2 22q-10 4-16-4Z" fill="#3fa39a" stroke-width="2"/><path d="M700 624q-10 10-6 18l14-2Z" fill="#3fa39a" stroke-width="2"/><path d="M698 610C698 632 664 636 660 614C658 594 692 586 698 610Z" fill="#e3b08f"/><path d="M702 602C700 580 666 576 656 596C650 606 654 618 658 622C662 610 666 602 676 602Q690 604 702 602Z" fill="#d4d4d8"/><path d="M668 590q12-6 24 4" stroke-width="1.5" stroke="#8d9099"/><path d="M665 608l8 8M673 608l-8 8M683 607l8 8M691 607l-8 8" stroke="#3a2420" stroke-width="2.6"/><path d="M679 616l-2 6h4" stroke="#a56f55" stroke-width="1.6"/><path d="M673 625q2.500-3 5 0t5 0t5 0" stroke="#8a4b3c" stroke-width="2"/><circle cx="665" cy="621" r="3" fill="#e88f86" fill-opacity=".6" stroke="none"/><circle cx="691" cy="620" r="3" fill="#e88f86" fill-opacity=".6" stroke="none"/><ellipse cx="676" cy="566" rx="33" ry="9" stroke="#ffd566" stroke-width="1.6" stroke-opacity=".6" stroke-dasharray="5 6"/><path d="M645 555l2.7 6.1 6.7 0.7-5.0 4.5 1.4 6.7-5.8-3.4-5.8 3.4 1.4-6.7-5.0-4.5 6.7-0.7Z" fill="#ffd566" stroke="#fff6da" stroke-width="1.2"/><path d="M678 564l3.0 6.8 7.4 0.8-5.6 5.0 1.6 7.4-6.4-3.8-6.4 3.8 1.6-7.4-5.6-5.0 7.4-0.8Z" fill="#ffd566" stroke="#fff6da" stroke-width="1.2"/><path d="M707 553.5l2.5 5.8 6.3 0.7-4.8 4.2 1.4 6.3-5.4-3.2-5.4 3.2 1.4-6.3-4.8-4.2 6.3-0.7Z" fill="#ffd566" stroke="#fff6da" stroke-width="1.2"/><path d="M674 546.5l1.9 4.4 4.8 0.5-3.6 3.2 1.0 4.8-4.2-2.5-4.2 2.5 1.0-4.8-3.6-3.2 4.8-0.5Z" fill="#bfe3ff" stroke="#fff6da" stroke-width="1.2"/><path d="M722 572q4-10 12-5t-2 10" stroke="#bfe3ff" stroke-width="2"/><g fill="#ffd566" stroke="none"><circle cx="722" cy="597" r="3.6"/><circle cx="732" cy="592" r="2.6"/><circle cx="742" cy="598" r="3"/><circle cx="728" cy="604" r="2.2"/><circle cx="738" cy="584" r="2"/><circle cx="750" cy="590" r="2.4"/><path d="M724 578l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM754 576l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.500Z"/></g></g></g></g>
+            <g class="spot" data-k="l:trash" style="--i:1" role="button" tabindex="0"><path class="hit" d="M1004 456H1194V696H1004Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><ellipse cx="1086" cy="668" rx="66" ry="10" fill="#05070c" fill-opacity=".45" stroke="none"/><path d="M1040 562Q1085 552 1130 562Z" fill="#0d1016"/><g transform="translate(1084 520) rotate(-9)"><path d="M-56-38H56V46H-56Z" fill="#f3e6cd" stroke="#fff"/><path d="M-56-38L-48-46H64L56-38M56-38L64-46V38L56 46" fill="#cdb48c"/><path d="M-50-32H50V-13H-50Z" fill="#cf3f36" stroke="none"/><text x="0" y="-16.5" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="17" letter-spacing="2.5" fill="#fff" stroke="none">PIZZA</text><circle cx="0" cy="17" r="24" fill="#c98438" stroke="#8a5423"/><circle cx="0" cy="17" r="19" fill="#f6cf5c" stroke="none"/><path d="M0 17V-2M0 17L17 26M0 17L-17 26" stroke="#c98438" stroke-width="1.8"/><g fill="#e8808a" stroke="none"><circle cx="-9" cy="10" r="3.6"/><circle cx="9" cy="9" r="3.6"/><circle cx="1" cy="29" r="3.6"/></g><path d="M-3 7l5-2 1 5ZM10 19l5 1-3 4ZM-14 19l5-1 0 5Z" fill="#fff08a" stroke="#b98a20" stroke-width="1"/></g><path d="M1036 566L1046 662Q1085 672 1124 662L1134 566Q1085 580 1036 566Z" fill="#39424f"/><path d="M1030 562Q1085 580 1140 562L1138 572Q1085 588 1032 572Z" fill="#525d6d"/><path d="M1060 586L1066 660M1085 588V664M1110 586L1104 660" stroke-opacity=".45"/><path d="M1034 588q-10 2-6 14l9 4M1136 588q10 2 6 14l-9 4" /><path d="M1140 640l42 8q4 10-8 12Z" fill="#f6cf5c" stroke="#c98438"/><path d="M1182 647q8 4-6 14" stroke="#c98438" stroke-width="6"/><circle cx="1166" cy="649" r="3" fill="#e8808a" stroke="none"/></g></g></g>
+           </g>
+           <g data-place="back">
+            <g class="spot who" data-k="t:aria" style="--i:2" role="button" tabindex="0"><path class="hit" d="M0 158H310V700H0Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M34 640L10 706M68 640L96 706" stroke="#d0a540" stroke-opacity="1" stroke-width="7"/><path d="M52 160C84 160 100 276 100 412C100 548 84 664 52 664C20 664 4 548 4 412C4 276 20 160 52 160Z" fill="#d0a540"/><path d="M52 176C76 176 89 284 89 412C89 540 76 648 52 648C28 648 15 540 15 412C15 284 28 176 52 176Z" fill="#8fafc8" stroke-width="1.8"/><clipPath id="mir"><path d="M52 178C75 178 87 286 87 412C87 538 75 646 52 646C29 646 17 538 17 412C17 286 29 178 52 178Z"/></clipPath><g clip-path="url(#mir)"><use href="#ariaFig" transform="translate(134 62) scale(-.4 .86)" opacity=".62"/><path d="M20 340L70 210M22 380L82 236M30 610L78 500" stroke="#fff" stroke-opacity=".5" stroke-width="3"/></g><path d="M41 158q11-22 22 0" fill="#ffd566"/><g id="ariaFig" transform="translate(-384 -62) scale(.95)"><path d="M576 524Q548 568 542 604Q540 640 552 676" stroke-width="22"/><path d="M576 524Q548 568 542 604Q540 640 552 676" stroke="#f0c6a6" stroke-opacity="1" stroke-width="17"/><path d="M544 672Q540 690 546 702Q552 712 560 704Q566 690 562 672Z" fill="#f0c6a6"/><path d="M553 688L553 704" stroke="#d79c7e" stroke-opacity="1" stroke-width="1.6"/><path d="M640 300C634 268 662 248 688 260C716 268 722 300 704 320C688 340 652 336 640 300Z" fill="#ecd6a2"/><path d="M650 304C650 280 672 266 690 276C706 286 704 308 688 314C674 318 664 306 672 296M646 290Q660 262 690 264M700 318Q714 302 708 284" stroke="#b99658" stroke-opacity="1" stroke-width="2"/><path d="M594 424Q600 450 588 472Q572 484 566 500L664 540Q684 500 660 482Q638 474 634 456L638 396Z" fill="#f0c6a6"/><path d="M598 432Q612 428 626 412Q620 440 600 452Q600 442 598 432Z" fill="#d79c7e" fill-opacity=".45" stroke="none"/><path d="M586 466Q610 478 638 464L646 482Q664 500 664 540Q656 580 660 606Q688 640 690 684Q690 740 684 812H566Q572 740 566 680Q564 640 578 604Q576 580 562 560Q551 540 558 516Q566 494 584 478Z" fill="#6f5cb8"/><path d="M586 466Q610 478 638 464L642 474Q612 488 585 477Z" fill="#ffd566" stroke-width="1.8"/><path d="M578 603Q616 616 660 604L664 614Q618 628 575 613Z" fill="#ffd566" stroke-width="1.8"/><path d="M596 640Q590 720 592 806M632 636Q640 720 634 806M664 650Q670 720 662 806" stroke-opacity=".4" stroke-width="1.8"/><g fill="#fff3cf" stroke="none"><circle cx="590" cy="520" r="2"/><circle cx="606" cy="548" r="1.8"/><circle cx="582" cy="546" r="1.6"/><circle cx="600" cy="580" r="1.9"/><circle cx="606" cy="664" r="2"/><circle cx="582" cy="690" r="1.7"/><circle cx="616" cy="720" r="1.9"/><circle cx="650" cy="700" r="1.8"/><circle cx="604" cy="750" r="1.8"/><circle cx="652" cy="760" r="2"/></g><path d="M580 304C567 316 560 332 559 346C558.5 353 561 357 559.5 362C556 371 548 380 543.5 386C542 390 546 392 552.5 392.500C554 395 551.5 397 550 399.500C549.5 402.5 552 404 555 405C552 407 551.5 410.5 553.5 413C556 416 559.5 417 559 421C557.5 427 558 433 564 436C574 440 590 432 602 424C614 416 624 406 630 392L650 350L620 296Z" fill="#f0c6a6"/><path d="M560 400Q554 396.5 550.5 399.500Q552 403 555 404.800Q552.5 408 554 411.800Q560 413 566 405.500Q563 401.5 560 400Z" fill="#cf4a62" stroke="none"/><path d="M555 404.800Q560 406.5 566 405" stroke="#7d2238" stroke-opacity="1" stroke-width="1.4"/><path d="M550.5 388q3-3.5 6 0" stroke="#d79c7e" stroke-opacity="1" stroke-width="1.7"/><ellipse cx="588" cy="394" rx="12" ry="6.5" fill="#ec8f8a" fill-opacity=".38" stroke="none"/><path d="M567 366Q576 376 594 367Q580 362 567 366Z" fill="#fff" stroke="none"/><path d="M569 366Q570 373.5 576 372.800Q581 371.5 581 365Z" fill="#4c8a86" stroke="none"/><path d="M572 366Q573 370.5 576 370Q578 369 578 366Z" fill="#1d1a24" stroke="none"/><path d="M565.5 366Q568 351.5 582 353Q592 356 596 366.500Q580 361 565.5 366Z" fill="#c79bb8" stroke="none"/><path d="M568 357Q578 350 592 358" stroke="#8d6484" stroke-opacity="1" stroke-width="1.3"/><path d="M565 367Q578 360.5 596 367L603 362.5" stroke="#231a26" stroke-opacity="1" stroke-width="2.8"/><path d="M565.5 367Q559 370 552 366.500M567 367.500Q561 373 553 371.500M570 367.500Q565 376 556.5 376.500M574 367Q570.5 378 562 381" stroke="#231a26" stroke-opacity="1" stroke-width="1.7"/><path d="M563 347Q572 339 590 344" stroke="#b99658" stroke-opacity="1" stroke-width="2.6"/><circle cx="592" cy="381" r="2" fill="#4a2a24" stroke="none"/><path d="M618 372C614 360 630 356 633 368C634 380 626 390 621 386Z" fill="#f0c6a6" stroke-width="2"/><path d="M624 390V408" stroke="#ffd566" stroke-opacity="1" stroke-width="2"/><path d="M624 406l5 9-5 9-5-9Z" fill="#ffd566" stroke-width="1.4"/><path d="M596 300C612 276 650 276 666 304C680 330 668 372 642 404C642 388 638 372 632 362C626 354 616 358 616 370C608 352 602 336 596 300Z" fill="#ecd6a2"/><path d="M622 290C644 300 654 330 640 372M640 288C660 306 664 336 648 378M610 304C628 316 634 334 632 352" stroke="#b99658" stroke-opacity="1" stroke-width="1.9"/><path d="M634 284C606 272 574 286 563 312C560 319 559 326 560 333C574 327 588 336 596 352C606 372 609 396 600 421C617 411 625 392 622 370C619 346 624 320 644 298Z" fill="#ecd6a2"/><path d="M628 286C600 286 576 300 565 324M634 291C608 296 588 308 577 326M638 297C618 306 602 320 594 340M641 303C624 316 612 336 610 364M644 309C630 322 620 342 619 362" stroke="#b99658" stroke-opacity="1" stroke-width="1.8"/><path d="M572 327Q566 336 565 346" stroke="#ecd6a2" stroke-opacity="1" stroke-width="3"/><path d="M642 402q8 10 4 24M636 404q2 10-2 18" stroke="#ecd6a2" stroke-opacity="1" stroke-width="2.2"/><path d="M653 502Q698 556 716 596Q690 620 652 630" stroke-width="24"/><path d="M653 502Q698 556 716 596Q690 620 652 630" stroke="#f0c6a6" stroke-opacity="1" stroke-width="19"/><path d="M662 620Q640 616 626 628Q618 636 628 640Q646 648 664 638Z" fill="#f0c6a6"/><path d="M630 633L648 629M636 640L652 636" stroke="#d79c7e" stroke-opacity="1" stroke-width="1.6"/><path d="M649 489L654 504" stroke="#f0c6a6" stroke-opacity="1" stroke-width="18"/></g></g></g></g>
+            <g class="spot" data-k="l:back" style="--i:3" role="button" tabindex="0"><path class="hit" d="M900 330H1190V640H900Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><g transform="translate(816 -60) scale(1.5)"><path d="M52 442Q150 452 250 442" stroke-opacity=".25"/><path d="M80 328H232M90 328V440M222 328V440M76 442H106M206 442H238"/><circle cx="80" cy="328" r="3" fill="#eaf0f6"/><circle cx="232" cy="328" r="3" fill="#eaf0f6"/><path d="M108 328q5-6 6 1q-1 5-6 7l-13 8M108 336l13 8" stroke-width="2"/><path d="M99 344L117 344L124 360L119 364L122 414H94L97 364L92 360Z" fill="#c0587f"/><path d="M108 346V412M101 344l7 9 7-9" stroke="#f0c1d2" stroke-width="2.4"/><path d="M140 328q5-6 6 1q-1 5-6 7l-13 8M140 336l13 8" stroke-width="2"/><path d="M133 344H147L149 370L160 424Q140 430 121 424L131 370Z" fill="#3f9fae"/><path d="M131 371H149M136 378L130 420M144 378L150 420" stroke="#bfe6ea" stroke-width="2.4"/><path d="M173 328q5-6 6 1q-1 5-6 7l-13 8M173 336l13 8" stroke-width="2"/><path d="M163 344H183L191 366L185 370V404H161V370L155 366Z" fill="#d0a540"/><path d="M173 346V402M161 384H185" stroke="#8a5b28" stroke-width="2.4"/><path d="M204 328q5-6 6 1q-1 5-6 7l-13 8M204 336l13 8" stroke-width="2"/><path d="M194 344H214L219 356L213 359V388H195V359L189 356Z" fill="#7f6cc4"/><path d="M196 366H212M196 376H212" stroke="#d6cdf4" stroke-width="2.4"/><path d="M112 440q0-12 10-10l14 7q8 3 2 5h-24ZM144 440q0-12 10-10l14 7q8 3 2 5h-24Z" fill="#7b3140" stroke-width="2"/></g></g></g></g>
+           </g>
+           <g data-place="vip">
+            <g class="spot who" data-k="t:count" style="--i:0" role="button" tabindex="0"><path class="hit" d="M516 240H1018V700H516Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M582 706V396Q584 350 632 348Q660 318 690 318Q720 318 748 348Q796 350 798 396V706Z" fill="#d9ad48"/><path d="M598 706V402Q600 366 640 364Q664 336 690 336Q716 336 740 364Q780 366 782 402V706Z" fill="#2c3560" stroke-width="2"/><path d="M664 506Q612 516 598 548Q606 620 604 706H776Q774 620 782 548Q768 516 716 506Z" fill="#8c2f45"/><path d="M668 506L690 640L712 506Z" fill="#f3eee2" stroke-width="2"/><path d="M664 504L638 552L656 562L688 660L690 640L668 506ZM716 504L742 552L724 562L692 660L690 640L712 506Z" fill="#6a2034" stroke="#d9ad48" stroke-opacity="1" stroke-width="2.4"/><path d="M690 660V704" stroke-width="2"/><circle cx="700" cy="676" r="4" fill="#d9ad48" stroke="none"/><circle cx="700" cy="696" r="4" fill="#d9ad48" stroke="none"/><path d="M704 676Q730 706 752 668" stroke="#d9ad48" stroke-opacity="1" stroke-width="2.4"/><path d="M675 470V508Q690 518 705 508V470Z" fill="#e9bd98"/><path d="M676 486Q690 502 704 482L704 474H676Z" fill="#c58c6c" fill-opacity=".5" stroke="none"/><path d="M668 504Q690 520 712 504L720 520Q712 528 708 546Q698 570 690 572Q682 570 672 546Q668 528 660 520Z" fill="#f3eee2"/><path d="M680 526Q684 546 686 560M700 526Q696 546 694 560" stroke="#a9a79e" stroke-opacity="1" stroke-width="1.6"/><path d="M690 512l8 9-8 10-8-10Z" fill="#3fa38f" stroke="#ffe08a" stroke-width="2.4"/><path d="M641 392Q628 384 631 400Q633 416 645 416ZM739 392Q752 384 749 400Q747 416 735 416Z" fill="#e9bd98" stroke-width="2.2"/><path d="M638 358Q636 398 648 424Q662 456 681 482Q690 491 699 482Q718 456 732 424Q744 398 742 358Z" fill="#e9bd98"/><path d="M640 368V398Q642 408 646 412Q647 390 654 374ZM740 368V398Q738 408 734 412Q733 390 726 374Z" fill="#1c1a22" stroke-width="1.8"/><path d="M642 366Q642 384 644 396M738 366Q738 384 736 396" stroke="#8d9099" stroke-opacity="1" stroke-width="1.8"/><path d="M652 424Q660 432 664 440M728 424Q720 432 716 440" stroke="#c58c6c" stroke-opacity="1" stroke-width="1.8"/><path d="M657 397Q669 390 682 400Q670 407 657 397ZM698 400Q711 390 723 397Q710 407 698 400Z" fill="#fff" stroke="none"/><path d="M666 395Q667 404 673 404Q678 402 677 396ZM703 396Q702 402 707 404Q713 404 714 395Z" fill="#3a5a48" stroke="none"/><path d="M669 396q1 5 4 5q3-1 2-5ZM705 396q-1 4 2 5q3 0 4-5Z" fill="#141218" stroke="none"/><path d="M655 397Q660 383 671 385Q681 388 684 400Q671 393 655 397ZM696 400Q699 388 709 385Q720 383 725 397Q709 393 696 400Z" fill="#c58c6c" stroke="none"/><path d="M655 398Q670 391 684 401M696 401Q710 391 725 398" stroke="#1c1a22" stroke-opacity="1" stroke-width="2.6"/><path d="M660 407q8 4 16 1M704 408q8 3 16-1" stroke="#c58c6c" stroke-opacity="1" stroke-width="1.5"/><path d="M653 380Q666 374 684 387M697 383Q708 364 728 372" stroke="#1c1a22" stroke-opacity="1" stroke-width="4"/><path d="M688 392Q686 414 680 424Q684 431 691 430Q698 430 700 424" stroke="#c58c6c" stroke-opacity="1" stroke-width="2.4"/><path d="M690 441C682 431 670 434 660 442C652 449 638 449 631 439" stroke="#1c1a22" stroke-opacity="1" stroke-width="5"/><path d="M631 439C624 428 632 416 642 420C650 424 645 434 638 430" stroke="#1c1a22" stroke-opacity="1" stroke-width="3"/><path d="M690 441C698 431 710 434 720 442C728 449 742 449 749 439" stroke="#1c1a22" stroke-opacity="1" stroke-width="5"/><path d="M749 439C756 428 748 416 738 420C730 424 735 434 742 430" stroke="#1c1a22" stroke-opacity="1" stroke-width="3"/><path d="M676 455Q692 461 712 448" stroke="#7d3630" stroke-opacity="1" stroke-width="2.6"/><path d="M684 464q6 2 11 0" stroke="#c58c6c" stroke-opacity="1" stroke-width="1.6"/><path d="M644 354L636 258Q690 240 744 258L736 354Z" fill="#2a2433"/><path d="M643 336Q690 352 737 336L736 356Q690 372 644 356Z" fill="#d9ad48" stroke-width="1.8"/><path d="M606 352Q616 366 640 360Q690 344 740 360Q764 366 774 352Q768 376 736 378Q690 362 644 378Q612 376 606 352Z" fill="#2a2433"/><path d="M652 272Q650 300 654 326" stroke-opacity=".35" stroke-width="2"/><path d="M722 338Q728 296 758 280Q752 312 734 340Z" fill="#3fa38f" stroke-width="2"/><path d="M727 338Q734 312 752 288" stroke-opacity=".6" stroke-width="1.5"/><path d="M616 552Q572 610 546 636Q540 600 548 562" stroke-width="39"/><path d="M616 552Q572 610 546 636Q540 600 548 562" stroke="#8c2f45" stroke-opacity="1" stroke-width="34"/><circle cx="617" cy="553" r="19.4" fill="#8c2f45" stroke="none"/><path d="M531 566L565 562L564 548L532 552Z" fill="#f3eee2" stroke-width="2"/><path d="M549 526V486M526 424H572Q576 486 549 488Q522 486 526 424Z" fill="#dfe8f2" fill-opacity=".28"/><path d="M528 446H570Q569 484 549 485Q529 484 528 446Z" fill="#a02740" stroke="none"/><path d="M534 434Q533 456 538 470" stroke-opacity=".8" stroke-width="1.8"/><path d="M533 550Q526 534 532 520Q540 510 556 512Q568 514 568 526Q568 542 562 550Z" fill="#e9bd98"/><path d="M534 524H560M533 533H562M535 542H560" stroke="#c58c6c" stroke-opacity="1" stroke-width="1.8"/><circle cx="545" cy="521" r="4" fill="#d8434e" stroke="#ffe08a" stroke-width="2.2"/><circle cx="549" cy="533" r="4" fill="#5fc7b6" stroke="#ffe08a" stroke-width="2.2"/><path d="M850 616H1000L986 706H864Z" fill="#5a3a24"/><path d="M836 610Q836 594 925 594Q1014 594 1014 610Q1014 626 925 626Q836 626 836 610Z" fill="#8a5b34"/><path d="M852 640Q925 652 998 640" stroke="#d9ad48" stroke-opacity="1" stroke-width="2.4"/><circle cx="925" cy="670" r="6" fill="#d9ad48" stroke-width="1.8"/><path d="M966 604h32v-7h-32ZM969 597h28v-7h-28ZM965 590h32v-7h-32Z" fill="#ffd566" stroke="#8a5b28" stroke-opacity="1" stroke-width="1.8"/><path d="M766 552Q806 596 868 590" stroke-width="39"/><path d="M766 552Q806 596 868 590" stroke="#8c2f45" stroke-opacity="1" stroke-width="34"/><circle cx="765" cy="553" r="19.4" fill="#8c2f45" stroke="none"/><path d="M866 572L880 571L882 606L868 608Z" fill="#f3eee2" stroke-width="2"/><path d="M898 584Q926 578 948 590" stroke-width="15"/><path d="M898 584Q926 578 948 590" stroke="#e9bd98" stroke-opacity="1" stroke-width="10"/><path d="M898 592Q924 590 942 603" stroke-width="15"/><path d="M898 592Q924 590 942 603" stroke="#e9bd98" stroke-opacity="1" stroke-width="10"/><path d="M896 598Q916 600 930 612" stroke-width="15"/><path d="M896 598Q916 600 930 612" stroke="#e9bd98" stroke-opacity="1" stroke-width="10"/><path d="M892 602Q904 608 914 617" stroke-width="15"/><path d="M892 602Q904 608 914 617" stroke="#e9bd98" stroke-opacity="1" stroke-width="10"/><path d="M880 576Q900 570 914 582Q914 600 896 606Q884 606 881 602Z" fill="#e9bd98"/><path d="M882 580Q894 572 906 577" stroke="#e9bd98" stroke-opacity="1" stroke-width="5"/><circle cx="929" cy="583" r="4.6" fill="#d8434e" stroke="#ffe08a" stroke-width="2.2"/><circle cx="925" cy="594" r="4.6" fill="#5fc7b6" stroke="#ffe08a" stroke-width="2.2"/><circle cx="916" cy="603" r="4.6" fill="#7fa6ff" stroke="#ffe08a" stroke-width="2.2"/><circle cx="906" cy="610" r="4" fill="#ffd566" stroke="#ffe08a" stroke-width="2.2"/><g fill="#ffd566" stroke="none"><circle cx="842" cy="582" r="2.4"/><circle cx="850" cy="592" r="2"/><circle cx="856" cy="580" r="2.2"/><circle cx="846" cy="601" r="1.8"/><circle cx="834" cy="592" r="1.8"/><path d="M858 597l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.500Z"/></g></g></g></g>
+           </g>
+           <g data-place="room">
+            <g class="spot" data-k="l:cctv" style="--i:3" role="button" tabindex="0"><path class="hit" d="M596 254H892V512H596Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M722 456H760L766 498H716Z" fill="#2b303b"/><path d="M694 498H788L796 510H686Z" fill="#363c49"/><path d="M600 266Q600 258 608 258H874Q882 258 882 266V452Q882 460 874 460H608Q600 460 600 452Z" fill="#171a21"/><image href="/assets/img/games/pantheon-cctv.webp" x="609" y="267" width="264" height="176" preserveAspectRatio="none"/><path d="M609 267H873V443H609Z" stroke="#000" stroke-opacity=".6" stroke-width="1.5"/><path d="M800 267H846L760 443H714Z" fill="#fff" fill-opacity=".05" stroke="none"/><circle cx="741" cy="452" r="2" fill="#5fd08a" stroke="none"/><path d="M800 506L808 495H852L858 506Z" fill="#2b303b" stroke-width="2"/><path d="M812 498.500H850M809 502H853" stroke-width="1.2" stroke-opacity=".5"/></g></g></g>
+            <g class="spot who" data-k="t:dom" style="--i:1" role="button" tabindex="0"><path class="hit" d="M552 306H706V478H800V700H492V478H552Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><g transform="translate(-74 0)"><path d="M790 540Q836 560 846 510" stroke-width="39"/><path d="M790 540Q836 560 846 510" stroke="#4a6c8a" stroke-opacity="1" stroke-width="34"/><path d="M829 512L863 512L861 498L831 498Z" fill="#35516b" stroke-width="2"/><path d="M832 498Q828 482 842 480L860 482Q868 490 860 498Z" fill="#e2ab86"/><path d="M842 482v12M851 482v12" stroke="#b97f60" stroke-opacity="1" stroke-width="1.5"/><path d="M654 484Q596 494 582 536Q568 620 572 712H828Q832 620 818 536Q804 494 746 484Q700 500 654 484Z" fill="#4a6c8a"/><path d="M640 494Q700 520 760 494" stroke-width="2" stroke-opacity=".7"/><path d="M598 556Q700 582 802 556M700 572V600M606 540Q612 580 606 640M794 540Q788 580 794 640" stroke-width="2" stroke-opacity=".45"/><path d="M668 446V488Q700 506 732 488V446Z" fill="#e2ab86"/><path d="M676 470Q700 480 724 470M680 482Q700 490 720 482" stroke="#b97f60" stroke-opacity="1" stroke-width="1.8"/><path d="M652 484Q700 508 748 484L752 500Q700 526 648 500Z" fill="#35516b"/><path d="M642 398Q626 390 628 410Q632 430 646 428ZM758 398Q774 390 772 410Q768 430 754 428Z" fill="#e2ab86" stroke-width="2.2"/><path d="M642 420Q632 446 650 458Q654 440 652 426ZM758 420Q768 446 750 458Q746 440 748 426Z" fill="#dfe1e6" stroke-width="1.8"/><path d="M642 372Q636 424 660 450Q680 466 700 466Q720 466 740 450Q764 424 758 372Z" fill="#dfe1e6"/><path d="M660 392Q658 424 674 446M680 394Q678 428 690 454M720 394Q722 428 710 454M740 392Q742 424 726 446M700 396V456" stroke="#a5a9b2" stroke-opacity="1" stroke-width="1.8"/><path d="M636 382Q632 318 700 314Q768 318 764 382Q700 402 636 382Z" fill="#6b5a3c"/><path d="M638 368Q700 388 762 368L764 384Q700 404 636 384Z" fill="#54462e" stroke-width="2"/><path d="M700 316V376M668 324Q658 346 658 372M732 324Q742 346 742 372" stroke-opacity=".4" stroke-width="1.8"/><circle cx="700" cy="315" r="4.5" fill="#54462e" stroke-width="1.8"/><path d="M682 388Q700 376 718 388" stroke-width="2" stroke-opacity=".7"/><path d="M590 712V618Q592 600 612 598H788Q808 600 810 618V712Z" fill="#7a4f2c"/><path d="M612 712V626Q613 618 622 618H778Q787 618 788 626V712" stroke-width="2" stroke-opacity=".5"/><path d="M656 620V710M700 620V710M744 620V710" stroke-width="2" stroke-opacity=".4"/><circle cx="800" cy="626" r="13" stroke="#ffd566" stroke-opacity="1" stroke-width="3.5"/><path d="M794 638L784 676M784 676l-7-2M786 668l-7-2M801 640V682M801 682h8M801 674h7M808 637L820 672M820 672l7-3M817 664l7-3" stroke="#ffd566" stroke-opacity="1" stroke-width="3.5"/></g></g></g></g>
+            <g class="spot" data-k="l:room" style="--i:2" role="button" tabindex="0"><path class="hit" d="M846 460H1056V540H846Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><g transform="translate(46 0)"><path d="M858 508L930 494L990 508L990 516L930 504L858 518Z" fill="#7a4f2c"/><path d="M864 504Q900 480 930 496Q958 480 986 502L930 500Z" fill="#efe0b8"/><path d="M930 496V502M878 499q22-12 42-3M942 495l10-4" stroke="#7a5a3c" stroke-width="2"/><path d="M956 488L964 494L960 497L970 501" stroke="#c2453f" stroke-width="2.6"/><g fill="#0b0d12" stroke-width="1.8"><ellipse cx="840" cy="508" rx="6" ry="4"/><ellipse cx="826" cy="506" rx="6" ry="4"/></g></g></g></g></g>
+           </g>
             <g class="spot bird-spot" data-k="dodo" style="--i:6" role="button" tabindex="0"><path class="hit" d="M212 392H474V696H212Z"/><g class="ob"><g filter="url(#rough)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none"><ellipse cx="318" cy="682" rx="96" ry="12" fill="#05070c" fill-opacity=".5" stroke="none"/><path d="M256 570q-34-10-34-40q14 2 22 16q-8-28 12-42q10 12 6 32q12-18 28-14q2 22-16 40Z" fill="#dfe3e6"/><path d="M234 540q10 12 24 22M256 516q-2 22 6 40M280 532q-10 10-12 24" stroke="#8d97a3" stroke-width="1.8"/><path d="M302 640V674M346 640V674M280 682q10-10 22-8l6 8m-6-8l16 6M324 682q10-10 22-8l6 8m-6-8l16 6" stroke="#c8963e" stroke-width="8" stroke-opacity="1"/><path d="M366 520C402 560 398 642 328 654C260 660 230 606 250 562C264 530 302 524 330 520C340 500 336 470 340 450C346 414 402 410 408 446C412 476 384 486 366 520Z" fill="#76828f"/><path d="M372 540C394 572 388 634 330 646C300 648 276 638 264 622C300 640 346 632 362 596C370 576 370 556 372 540Z" fill="#a3aeba" stroke="none"/><path d="M264 574C286 544 334 556 338 592C320 624 276 618 264 574Z" fill="#56626f"/><path d="M276 586q24 14 50 2M284 600q18 8 36 0M294 612q10 4 18-1" stroke="#aeb9c5" stroke-width="2"/><path d="M352 628q6 3 11-1M366 608q6 2 10-3M344 640q6 2 10-1M374 584q5 1 8-4" stroke="#5f6b7a" stroke-width="2"/><path d="M366 426C400 418 414 444 405 464C392 480 364 476 356 456Q354 434 366 426Z" fill="#e0dbcd"/><path d="M396 432C432 426 460 446 462 484C453 496 444 491 440 480C428 469 408 472 393 467Z" fill="#d9a441"/><path d="M446 456Q462 468 462 484C453 496 444 491 440 480Q450 470 446 456Z" fill="#8a5a2a"/><path d="M396 456Q424 452 440 466" stroke="#7a5122" stroke-width="2.4"/><circle cx="416" cy="444" r="2" fill="#6d4a1f" stroke="none"/><circle cx="380" cy="444" r="10" fill="#fff" stroke="#39424f"/><circle cx="383" cy="444" r="5.5" fill="#12151c" stroke="none"/><circle cx="385" cy="441.5" r="1.8" fill="#fff" stroke="none"/><path d="M370 432q10-6 20 0" stroke="#4d5764" stroke-width="2.6"/><path d="M342 424q-8-16 4-26M352 414q-2-16 10-22M362 410q4-12 14-12" stroke-width="2.6"/><path d="M340 508Q362 524 382 504" stroke="#7b4a28" stroke-width="5" stroke-opacity="1"/><path d="M352 524q-12 24 10 28q24-2 12-28Z" fill="#a8683c"/><path d="M348 526q14-12 30 0q-14 6-30 0Z" fill="#6e4526"/></g><g filter="url(#rough2)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none" opacity=".28"><path d="M256 570q-34-10-34-40q14 2 22 16q-8-28 12-42q10 12 6 32q12-18 28-14q2 22-16 40Z"/><path d="M366 520C402 560 398 642 328 654C260 660 230 606 250 562C264 530 302 524 330 520C340 500 336 470 340 450C346 414 402 410 408 446C412 476 384 486 366 520Z"/><path d="M264 574C286 544 334 556 338 592C320 624 276 618 264 574Z"/><path d="M366 426C400 418 414 444 405 464C392 480 364 476 356 456Q354 434 366 426Z"/><path d="M396 432C432 426 460 446 462 484C453 496 444 491 440 480C428 469 408 472 393 467Z"/><path d="M446 456Q462 468 462 484C453 496 444 491 440 480Q450 470 446 456Z"/><path d="M342 424q-8-16 4-26M352 414q-2-16 10-22M362 410q4-12 14-12" stroke-width="2.6"/><path d="M352 524q-12 24 10 28q24-2 12-28Z"/><path d="M348 526q14-12 30 0q-14 6-30 0Z"/></g></g></g>
           </svg>
-        </div></div><div class="found" id="found"></div></div>
-        <div class="cap"><span id="cap" aria-live="polite"></span><button type="button" class="back" id="sceneBack">돌아가기</button></div>
-      </section>
-    <aside class="right">
-      <div class="card"><h2>용의자</h2><div class="sus" id="sus"></div></div>
-      <div class="card"><h2>증거 <span id="evCount">0 / 8</span></h2><ul class="evl" id="evl"></ul></div>
-    </aside>
+      </div></div><div class="found" id="found">단서 0 / 8</div><div class="cap" id="cap"></div></div>
+      <nav class="places" id="places" aria-label="장소"></nav>
+    </section>
+
+    <section class="panel">
+      <div class="tabs" role="tablist"><button type="button" role="tab" id="tabTalk" aria-controls="talkPane" aria-selected="true">이야기</button><button type="button" role="tab" id="tabNote" aria-controls="notePane" aria-selected="false">수첩</button></div>
+      <div class="pane" id="talkPane" role="tabpanel" aria-labelledby="tabTalk">
+        <div class="story" id="story" aria-live="polite">
+          <div class="cover">
+            <h1>판테온의 <span>도도</span></h1>
+            <p class="p">로마의 옛 극장 "판테온". 패션쇼가 한창이던 자정, 천장의 보석 "별 조각"이 사라지고 귀빈들이 좀비가 됐다. 도도새와 함께 03:00 전에 누가, 어떻게, 왜 그랬는지 밝히자.</p>
+            <div><button class="btn" id="startBtn" type="button">런웨이로 들어간다</button></div>
+          </div>
+        </div>
+        <div class="dock" id="dock"></div>
+      </div>
+      <div class="pane notes" id="notePane" role="tabpanel" aria-labelledby="tabNote" hidden>
+        <h2>증거 <span id="evCount">0 / 8</span></h2><ul class="evl" id="evl"></ul>
+        <h2>들은 말</h2><div class="sus" id="sus"></div>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -211,22 +244,24 @@ const RP=StorySave.replay(SG); let resumedNow=RP.resuming();
 const wait=ms=>RP.resuming()?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 const END_T=180;
 const SUS={
-  aria:{n:'아리아 콘티',r:'수석 디자이너',c:'#C9A0DC'},
+  aria:{n:'아리아 콘티',r:'톱 모델. 오늘 쇼의 주인공',c:'#C9A0DC'},
   count:{n:'실베스트로 백작',r:'수집가, "로마 토박이 귀족"',c:'#D9B25F'},
-  dom:{n:'도메니코',r:'판테온 관리인. 40년째',c:'#9FB7C9'}
+  dom:{n:'도메니코',r:'극장 관리인. 40년째',c:'#9FB7C9'}
 };
 const EV={
-  gold:['금박 가루','루치오 어깨에 묻은 돔 안쪽 금박.'],
-  beans:['검은 콩 아홉 알','오쿨루스 아래, 원을 그리며 놓임.'],
-  socket:['비어 있는 홈','천장에 박혀 있던 "별 조각"이 없다.'],
-  cloak:['사라진 별자리 망토','피날레 의상 한 벌이 사라졌다.'],
-  mac:['맥북 속 CCTV','23:58, 망토 입은 사람이 돔에 오른다. 반지.'],
-  pizza:['하와이안피자 상자','23:40, "S. 백작". 상자에 반지 자국.'],
-  rite:['찢긴 의식서','"검은 콩 아홉 알로 망자를 깨운다." 뒷장은 찢김.'],
-  sleeve:['백작 소매의 금박','소매 끝에 묻은 돔의 금박.']
+  pizza:['하와이안피자 상자','23:40, 뒷문으로 배달. 상자에 동그란 반지 자국.'],
+  cloak:['사라진 망토','얼굴까지 가리는 피날레 의상이 없어졌다.'],
+  cctv:['23:58 CCTV','망토를 쓴 사람이 천장으로 올라간다. 손에는 반지.'],
+  gold:['금박 가루','루치오 어깨에 떨어진 금박. 천장의 별 자리 둘레에만 있는 것이다.'],
+  beans:['검은 콩 아홉 알','빈 별 자리 바로 아래에 원을 그리며 놓였다.'],
+  rite:['찢긴 의식서','"검은 콩 아홉 알을 놓고 별을 떼면 망자가 깨어난다."'],
+  socket:['빈 별 자리','천장에 박혀 있던 보석 "별 조각"을 누가 떼어 갔다.'],
+  deal:['외투 속 편지','"천장의 별, 300만 유로에 사겠소. 오늘 밤 넘기시오."']
 };
+/* 증거판은 지목할 때 답해야 하는 세 가지로 묶는다. */
+const GROUPS=[['누가',['pizza','cloak','cctv','gold']],['어떻게',['beans','rite']],['왜',['socket','deal']]];
 let S;
-function fresh(){return{t:0,z:0,acorn:7,outfitLv:0,outfit:'구겨진 트렌치코트',ev:{},lie:{},asked:{},done:{},talked:{},over:false};}
+function fresh(){return{t:0,z:0,acorn:7,outfitLv:0,outfit:'구겨진 트렌치코트',ev:{},note:{aria:[],count:[],dom:[]},asked:{},done:{},talked:{},over:false};}
 
 /* ---------- render ---------- */
 const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
@@ -237,9 +272,10 @@ function renderTop(){
   $('#outfit').textContent=S.outfit;
 }
 function renderBoard(){
-  $('#sus').innerHTML=Object.entries(SUS).map(([k,s])=>`<div class="su"><i style="background:${s.c}">${s.n[0]}</i><div><b>${s.n}</b><small>${s.r}</small>${S&&S.lie[k]?`<div class="lie">거짓말: ${S.lie[k]}</div>`:''}</div></div>`).join('');
+  $('#tabNote').textContent=`수첩 ${S?Object.keys(S.ev).length:0}/8`;
+  $('#sus').innerHTML=Object.entries(SUS).map(([k,s])=>`<div class="su"><i style="background:${s.c}">${s.n[0]}</i><div><b>${s.n}</b><small>${s.r}</small>${S?S.note[k].map(t=>`<div class="said">${t}</div>`).join(''):''}</div></div>`).join('');
   const got=S?Object.keys(S.ev).length:0; $('#evCount').textContent=got+' / 8';
-  $('#evl').innerHTML=Object.entries(EV).map(([k,e])=>S&&S.ev[k]?`<li class="got"><b>${e[0]}</b>${e[1]}</li>`:'<li>???</li>').join('');
+  $('#evl').innerHTML=GROUPS.map(([g,ks])=>`<li class="gh">${g}</li>`+ks.map(k=>S&&S.ev[k]?`<li class="got"><b>${EV[k][0]}</b>${EV[k][1]}</li>`:'<li>???</li>').join('')).join('');
 }
 
 /* ---------- output ---------- */
@@ -249,175 +285,199 @@ const pace=t=>RM?50:Math.min(1300,320+t.length*14);
 async function n(t){if(!t)return;await wait(pace(t));put('p',t);}
 async function say(w,t,cls=''){if(!t)return;await wait(pace(t));put('say '+cls,`<b>${w}</b><span>${t}</span>`);}
 const me=t=>say('나',t,'me');
-async function gain(k){ if(S.ev[k]) return; S.ev[k]=true; await wait(RM?50:350); put('ev',`<b>증거 확보</b>${EV[k][0]} · ${EV[k][1]}`); renderBoard(); }
+async function gain(k){
+  if(S.ev[k]) return; const before=openQs(); S.ev[k]=true; await wait(RM?50:350);
+  put('ev',`<b>증거 확보</b>${EV[k][0]} · ${EV[k][1]}`); renderBoard();
+  const now=openQs(), who=Object.keys(SUS).filter(x=>now[x]>before[x]).map(x=>SUS[x].n);
+  if(who.length) put('hint',`새 질문이 생겼다: ${who.join(', ')}`);
+}
 async function zombie(t){await wait(RM?50:400);put('zom',t);}
 const canPick=(opts,id)=>opts.some(o=>!o.grp&&!o.hide&&!o.off&&o.id===id);
 function ask(opts,prompt){ return RP.step(()=>{live();return askUI(opts,prompt);},v=>canPick(opts,v)); }
 function live(){ resumedNow=false; $('#story').setAttribute('aria-live','polite'); }
-/* 선택창 접기. 한 번 접으면 긴 목록은 다음에도 접힌 채로 떠서 이야기를 먼저 읽을 수 있다. */
-let folded=false;
-function dockHead(prompt,count,long){
-  const dock=$('#dock'); dock.innerHTML='';
-  const h=document.createElement('button'); h.type='button'; h.className='fold';
-  const set=shut=>{dock.classList.toggle('shut',shut);h.setAttribute('aria-expanded',String(!shut));h.innerHTML=`<span>${prompt}</span><b>${shut?`${count} 펼치기 ▴`:'접기 ▾'}</b>`;};
-  h.onclick=()=>{const shut=!dock.classList.contains('shut');if(shut&&long)folded=true;set(shut);scroll();};
-  set(folded&&long); dock.append(h); return dock;
+/* 장소: 그림에서 고른다. 옮겨 다니는 데는 시간이 들지 않고, 저장하는 값은 고른 것(l:, t:, dodo, acc)뿐이다. */
+const PLACE={
+  rot:{n:'무대',pic:'pantheon-scene',alt:'달빛 한 줄기만 드는 극장. 색색의 옷을 입은 좀비 떼 사이에 도도새가 서 있다.'},
+  back:{n:'대기실',pic:'pantheon-back',alt:'거울과 마네킹이 있는 대기실. 천 조각이 흩어져 있다.'},
+  vip:{n:'VIP 박스',pic:'pantheon-vip',alt:'붉은 커튼이 드리운 극장 VIP 박스. 난간 너머로 좀비 귀빈들이 보인다.'},
+  room:{n:'관리인실',pic:'pantheon-room',alt:'벽에 열쇠가 걸리고 책장에 책이 꽂힌 관리인실. 관리인이 등을 돌린 채 CCTV를 보고 있다.'}
+};
+const AT={'l:oculus':'rot','l:center':'rot','l:trash':'rot','l:back':'back','l:cctv':'room','t:aria':'back','t:count':'vip','l:room':'room','t:dom':'room'};
+let place='rot', menu=null;
+let going=null, last=null;
+/* 묻는 중에 다른 장소를 고르면 심문을 마치고 간다 */
+function move(p){ if(menu&&menu.leave){ going=p; menu.pick('back'); } else if(menu) goPlace(p); }
+function goPlace(p){
+  place=p; const src=i=>`/assets/img/games/${PLACE[p].pic}-${i}.webp`;
+  if(!$('#pic1').src.endsWith(src(1))){$('#pic1').src=src(1);$('#pic2').src=src(2);} $('#pic1').alt=PLACE[p].alt;
+  const v=$('.view'); v.scrollLeft=(v.scrollWidth-v.clientWidth)*(p==='back'?0:.5);
+  paint();
 }
-function askUI(opts,prompt){
-  return new Promise(r=>{
-    const cnt=opts.filter(o=>!o.hide&&!o.grp).length;
-    const inScene=opts.some(o=>o.loc), shown=cnt-opts.filter(o=>o.loc).length+(inScene?1:0);
-    const dock=dockHead(prompt||'어떻게 할까?',`선택지 ${shown}개`,shown>5);
-    const box=document.createElement('div'); box.className='opts'; let done=false;
-    if(inScene){
-      const b=document.createElement('button');b.type='button';b.className='opt k-look';b.innerHTML=`<b>조사하기</b><small>둘러보기 · 10분</small>`;
-      b.onclick=()=>openScene(opts,id=>{if(done)return;done=true;busy();r(id);},b);box.append(b);
-    }
-    opts.filter(o=>!o.hide&&!o.loc).forEach(o=>{
-      if(o.grp){const g=document.createElement('div');g.className='grp';g.textContent=o.grp;box.append(g);return;}
-      const b=document.createElement('button');b.type='button';b.className='opt'+(o.k?' k-'+o.k:'');
-      b.innerHTML=`<b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}`; if(o.off) b.disabled=true;
-      b.onclick=()=>{if(done)return;done=true;dock.querySelectorAll('button').forEach(x=>x.disabled=true);busy();r(o.id);};box.append(b);});
-    dock.append(box); scroll();
-  });
-}
-/* 그림에서 고르기. 고른 값은 목록에서 고른 것과 같아서 저장된 기록도 그대로 이어진다. */
-const CAP='가까이 가 보자. 단서가 있으면 흔들린다.';
-let closeScene=()=>{};
-function openScene(opts,pick,from){
-  const sc=$('#scene'),cap=$('#cap'),touch=matchMedia('(hover:none)').matches;
-  const hint=touch?'옆으로 밀어 둘러보자. 흔들리는 곳을 누른다.':CAP;
-  closeScene=focus=>{sc.hidden=true;document.removeEventListener('keydown',esc);if(focus)from.focus();};
-  const esc=e=>{if(e.key==='Escape')closeScene(true);};
-  $('#found').textContent=`단서 ${Object.keys(S.ev).length} / 8`; cap.textContent=hint;
-  sc.querySelectorAll('.spot').forEach(g=>{
-    const o=opts.find(x=>x.id===g.dataset.k), off=!o||o.off;
-    g.classList.toggle('off',!!off); g.setAttribute('aria-disabled',String(!!off)); g.setAttribute('aria-label',`${o.t}. ${o.s}`);
-    const show=()=>{cap.innerHTML=`<b>${o.t}</b> · ${o.s}`;};
-    g.onpointerenter=g.onfocus=show; g.onpointerleave=g.onblur=()=>{cap.textContent=hint;};
-    const go=()=>{if(off){show();return;}closeScene();pick(o.id);};
+function paint(){
+  const pic=$('.pic'); pic.dataset.at=place; pic.classList.toggle('cov',!S); pic.classList.toggle('ready',!!menu); if(!S) last=null; else if(menu&&!menu.leave) last=menu.opts;
+  const hint=!menu||menu.leave?'':matchMedia('(hover:none)').matches?place==='back'?'옆으로 밀면 더 보인다.':'흔들리는 곳을 눌러 보자.':'가까이 가 보자. 단서가 있으면 흔들린다.';
+  $('#cap').textContent=hint; $('#found').textContent=`단서 ${S?Object.keys(S.ev).length:0} / 8`;
+  const opt=id=>menu&&menu.opts.find(o=>o.id===id);
+  document.querySelectorAll('.spot').forEach(g=>{
+    const id=g.dataset.k, o=opt(id), off=!o||!!o.off;
+    g.classList.toggle('off',off); g.setAttribute('aria-disabled',String(off)); g.setAttribute('aria-label',o?`${o.t}. ${o.s}`:'');
+    const show=()=>{if(o)$('#cap').innerHTML=`<b>${o.t}</b> · ${o.s}`;};
+    g.onpointerenter=g.onfocus=show; g.onpointerleave=g.onblur=()=>{$('#cap').textContent=hint;};
+    const go=()=>{if(off)show();else menu.pick(id);};
     g.onclick=go; g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};
   });
-  $('#sceneBack').onclick=()=>closeScene(true);
-  document.addEventListener('keydown',esc); sc.hidden=false;
-  const v=sc.querySelector('.view'); v.scrollLeft=(v.scrollWidth-v.clientWidth)*.3;
-  $('#sceneBack').focus({preventScroll:true});
+  $('#places').innerHTML='';
+  Object.entries(PLACE).forEach(([k,v])=>{
+    const left=Object.keys(AT).filter(id=>AT[id]===k&&last&&last.some(o=>o.id===id&&!o.off)).length;
+    const b=document.createElement('button'); b.type='button'; b.disabled=!menu; if(k===place)b.setAttribute('aria-current','true');
+    b.innerHTML=`${v.n}<small>${!last?'&nbsp;':left?`볼 곳 ${left}`:'볼 곳 없음'}</small>`; b.onclick=()=>move(k); $('#places').append(b);
+  });
 }
-function busy(){$('#dock').classList.remove('shut');$('#dock').innerHTML='<p class="ask">…</p>';}
+function tab(note){
+  $('#talkPane').hidden=note; $('#notePane').hidden=!note;
+  $('#tabTalk').setAttribute('aria-selected',String(!note)); $('#tabNote').setAttribute('aria-selected',String(note));
+  if(!note) scroll();
+}
+$('#tabTalk').onclick=()=>tab(false); $('#tabNote').onclick=()=>tab(true);
+function dockHead(prompt){const dock=$('#dock'); dock.innerHTML=`<p class="ask">${prompt}</p>`; return dock;}
+function askUI(opts,prompt){
+  return new Promise(r=>{
+    const dock=dockHead(prompt||'어떻게 할까?'), box=document.createElement('div'); box.className='opts'; let done=false;
+    const pick=id=>{if(done)return;done=true;menu=null;busy();tab(false);r(id);};
+    if(opts.some(o=>o.loc)){ menu={opts,pick}; if(going){const to=going; going=null; goPlace(to);} }
+    else if(opts.some(o=>o.id==='back')) menu={opts,pick,leave:true};
+    opts.filter(o=>!o.hide&&!o.loc).forEach(o=>{
+      const b=document.createElement('button');b.type='button';b.className='opt'+(o.k?' k-'+o.k:'');
+      b.innerHTML=`<b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}`; if(o.off) b.disabled=true;
+      b.onclick=()=>pick(o.id);box.append(b);});
+    dock.append(box); paint(); scroll();
+  });
+}
+function busy(){$('#dock').innerHTML='<p class="ask">…</p>';paint();}
 async function spend(){
   S.t+=10; const inc=Math.max(2,9-S.outfitLv*3);
   S.z=Math.min(100,S.z+inc); renderTop();
   put('dl',`<span>10분 경과 · ${fmt(S.t)}</span><span class="dn">좀비 위험 +${inc}</span>`);
   if(S.t===40) await zombie('00:40 · 좀비들이 옷을 평가한다.');
   if(S.t===90) await zombie('01:30 · 촌스러운 경비원이 둘러싸였다.');
-  if(S.t===140) await zombie('');
+  if(S.t===140) await zombie('02:20 · 창밖이 옅어진다. 곧 지목해야 한다.');
 }
 
 /* ---------- actions ---------- */
 async function look(k){
-  S.done[k]=(S.done[k]||0)+1;
+  S.done[k]=(S.done[k]||0)+1; goPlace(AT['l:'+k]);
   if(k==='center'){
-    await n('');
-    await n('');
+    await n('루치오는 기절했을 뿐이다. 다친 곳은 없고, 코까지 곤다.');
+    await n('어깨에 금박 가루가 묻어 있다. 천장에서 별을 떼어 낼 때 떨어진 것이다. 떼어 낸 사람에게도 묻었을 것이다.');
     await gain('gold');
   } else if(k==='oculus'){
-    await n('');
-    await gain('beans');
-    await n('위를 보니 "별 조각" 자리가 비었다.');
+    await n('달빛 아래 천장을 올려다본다. 별 조각이 있던 자리가 비었다. 도구로 떼어 낸 자국이 있다.');
     await gain('socket');
-    await say('도도','꾸르륵.');
+    await n('바로 밑 바닥에는 검은 콩이 놓여 있다.');
+    await gain('beans');
   } else if(k==='back'){
-    await n('');
-    await gain('cloak');
-    const c=await ask([{id:'jacket',t:'루치오의 새 시즌 재킷',s:'좀비들이 존경할 옷'},{id:'hawaii',t:'하와이안 셔츠',s:'시원하긴 하다'},{id:'keep',t:'그냥 트렌치코트로 간다'}],'옷걸이에 남은 옷들이 있다.');
-    if(c==='jacket'){S.outfitLv=2;S.outfit='루치오 새 시즌 재킷';renderTop(); await n('좀비가 고개를 끄덕인다.');}
+    if(!S.ev.cloak){
+      await n('피날레 의상 가운데 별자리 망토만 없다. 그 자리에 처음 보는 남자 외투가 걸려 있다.');
+      await gain('cloak');
+    }
+    const c=await ask([{id:'jacket',t:'루치오의 새 시즌 재킷',s:'좀비들이 존경할 옷'},{id:'hawaii',t:'하와이안 셔츠',s:'시원하긴 하다'},{id:'keep',t:'그냥 트렌치코트로 간다'}],'갈아입을까? 좀비들은 옷을 본다.');
+    if(c==='jacket'){S.outfitLv=2;S.outfit='루치오 새 시즌 재킷';renderTop(); await n('좀비가 고개를 끄덕인다. 이제 덜 위험하다.');}
     else if(c==='hawaii'){S.outfitLv=-1;S.outfit='하와이안 셔츠';renderTop(); await zombie('좀비들이 파인애플 무늬에 분노한다.');}
-    else await n('');
-  } else if(k==='mac'){
-    await n('힌트: "내가 사랑한 마지막 새가 마지막으로 목격된 해".');
-    await say('도도','');
-    const c=await ask([{id:'1662',t:'DODO1662'},{id:'1598',t:'DODO1598'},{id:'2024',t:'DODO2024'}],'비밀번호를 입력한다.');
-    if(c==='1662'){
-      await n('');
-      await gain('mac');
-      await n('아리아의 메일. "또 당신 이름으로 내면, 오늘이 마지막 쇼예요."');
-      S.ariaMail=true;
-    } else {await n('틀렸다.'); S.done.mac=0;}
+  } else if(k==='cctv'){
+    await n('도메니코의 어깨 너머로 CCTV를 들여다본다. 녹화 화면이 23시 58분에서 멈춘다.');
+    await n('별자리 망토를 쓴 사람이 천장 사다리를 오르고 있다. 난간을 잡은 손에 반지가 반짝인다.');
+    await gain('cctv');
+    await say('도메니코','얼굴은 안 보이는군. 아리아 양이 오늘이 마지막 쇼라고 하던데, 설마 아니겠지.');
   } else if(k==='trash'){
-    await n('');
-    await n('');
+    await n('맨 위에 피자 상자가 있다. 받은 사람은 자정 전에 이미 이 안에 있었다.');
     await gain('pizza');
   } else if(k==='room'){
-    await n('');
-    await n('');
+    await n('낡은 의식서가 펼쳐져 있다. 멈추는 법이 적힌 뒷장은 찢겨 나갔다.');
     await gain('rite');
   }
 }
+
+/* ---------- 심문 ----------
+ * 한 사람에게 질문 서너 개뿐이다. need 의 단서(또는 앞선 질문)가 있어야 열리고, 답은 용의자 칸에 적힌다.
+ * 백작의 c2, c3 은 지목할 때 증거가 된다(cracks). */
+const TALK={
+  aria:[
+    {id:'a1',t:'자정에 어디 있었죠?',need:[],note:'자정에는 모델 열두 명과 옷을 갈아입고 있었다.',
+      run:()=>say('아리아','여기서 모델 열두 명이랑 옷을 갈아입고 있었어요. 다들 봤고요.')},
+    {id:'a2',t:'망토 자리에 걸린 외투는 누구 거죠?',need:['cloak'],note:'누가 망토를 가져가고 외투를 두고 갔다.',
+      run:async()=>{await say('아리아','몰라요. 누가 망토를 가져가면서 두고 갔어요. 주머니에 뭐가 들었던데, 보세요.'); await gain('deal');}},
+    {id:'a3',t:'오늘이 마지막 쇼라면서요?',need:['cctv'],note:'모델을 그만둔다고 한다. 반지는 안 낀다.',
+      run:()=>say('아리아','모델을 그만두려고요. 그게 다예요. 그리고 CCTV 속 사람은 나 아니에요. 난 반지 안 껴요. 옷감에 걸리거든요.')}
+  ],
+  count:[
+    {id:'c1',t:'언제 도착했죠?',need:[],note:'자정 직전에 막 도착했고, 비명을 듣고 VIP 박스에 숨었다.',
+      run:()=>say('백작','자정 직전에 막 도착했소. 저녁도 못 먹었지. 비명이 들리기에 문을 잠그고 숨어 있었소.')},
+    {id:'c2',t:'23시 40분에 피자를 받았죠?',need:['c1','pizza'],note:'상자의 자국이 백작의 반지와 꼭 맞는다.',
+      run:async()=>{await say('백작','내가? 로마 귀족은 파인애플을 피자에 올리지 않소!'); await n('상자의 동그란 자국에 백작의 반지를 대 본다. 꼭 맞는다.'); await say('백작','…배가 고팠소. 그게 죄요?');}},
+    {id:'c3',t:'소매 좀 볼까요?',need:['gold'],note:'소매에 금박이 묻었다. 벽에 스쳤다고 한다.',
+      run:async()=>{await n('벨벳 소매 끝에서 금박이 떨어진다.'); await say('백작','벽에 스쳤나 보지.'); await n('이 금박은 천장의 별 자리 둘레에만 있다.');}},
+    {id:'c4',t:'별을 팔기로 했죠?',need:['c2','c3','deal'],note:'별을 떼어 냈다고 인정했다.',
+      run:async()=>{await n('편지를 내민다. 백작의 와인잔이 떨린다.'); await say('백작','…빚이 많소. 별만 떼면 되는 줄 알았지. 좀비는 그사이 아무도 위를 못 보게 하려던 거요.');}}
+  ],
+  dom:[
+    {id:'d1',t:'오늘 밤 이상한 사람은 없었나요?',need:[],note:'23:40, 반지 많은 손님이 뒷문에서 피자를 받았다.',
+      run:()=>say('도메니코','23시 40분에 누가 뒷문으로 피자를 받으러 왔소. 모자를 눌러써서 얼굴은 못 봤지만, 반지가 많더군.')},
+    {id:'d2',t:'별 조각이 대체 뭐죠?',need:['socket'],note:'별 조각은 비싸게 팔리는 보석이자, 망자를 재우는 돌이다.',
+      run:()=>say('도메니코','하늘에서 떨어진 보석이오. 부르는 게 값이지. 그런데 이 극장 밑에 잠든 망자들을 재우는 돌이기도 하오. 떼면 큰일 나지.')},
+    {id:'d3',t:'의식서 뒷장은 누가 찢었죠?',need:['rite'],note:'뒷장을 갖고 있다. 별을 돌려놓으면 모두 깨어난다.',
+      run:()=>say('도메니코','내가 찢어서 갖고 있소. 별을 제자리에 돌려놓으면 다들 깨어난다고 적혀 있지. 그러니 별부터 찾으시오.')}
+  ]
+};
+const has=x=>!!(S.ev[x]||S.asked[x]);
+const newQs=k=>TALK[k].filter(q=>!S.asked[q.id]&&q.need.every(has));
+const openQs=()=>Object.fromEntries(Object.keys(TALK).map(k=>[k,newQs(k).length]));
+const MEET={aria:'아리아가 전신거울 앞에서 허리에 손을 얹고 포즈를 연습한다. 이쪽은 돌아보지도 않는다. 뒤에서 뭘 뒤져도 모를 것 같다. 오늘 쇼의 마지막을 맡은 모델이다.',count:'VIP 박스 문은 안에서 잠겨 있었다. 한참 두드려서야 열린다. 백작은 의자에 기대앉아 와인을 마신다. 협탁에 올린 손에는 손가락마다 반지다.',dom:'도메니코는 CCTV 화면에서 눈을 떼지 않는다. 등을 돌린 채로 대답한다.'};
+/* 한 번 찾아가면 열린 질문을 이어서 물을 수 있다. 아무것도 묻지 않으면 시간이 가지 않는다. */
 async function talk(k){
-  S.talked[k]=(S.talked[k]||0)+1;
-  const opts=[{id:'alibi',t:'"자정 직전 어디 있었죠?"'}].concat(Object.keys(S.ev).map(e=>({id:e,t:`증거 제시: ${EV[e][0]}`})));
-  if(k==='aria'){
-    await n('');
-    const c=await ask(opts,'아리아에게 무엇을 물을까?');
-    if(c==='alibi'){await say('아리아','자정까지 모델 열두 명 피팅했어요.'); await n('');}
-    else if(c==='mac'){await say('아리아','난 반지 안 껴요. 바늘에 걸리거든요.'); await n('');}
-    else if(c==='cloak'){await say('아리아','루치오가 백작한테 보여 주려던 옷이에요.');}
-    else if(c==='gold'||c==='beans'){await say('아리아','난 고소공포증이에요.');}
-    else {await say('아리아','루치오한테 물어보세요.');}
-    if(S.ariaMail) {await say('아리아','메일 봤죠? 화난다고 다 저주하진 않아요.');}
-  } else if(k==='count'){
-    await n('백작이 와인을 마신다. 손가락마다 반지.');
-    const c=await ask(opts,'백작에게 무엇을 물을까?');
-    if(c==='alibi'){await say('백작','자정 직전에 왔소. 파인애플 피자 같은 신성모독은 안 먹지.');S.claim=true;}
-    else if(c==='pizza'){
-      if(!S.claim){await say('백작','피자? 나와 무슨 상관이오.'); await n('먼저 알리바이부터 듣자.');}
-      else {await say('백작','…누가 내 이름을 도용한 거요.'); await n('상자 자국과 반지 크기가 같다.'); S.lie.count='신성모독이라더니 하와이안피자를 시켰다'; renderBoard();}
-    } else if(c==='gold'){await n('백작의 소매에서 금빛이 반짝인다.'); await gain('sleeve');}
-    else if(c==='mac'){await say('백작','반지 낀 사람이 나뿐이오?'); await n('');}
-    else if(c==='socket'){await say('백작','수집가라면 누구나 탐내지. 나는 아니지만.');}
-    else await say('백작','이 난리에 그런 걸 묻다니.');
-  } else {
-    await n('');
-    const c=await ask(opts,'도메니코에게 무엇을 물을까?');
-    if(c==='alibi'){await say('도메니코','피자 주문한 사람이 뒷문까지 받으러 왔지.'); await say('도메니코','망토를 썼소. 반지가 많더군.');}
-    else if(c==='rite'){await say('도메니코','오늘 밤 찢겼소. 별 조각을 끼우면 망자가 잠든다는 장이지.');S.cure=true;}
-    else if(c==='socket'){await say('도메니코','판테온의 심장이오. 빠지면 잠든 것들이 깨어나지.');}
-    else if(c==='beans'){await say('도메니코','진짜 의식은 콩을 뒤로 던지오. 초짜 짓이야.');}
-    else await say('도메니코','40년째 이 문을 지켰소.');
+  let asked=0; goPlace(AT['t:'+k]);
+  if(!S.talked[k]) await n(MEET[k]);
+  while(newQs(k).length){
+    const c=await ask([...newQs(k).map(q=>({id:q.id,t:q.t})),{id:'back',t:asked?'그만 묻는다':'돌아간다'}],`${SUS[k].n}에게 무엇을 물을까?`);
+    if(c==='back') break;
+    const q=TALK[k].find(x=>x.id===c), before=openQs(); S.asked[c]=true; asked++;
+    await me(q.t); await q.run();
+    S.note[k].push(q.note); renderBoard();
+    if(newQs(k).length>before[k]-1&&q.need.length) put('hint','더 캐물을 것이 생겼다.');
   }
+  if(asked) S.talked[k]=(S.talked[k]||0)+1;
+  return asked>0;
 }
+const cracks=()=>['c2','c3'].filter(x=>S.asked[x]).length;
+
 const QUESTIONS=[
-  {id:'q1',t:'범인은 별자리 망토를 입었니?',a:true,need:'cloak'},
-  {id:'q2',t:'아리아가 돔 위에 올라갔니?',a:false},
-  {id:'q3',t:'루치오는 범인의 표적이었니?',a:false,need:'gold'},
-  {id:'q4',t:'범인은 하와이안피자를 먹었니?',a:true,need:'pizza'},
-  {id:'q5',t:'도메니코가 콩을 던졌니?',a:false,need:'beans'},
+  {id:'q3',t:'범인은 루치오를 해치려 했니?',a:false},
+  {id:'q2',t:'아리아가 천장에 올라갔니?',a:false},
+  {id:'q9',t:'범인에게도 금박이 묻었니?',a:true,need:'gold'},
+  {id:'q5',t:'도메니코가 콩을 놓았니?',a:false,need:'beans'},
   {id:'q6',t:'별 조각은 아직 이 안에 있니?',a:true,need:'socket'},
-  {id:'q7',t:'좀비 소동은 도둑질의 연막이니?',a:true,need:'socket'},
   {id:'q8',t:'도도, 너는 그냥 새니?',a:false}
 ];
+const dodoQs=()=>QUESTIONS.filter(q=>!S.asked[q.id]&&(!q.need||S.ev[q.need]));
 async function askDodo(){
-  const qs=QUESTIONS.filter(q=>!S.asked[q.id]).map(q=>({id:q.id,t:q.t,s:q.need&&!S.ev[q.need]?'관련 증거가 필요하다':'',off:q.need&&!S.ev[q.need]}));
+  const qs=dodoQs().map(q=>({id:q.id,t:q.t}));
   qs.push({id:'back',t:'그만둔다'});
   const c=await ask(qs,`도토리 하나에 질문 하나. 남은 도토리 ${S.acorn}개.`);
   if(c==='back') return;
   const q=QUESTIONS.find(x=>x.id===c); S.asked[c]=true; S.acorn--; renderTop();
   await me(q.t);
-  await n('');
   await wait(RM?50:600);
   put('dodo',`<div class="bird"></div><div><div class="q">${q.t}</div><div class="a ${q.a?'':'no'}">${q.a?'예.':'아니요.'}</div></div>`);
   if(c==='q8') await n('…새가 아니라고?');
-  if(c==='q3') await n('');
 }
 
 /* ---------- accusation ---------- */
 function accuseForm(){
   return new Promise(res=>{
-    const dock=dockHead('모두가 보는 런웨이 위에서 발표한다.','지목하기',false);
+    const dock=dockHead('모두가 보는 런웨이 위에서 발표한다.');
     const f=document.createElement('div'); f.className='form';
     f.innerHTML=`<label for="aWho">범인</label><select id="aWho"><option value="">고르세요</option><option value="count">실베스트로 백작</option><option value="aria">아리아 콘티</option><option value="dom">도메니코</option><option value="lucio">루치오 자신</option></select>
-      <label for="aHow">수법</label><select id="aHow"><option value="">고르세요</option><option value="rite">레무리아 의식 (검은 콩)</option><option value="pizza">저주받은 파인애플 피자</option><option value="mac">맥북으로 조명 시스템 해킹</option></select>
-      <label for="aWhy">동기</label><select id="aWhy"><option value="">고르세요</option><option value="relic">별 조각을 훔치려는 연막</option><option value="revenge">루치오에 대한 복수</option><option value="show">쇼를 망치려고</option></select>`;
+      <label for="aHow">수법</label><select id="aHow"><option value="">고르세요</option><option value="pizza">피자에 약을 탔다</option><option value="rite">검은 콩 의식으로 망자를 깨웠다</option><option value="mac">조명으로 최면을 걸었다</option></select>
+      <label for="aWhy">동기</label><select id="aWhy"><option value="">고르세요</option><option value="revenge">루치오에게 복수하려고</option><option value="show">쇼를 망치려고</option><option value="relic">별 조각을 훔쳐 팔려고</option></select>`;
     const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='범인을 지목한다'; b.disabled=true;
     f.addEventListener('change',()=>{b.disabled=!($('#aWho').value&&$('#aHow').value&&$('#aWhy').value);});
     b.onclick=()=>{const v={who:$('#aWho').value,how:$('#aHow').value,why:$('#aWhy').value};dock.querySelectorAll('button,select').forEach(x=>x.disabled=true);res(v);};
@@ -427,29 +487,28 @@ function accuseForm(){
 }
 const SUS_ALL={count:1,aria:1,dom:1,lucio:1};
 async function accuse(){
-  put('tick','지목');
-  await n('');
+  put('tick','지목'); goPlace('rot');
   const v=await RP.step(()=>{live();return accuseForm();},x=>x.who in SUS_ALL&&!!x.how&&!!x.why); busy();
   const names={count:'실베스트로 백작',aria:'아리아 콘티',dom:'도메니코',lucio:'루치오 베르데 본인'};
   await me(`범인은 ${names[v.who]}입니다.`);
   const right=v.who==='count', how=v.how==='rite', why=v.why==='relic';
-  const proof=(S.lie.count?1:0)+(S.ev.sleeve?1:0)+(S.ev.mac?1:0)+(S.ev.pizza?1:0);
-  if(!right) return ending('wrong');
+  if(!right){S.miss='지목한 사람의 말은 증거와 어긋나지 않았다. 수첩을 다시 보자.'; return ending('wrong');}
   await say('백작','증거가 있소?');
-  if(proof<2){await n('증거가 부족하다. 백작이 걸어 나간다.'); return ending('weak');}
-  if(S.lie.count) await me('신성모독이라면서, 하와이안피자를 시켰죠.');
-  if(S.ev.sleeve) await me('소매의 금박은 돔 위에서만 묻어요.');
-  if(S.ev.mac) await me('CCTV 속 별자리 망토, 그리고 반지.');
-  if(!how||!why){await say('백작','범인은 맞혔는데 이야기가 엉망이군.'); await n(''); return ending('half');}
-  await n('백작이 망토를 걷는다. 빛나는 돌.');
-  await say('백작','지붕에 두기엔 너무 아름답잖소.');
+  if(cracks()+(S.ev.cctv?1:0)<2){await n('내놓을 증거가 모자란다.'); return ending('weak');}
+  if(S.asked.c2) await me('자정 직전에 왔다고 했죠. 피자는 23시 40분에 받았으면서.');
+  if(S.asked.c3) await me('소매의 금박은 천장의 별 자리에만 있어요.');
+  if(S.ev.cctv) await me('CCTV에도 반지 낀 손이 찍혔고요.');
+  if(!how||!why){S.miss=!how&&!why?'수법과 동기가 모두 틀렸다.':!how?'수법이 틀렸다. 동기는 맞았다.':'동기가 틀렸다. 수법은 맞았다.'; await say('백작','이야기가 엉망이군. 그걸로 날 잡겠다고?'); return ending('half');}
+  if(S.ev.deal) await me('300만 유로에 팔기로 한 편지도 있어요.');
+  await n('백작이 품에서 별 조각을 꺼낸다. 달빛처럼 빛난다.');
+  await say('백작','이것만 있으면 빚을 다 갚는데.');
   return finale();
 }
 async function finale(){
   const c=await ask([
     {id:'acorn',t:'도도에게 도토리를 준다',s:'질문 없이, 그냥 고마워서',off:S.acorn<1},
     {id:'grab',t:'백작에게 달려든다'},
-    {id:'zombie',t:'좀비들에게 백작의 옷을 가리킨다',s:'"저 벨벳, 세 시즌 지난 거예요"'}],'별 조각은 백작 손에 있다.');
+    {id:'zombie',t:'좀비들에게 백작의 옷을 가리킨다',s:'"저 벨벳, 세 시즌 지난 거예요"'}],'별을 제자리에 돌려놓아야 한다. 어떻게 할까?');
   if(c==='acorn'){
     S.acorn--; renderTop();
     await n('날지 못한다던 새가 날아오른다.');
@@ -467,60 +526,76 @@ async function finale(){
 
 /* ---------- endings ---------- */
 const END={
-  true:['판테온의 마지막 신','새벽빛에 좀비들이 깨어난다. 판테온은 "모든 신의 신전". 도토리를 좋아하는 작은 신도 산다.'],
+  true:['판테온의 마지막 신','새벽빛에 좀비들이 깨어난다. "판테온"은 "모든 신"이라는 뜻이다. 그중에는 도토리를 좋아하는 작은 신도 있다.'],
   fashion:['패션은 죽지 않는다','신문 1면: "범인의 재킷은 세 시즌 전 것."'],
   grab:['도도가 가져갔다','별 조각이 딸깍 끼워졌다. 바닥에 도토리 껍질만 남았다.'],
-  half:['범인만 맞혔다','별 조각은 되돌리지 못했다. 좀비 귀빈들은 매년 쇼를 본다.'],
-  weak:['증거 불충분','몇 달 뒤 경매에 "별빛 운석"이 나왔다. 도도는 이제 내 어깨에 앉지 않는다.'],
-  wrong:['엉뚱한 범인','반지 낀 손 하나가 뒷문으로 빠져나갔다.'],
+  half:['범인만 맞혔다','백작은 끝까지 별이 어디 있는지 말하지 않았다. 좀비 귀빈들은 매년 쇼를 본다.'],
+  weak:['증거 불충분','아무도 잡지 못한 채 아침이 왔다. 도도는 이제 내 어깨에 앉지 않는다.'],
+  wrong:['엉뚱한 범인','모두가 웅성거리는 사이, 누군가 뒷문으로 빠져나갔다.'],
   bitten:['런웨이 좀비','객석 맨 앞줄에 새 좀비가 앉았다. 트렌치코트가 꽤 멋지다.'],
   dawn:['새벽이 먼저 왔다','패션위크는 이제 "언데드 컬렉션"이다.']
 };
+/* 못 푼 결말에서는 답을 말하지 않고 다음에 볼 곳만 알려 준다. */
+function tips(k){
+  const t=[], miss=8-Object.keys(S.ev).length, q=Object.values(openQs()).reduce((a,b)=>a+b,0);
+  if(S.miss) t.push(S.miss);
+  if(k==='bitten') t.push('좀비는 옷을 본다. 백스테이지에서 갈아입어 보자.');
+  if(k==='dawn') t.push('한 사람을 찾아가면 여러 가지를 이어서 물을 수 있다.');
+  if(k==='weak') t.push('들은 말과 증거가 어긋나는 사람을 더 캐물어야 한다.');
+  if(miss) t.push(`못 찾은 단서가 ${miss}개 있다.`);
+  if(q) t.push(`묻지 않은 질문이 ${q}개 있다.`);
+  return t;
+}
 function ending(k){
   S.over=true;
   const [title,text]=END[k];
+  const solved=['true','fashion','grab'].includes(k), log=((SG.load()||{}).log||[]).slice();
   SG.end(k,title);
+  const back=solved?log.length-1:log.lastIndexOf('acc'), left=8-SG.ends().length;
   put('tick','엔딩');
   const card=document.createElement('section'); card.className='end';
   card.innerHTML=`<span class="lab">ENDING</span><h2>${title}</h2><p class="p">${text}</p>
     <div class="stats"><div>시각<b>${fmt(Math.min(S.t,END_T))}</b></div><div>증거<b>${Object.keys(S.ev).length} / 8</b></div><div>남은 도토리<b>${S.acorn}</b></div><div>좀비 위험<b>${S.z}</b></div></div>
-    <span class="lab">사건의 진실</span>
-    <p class="truth">범인은 "로마 토박이 귀족"을 자처한 수집가 실베스트로 백작. 진짜 로마 귀족도 아니었다. 23시 40분 판테온 뒷문으로 하와이안피자를 받으며 들어왔고, 별자리 망토로 얼굴을 가린 채 돔 위 점검로에 올라 별 조각을 빼냈다. 관리인실에서 찢어 온 레무리아 의식으로 검은 콩을 던져 좀비 소동을 일으킨 건 도주를 위한 연막이었다. 루치오는 그 순간 오쿨루스 아래 서 있었을 뿐이다.</p>`;
-  const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='자정으로 돌아간다'; b.onclick=()=>location.reload();
-  card.append(b); $('#story').append(card);
-  card.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
-  const d=$('#dock'); d.classList.remove('shut'); d.innerHTML='<p class="ask">사건 종료.</p>'; const b2=b.cloneNode(true); b2.onclick=()=>location.reload(); d.append(b2);
+    ${solved?`<span class="lab">사건의 진실</span>
+    <p class="truth">백작은 빚을 갚으려고 천장의 별 조각을 300만 유로에 팔기로 했다. 23시 40분에 몰래 들어와 피자로 배를 채우고, 망토로 얼굴을 가린 채 천장에 올랐다. 검은 콩 의식으로 좀비를 깨운 건 모두의 눈을 돌리기 위해서였다. 루치오는 하필 그 아래에 서 있었다.</p>`
+    :`<span class="lab">다음에는</span><ul class="next">${tips(k).map(t=>`<li>· ${t}</li>`).join('')}</ul>`}
+    <p class="hint">${left>0?`아직 못 본 결말 ${left}개${solved?' · 마지막 선택에 따라 달라진다':''}`:'결말 여덟 개를 모두 봤다!'}</p>`;
+  const row=document.createElement('div'); row.className='btns';
+  if(back>=0){const g=document.createElement('button'); g.type='button'; g.className='btn'; g.textContent=solved?'마지막 선택 다시 하기':'지목하기 전으로'; g.onclick=()=>{SG.save({log:log.slice(0,back)});location.reload();}; row.append(g);}
+  const b=document.createElement('button'); b.type='button'; b.className='btn'+(back>=0?' alt':''); b.textContent='자정으로 돌아간다'; b.onclick=()=>location.reload();
+  row.append(b); $('#story').append(card);
+  $('#story').scrollTop=card.offsetTop-$('#story').offsetTop-12;
+  const d=$('#dock'); d.innerHTML='<p class="ask">사건 종료.</p>'; d.append(row);
 }
 
 /* ---------- main ---------- */
-const PLACES=[['center','로툰다 중앙','쓰러진 루치오'],['oculus','오쿨루스 아래','달빛이 떨어지는 곳'],['back','백스테이지','옷도 갈아입을 수 있다'],['mac','루치오의 맥북','잠겨 있다'],['trash','주랑 쓰레기통','좀비가 많은 쪽'],['room','관리인실','고문서']];
+const PLACES=[['center','루치오','기절한 디자이너'],['oculus','천창 아래','달빛이 떨어지는 곳'],['back','의상 행거','옷도 갈아입을 수 있다'],['cctv','CCTV 화면','자정 전후의 녹화'],['trash','쓰레기통','좀비가 많은 쪽'],['room','펼쳐진 책','낡은 의식서']];
 async function main(){
   S=fresh(); $('#story').innerHTML=''; renderTop(); renderBoard(); busy();
-  await n('');
-  await n('디자이너 루치오가 쓰러졌다. 숨은 쉬는데 깨어나지 않는다.');
-  await n('객석의 귀빈들이 하나둘 일어선다. 눈이 하얗다.');
-  await n('문은 열리지 않는다.');
-  await say('도도','꾸르륵. (도토리 주머니를 톡톡)');
+  await n('로마의 옛 극장 "판테온". 신전을 본떠 지어서 붙은 이름이다. 둥근 천장에는 "별 조각"이라는 보석이 박혀 있고, 오늘 패션쇼는 그 별빛 아래에서 열렸다.');
+  await n('자정, 별빛이 꺼졌다. 디자이너 루치오가 놀라 기절했고, 객석의 귀빈들은 하얀 눈을 뜨고 일어섰다. 좀비다.');
+  await n('문은 새벽까지 열리지 않는다. 범인은 아직 이 안에 있다.');
+  await say('도도','꾸르륵. (도토리를 주면 예, 아니요로 답한다)');
   while(!S.over){
     if(S.z>=100) return ending('bitten');
     if(S.t>=END_T) return ending('dawn');
     const opts=[];
-    PLACES.forEach(([k,t,s])=>{const once=['center','oculus','trash','room'].includes(k)&&S.done[k]; const macDone=k==='mac'&&S.ev.mac;
-      opts.push({id:'l:'+k,t,s:once||macDone?'이미 조사함':s,off:once||macDone,loc:true});});
-    Object.entries(SUS).forEach(([k,s])=>opts.push({id:'t:'+k,t:s.n,s:S.talked[k]?`심문 10분 · ${S.talked[k]}번 함`:'심문 · 10분'}));
-    opts.push({id:'dodo',t:'도도에게 묻는다',s:`도토리 ${S.acorn}개`,k:'dodo',off:S.acorn<1});
-    opts.push({id:'acc',t:'범인을 지목한다',s:'되돌릴 수 없다',k:'acc'});
-    const c=await ask(opts,`${fmt(S.t)} · 무엇을 할까?`);
+    PLACES.forEach(([k,t,s])=>{const once=k!=='back'&&S.done[k];
+      opts.push({id:'l:'+k,t,s:once?'이미 조사함':s,off:!!once,loc:true});});
+    Object.entries(SUS).forEach(([k,s])=>{const q=newQs(k).length;opts.push({id:'t:'+k,t:s.n,s:q?`새 질문 ${q}개 · 10분`:'지금은 물을 것이 없다',off:!q,loc:true});});
+    opts.push({id:'dodo',t:'도도에게 묻는다',s:`도토리 ${S.acorn}개`,loc:true,off:S.acorn<1||!dodoQs().length});
+    opts.push({id:'acc',t:'범인을 지목한다',s:'누가, 어떻게, 왜',k:'acc'});
+    const c=await ask(opts,'그림에서 살펴볼 것을 고르자. 하나에 10분이 간다.');
     if(c==='acc'){ await accuse(); return; }
     if(c==='dodo'){ await askDodo(); continue; }
     const [type,key]=c.split(':');
-    if(type==='l') await look(key); else await talk(key);
+    if(type==='l') await look(key); else if(!await talk(key)) continue;
     await spend();
   }
 }
-$('#startBtn').onclick=()=>{RP.reset();main();};
+$('#startBtn').onclick=()=>{RP.reset();main();Object.values(PLACE).forEach(v=>[1,2].forEach(i=>{new Image().src=`/assets/img/games/${v.pic}-${i}.webp`;}));};
 SG.bar();
-S=null; renderBoard();
+S=null; renderBoard(); goPlace('rot');
 if(RP.resuming()){ $('#story').setAttribute('aria-live','off'); main(); }
 </script>
 </body>
