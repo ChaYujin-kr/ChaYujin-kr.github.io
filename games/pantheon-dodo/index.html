@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>판테온의 도도 · 스토리 게임</title>
-<meta name="description" content="자정의 판테온, 패션쇼 한가운데서 디자이너가 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
+<meta name="description" content="자정의 판테온, 패션쇼 한가운데서 디자이너가 쓰러지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
 <link rel="canonical" href="https://chayujin-kr.github.io/games/pantheon-dodo/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="판테온의 도도">
-<meta property="og:description" content="자정의 판테온, 패션쇼 한가운데서 디자이너가 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
+<meta property="og:description" content="자정의 판테온, 패션쇼 한가운데서 디자이너가 쓰러지고 귀빈들은 좀비가 됐다. 질문 하나에 도토리 하나, 도도새와 함께 새벽 전에 범인을 찾는 추리 게임.">
 <meta property="og:url" content="https://chayujin-kr.github.io/games/pantheon-dodo/">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,7 +75,13 @@ button,select{font:inherit;color:inherit}
 
 .dock{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:74px}
 .ask{font-size:13px;color:var(--muted);margin-bottom:8px}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.fold{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0;margin-bottom:8px;text-align:left;cursor:pointer;font-size:13px;color:var(--muted)}
+.fold b{flex:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:500;color:var(--gold)}
+.fold:hover b{border-color:var(--gold)}
+.dock.shut{min-height:0}
+.dock.shut .fold{margin-bottom:0}
+.dock.shut .fold~*{display:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
 .opt{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;text-align:left;cursor:pointer;display:grid;gap:2px;transition:border-color .15s}
 .opt:hover{border-color:var(--gold)}
 .opt small{font-size:11.5px;color:var(--muted)}
@@ -89,6 +95,36 @@ button,select{font:inherit;color:inherit}
 @media (max-width:520px){.form label{grid-template-columns:1fr}}
 .btn{background:var(--gold);color:#1A1406;border:0;border-radius:999px;padding:10px 22px;font-weight:700;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* 조사 그림: 달빛 스케치 위에서 단서를 찾는다. 그림이 창을 덮고, 고르면 닫히며 이야기로 돌아간다. */
+.main{position:relative}
+.scene{position:absolute;inset:0;z-index:5;background:var(--bg);container-type:size;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-content:center;gap:8px}
+.scene[hidden]{display:none}
+.pan{position:relative;align-self:end;width:min(100cqw,calc((100cqh - 52px)*12/7));aspect-ratio:12/7}
+.view{position:absolute;inset:0;overflow:hidden;border-radius:12px;border:1px solid var(--line)}
+.pic{position:relative;width:100%;height:100%}
+.pic img,.pic svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pic img+img{animation:boil 1.1s steps(1) infinite}
+@keyframes boil{0%{opacity:0}50%{opacity:1}}
+.found{position:absolute;right:12px;top:12px;font:700 13px var(--f-mono);color:var(--gold);background:rgba(12,14,20,.72);border:1px solid var(--line);border-radius:999px;padding:4px 14px;pointer-events:none}
+.cap{width:min(100cqw,calc((100cqh - 52px)*12/7));display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px;color:var(--muted);min-height:36px}
+.cap b{color:var(--ink);font-weight:700}
+.back{flex:none;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:12.5px;color:var(--gold);cursor:pointer}
+.back:hover{border-color:var(--gold)}
+.spot{cursor:pointer;outline:none}
+.spot .hit{fill:transparent}
+.spot .ob{transform-box:fill-box;transform-origin:50% 90%;transition:filter .2s,opacity .2s;opacity:1}
+.spot:hover .ob,.spot:focus-visible .ob{opacity:1;filter:brightness(1.35) drop-shadow(0 0 7px rgba(217,178,95,.75));animation:wig .5s ease-in-out infinite}
+.spot:focus-visible .hit{stroke:var(--gold);stroke-width:2;stroke-dasharray:6 6}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-3.5deg)}75%{transform:rotate(3.5deg)}}
+.spot.off{cursor:default}
+.spot.off .ob{opacity:.34;filter:none;animation:none}
+.spot.bird-spot .ob{opacity:1}
+/* 손가락으로 할 때는 가까이 대 볼 수 없어서 단서가 번갈아 살짝 흔들린다 */
+@media (hover:none){.spot:not(.off) .ob{animation:peek 6s ease-in-out infinite;animation-delay:calc(var(--i)*.9s)}}
+@keyframes peek{0%,12%,100%{transform:rotate(0)}3%,9%{transform:rotate(-3.5deg)}6%{transform:rotate(3.5deg)}}
+@media (max-width:960px){.scene{position:fixed;z-index:60;grid-template-rows:auto auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+  .pan{width:100%;height:min(66cqh,calc(100cqw*1.35));aspect-ratio:auto}.view{overflow-x:auto;overflow-y:hidden}.pic{width:auto;height:100%;aspect-ratio:12/7}.cap{width:100%;align-self:start}}
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .card h2{font:700 11.5px var(--f-mono);letter-spacing:.12em;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
@@ -138,13 +174,28 @@ button,select{font:inherit;color:inherit}
       <div class="story" id="story" aria-live="polite">
         <div class="cover">
           <h1>판테온의 <span>도도</span></h1>
-          <p class="p">패션쇼 한가운데서 디자이너가 좀비가 됐다. 도도새와 함께 03:00 전에 범인을 찾자.</p>
+          <p class="p">패션쇼 한가운데서 디자이너가 쓰러지고 귀빈들은 좀비가 됐다. 도도새와 함께 03:00 전에 범인을 찾자.</p>
           <div><button class="btn" id="startBtn" type="button">런웨이로 들어간다</button></div>
         </div>
       </div>
       <div class="dock" id="dock"><p class="ask">시작하세요.</p></div>
     </section>
 
+      <section class="scene" id="scene" hidden aria-label="판테온 조사">
+        <div class="pan"><div class="view"><div class="pic">
+          <img src="/assets/img/games/pantheon-scene-1.webp" alt="달빛 한 줄기만 드는 판테온. 색색의 옷을 입은 좀비 떼 사이에 도도새가 서 있다." width="1800" height="1050"><img src="/assets/img/games/pantheon-scene-2.webp" alt="" width="1800" height="1050">
+          <svg viewBox="0 0 1200 700"><defs><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter><filter id="rough2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".024" numOctaves="2" seed="21"/><feDisplacementMap in="SourceGraphic" scale="17"/></filter></defs>
+            <g class="spot" data-k="l:back" style="--i:0" role="button" tabindex="0"><path class="hit" d="M50 280H260V470H50Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M52 442Q150 452 250 442" stroke-opacity=".25"/><path d="M80 328H232M90 328V440M222 328V440M76 442H106M206 442H238"/><circle cx="80" cy="328" r="3" fill="#eaf0f6"/><circle cx="232" cy="328" r="3" fill="#eaf0f6"/><path d="M108 328q5-6 6 1q-1 5-6 7l-13 8M108 336l13 8" stroke-width="2"/><path d="M99 344L117 344L124 360L119 364L122 414H94L97 364L92 360Z" fill="#c0587f"/><path d="M108 346V412M101 344l7 9 7-9" stroke="#f0c1d2" stroke-width="2.4"/><path d="M140 328q5-6 6 1q-1 5-6 7l-13 8M140 336l13 8" stroke-width="2"/><path d="M133 344H147L149 370L160 424Q140 430 121 424L131 370Z" fill="#3f9fae"/><path d="M131 371H149M136 378L130 420M144 378L150 420" stroke="#bfe6ea" stroke-width="2.4"/><path d="M173 328q5-6 6 1q-1 5-6 7l-13 8M173 336l13 8" stroke-width="2"/><path d="M163 344H183L191 366L185 370V404H161V370L155 366Z" fill="#d0a540"/><path d="M173 346V402M161 384H185" stroke="#8a5b28" stroke-width="2.4"/><path d="M204 328q5-6 6 1q-1 5-6 7l-13 8M204 336l13 8" stroke-width="2"/><path d="M194 344H214L219 356L213 359V388H195V359L189 356Z" fill="#7f6cc4"/><path d="M196 366H212M196 376H212" stroke="#d6cdf4" stroke-width="2.4"/><path d="M112 440q0-12 10-10l14 7q8 3 2 5h-24ZM144 440q0-12 10-10l14 7q8 3 2 5h-24Z" fill="#7b3140" stroke-width="2"/></g></g></g>
+            <g class="spot" data-k="l:room" style="--i:1" role="button" tabindex="0"><path class="hit" d="M1010 270H1170V470H1010Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M1050 440L1128 440L1150 468H1022Z" fill="#ffd27a" fill-opacity=".16" stroke="none"/><path d="M1038 440V310Q1087 266 1136 310V440Z" fill="#4a5468"/><path d="M1048 440V314Q1087 280 1126 314V440Z" fill="#d79f4e"/><path d="M1096 344H1124V436H1096Z" fill="#7a4f2c"/><path d="M1096 374H1124M1096 405H1124"/><path d="M1101 372V352M1118 372V354M1101 403V383M1112 403V385" stroke="#c2453f" stroke-width="5"/><path d="M1108 372V349M1119 403V382M1103 434V414" stroke="#3f9fae" stroke-width="5"/><path d="M1113 372V356M1106 403V381M1112 434V412M1119 434V417" stroke="#efe0b8" stroke-width="4"/><path d="M1048 314L1090 330V454L1048 440Z" fill="#33405a"/><path d="M1055 330L1083 341V376L1055 367ZM1055 380L1083 389V438L1055 428Z" stroke-width="1.8" stroke-opacity=".6"/><circle cx="1083" cy="383" r="3.5" fill="#ffd566" stroke="none"/></g></g></g>
+            <g class="spot" data-k="l:oculus" style="--i:2" role="button" tabindex="0"><path class="hit" d="M490 520H664V612H490Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><ellipse cx="665" cy="570" rx="9" ry="6" fill="#0b0d12" transform="rotate(-30 665 570)"/><ellipse cx="641" cy="582" rx="9" ry="6" fill="#0b0d12" transform="rotate(7 641 582)"/><ellipse cx="598" cy="587" rx="9" ry="6" fill="#0b0d12" transform="rotate(-16 598 587)"/><ellipse cx="556" cy="582" rx="9" ry="6" fill="#0b0d12" transform="rotate(21 556 582)"/><ellipse cx="535" cy="569" rx="9" ry="6" fill="#0b0d12" transform="rotate(-2 535 569)"/><ellipse cx="544" cy="555" rx="9" ry="6" fill="#0b0d12" transform="rotate(-25 544 555)"/><ellipse cx="579" cy="546" rx="9" ry="6" fill="#0b0d12" transform="rotate(12 579 546)"/><ellipse cx="624" cy="546" rx="9" ry="6" fill="#0b0d12" transform="rotate(-11 624 546)"/><ellipse cx="658" cy="556" rx="9" ry="6" fill="#0b0d12" transform="rotate(26 658 556)"/><path d="M560 560q38-14 78 2" stroke-opacity=".3"/></g></g></g>
+            <g class="spot" data-k="l:center" style="--i:3" role="button" tabindex="0"><path class="hit" d="M640 566H866V660H640Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><ellipse cx="748" cy="640" rx="92" ry="12" fill="#05070c" fill-opacity=".45" stroke="none"/><path d="M768 602Q800 598 832 616L846 630Q850 640 838 640L766 638Z" fill="#3b4258"/><path d="M790 618Q816 620 836 636" stroke-width="1.8" stroke-opacity=".6"/><path d="M836 640l6-24q10-6 12 2l0 22Z" fill="#8a4b34"/><path d="M700 612Q716 592 746 594Q774 596 782 612L780 640H706Q692 628 700 612Z" fill="#23283a"/><path d="M716 600q-6 14 2 24q18 14 42 12" stroke-width="13" stroke="#eaf0f6"/><path d="M716 600q-6 14 2 24q18 14 42 12" stroke-width="8.5" stroke="#323a52" stroke-opacity="1"/><path d="M760 632q12-4 18 2q-4 8-18 6Z" fill="#e3b08f" stroke-width="2"/><path d="M694 604q10-6 16 2l-2 22q-10 4-16-4Z" fill="#c2453f" stroke-width="2"/><path d="M700 624q-10 10-6 18l14-2Z" fill="#c2453f" stroke-width="2"/><path d="M698 610C698 632 664 636 660 614C658 594 692 586 698 610Z" fill="#e3b08f"/><path d="M702 602C700 580 666 576 656 596C650 606 654 618 658 622C662 610 666 602 676 602Q690 604 702 602Z" fill="#d4d4d8"/><path d="M668 590q12-6 24 4" stroke-width="1.5" stroke="#8d9099"/><path d="M668 614q4 4 8 0M683 613q4 4 8 0" stroke="#4a2f28" stroke-width="2.2"/><path d="M679 616l-2 6h4" stroke="#a56f55" stroke-width="1.6"/><path d="M675 627q5-2 9 0" stroke="#8a4b3c" stroke-width="2"/><g fill="#ffd566" stroke="none"><circle cx="722" cy="597" r="3.6"/><circle cx="732" cy="592" r="2.6"/><circle cx="742" cy="598" r="3"/><circle cx="728" cy="604" r="2.2"/><circle cx="738" cy="584" r="2"/><circle cx="750" cy="590" r="2.4"/><path d="M724 578l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM754 576l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.500Z"/></g></g></g></g>
+            <g class="spot" data-k="l:mac" style="--i:4" role="button" tabindex="0"><path class="hit" d="M838 480H1000V640H838Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><path d="M862 547H976V559H862ZM876 559V624M962 559V624M876 594H962" /><path d="M863 548H975V558H863Z" fill="#7a5a3c"/><path d="M892 496Q892 492 896 492H944Q948 492 948 496V538H892Z" fill="#2b3040"/><path d="M897 497H943V534H897Z" fill="#7fb4e6" stroke="none"/><path d="M880 540H960L968 548H872Z" fill="#c3cad4"/><path d="M888 543.500H952" stroke="#5b6474" stroke-width="2" stroke-dasharray="4 3"/><path d="M912 516v-5q8-9 16 0v5M909 516H931V529H909Z" fill="#f4f7fa" stroke="#2b3040" stroke-width="2"/><path d="M870 494L862 486M866 512H856M970 494L978 486M974 512H984" stroke="#7fb4e6" stroke-opacity=".7"/></g></g></g>
+            <g class="spot" data-k="l:trash" style="--i:5" role="button" tabindex="0"><path class="hit" d="M1004 456H1194V696H1004Z"/><g class="ob"><g stroke="#eaf0f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" fill="none"><ellipse cx="1086" cy="668" rx="66" ry="10" fill="#05070c" fill-opacity=".45" stroke="none"/><path d="M1040 562Q1085 552 1130 562Z" fill="#0d1016"/><g transform="translate(1084 520) rotate(-9)"><path d="M-56-38H56V46H-56Z" fill="#f3e6cd" stroke="#fff"/><path d="M-56-38L-48-46H64L56-38M56-38L64-46V38L56 46" fill="#cdb48c"/><path d="M-50-32H50V-13H-50Z" fill="#cf3f36" stroke="none"/><text x="0" y="-16.5" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="17" letter-spacing="2.5" fill="#fff" stroke="none">PIZZA</text><circle cx="0" cy="17" r="24" fill="#c98438" stroke="#8a5423"/><circle cx="0" cy="17" r="19" fill="#f6cf5c" stroke="none"/><path d="M0 17V-2M0 17L17 26M0 17L-17 26" stroke="#c98438" stroke-width="1.8"/><g fill="#e8808a" stroke="none"><circle cx="-9" cy="10" r="3.6"/><circle cx="9" cy="9" r="3.6"/><circle cx="1" cy="29" r="3.6"/></g><path d="M-3 7l5-2 1 5ZM10 19l5 1-3 4ZM-14 19l5-1 0 5Z" fill="#fff08a" stroke="#b98a20" stroke-width="1"/></g><path d="M1036 566L1046 662Q1085 672 1124 662L1134 566Q1085 580 1036 566Z" fill="#39424f"/><path d="M1030 562Q1085 580 1140 562L1138 572Q1085 588 1032 572Z" fill="#525d6d"/><path d="M1060 586L1066 660M1085 588V664M1110 586L1104 660" stroke-opacity=".45"/><path d="M1034 588q-10 2-6 14l9 4M1136 588q10 2 6 14l-9 4" /><path d="M1140 640l42 8q4 10-8 12Z" fill="#f6cf5c" stroke="#c98438"/><path d="M1182 647q8 4-6 14" stroke="#c98438" stroke-width="6"/><circle cx="1166" cy="649" r="3" fill="#e8808a" stroke="none"/></g></g></g>
+            <g class="spot bird-spot" data-k="dodo" style="--i:6" role="button" tabindex="0"><path class="hit" d="M212 392H474V696H212Z"/><g class="ob"><g filter="url(#rough)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none"><ellipse cx="318" cy="682" rx="96" ry="12" fill="#05070c" fill-opacity=".5" stroke="none"/><path d="M256 570q-34-10-34-40q14 2 22 16q-8-28 12-42q10 12 6 32q12-18 28-14q2 22-16 40Z" fill="#dfe3e6"/><path d="M234 540q10 12 24 22M256 516q-2 22 6 40M280 532q-10 10-12 24" stroke="#8d97a3" stroke-width="1.8"/><path d="M302 640V674M346 640V674M280 682q10-10 22-8l6 8m-6-8l16 6M324 682q10-10 22-8l6 8m-6-8l16 6" stroke="#c8963e" stroke-width="8" stroke-opacity="1"/><path d="M366 520C402 560 398 642 328 654C260 660 230 606 250 562C264 530 302 524 330 520C340 500 336 470 340 450C346 414 402 410 408 446C412 476 384 486 366 520Z" fill="#76828f"/><path d="M372 540C394 572 388 634 330 646C300 648 276 638 264 622C300 640 346 632 362 596C370 576 370 556 372 540Z" fill="#a3aeba" stroke="none"/><path d="M264 574C286 544 334 556 338 592C320 624 276 618 264 574Z" fill="#56626f"/><path d="M276 586q24 14 50 2M284 600q18 8 36 0M294 612q10 4 18-1" stroke="#aeb9c5" stroke-width="2"/><path d="M352 628q6 3 11-1M366 608q6 2 10-3M344 640q6 2 10-1M374 584q5 1 8-4" stroke="#5f6b7a" stroke-width="2"/><path d="M366 426C400 418 414 444 405 464C392 480 364 476 356 456Q354 434 366 426Z" fill="#e0dbcd"/><path d="M396 432C432 426 460 446 462 484C453 496 444 491 440 480C428 469 408 472 393 467Z" fill="#d9a441"/><path d="M446 456Q462 468 462 484C453 496 444 491 440 480Q450 470 446 456Z" fill="#8a5a2a"/><path d="M396 456Q424 452 440 466" stroke="#7a5122" stroke-width="2.4"/><circle cx="416" cy="444" r="2" fill="#6d4a1f" stroke="none"/><circle cx="380" cy="444" r="10" fill="#fff" stroke="#39424f"/><circle cx="383" cy="444" r="5.5" fill="#12151c" stroke="none"/><circle cx="385" cy="441.5" r="1.8" fill="#fff" stroke="none"/><path d="M370 432q10-6 20 0" stroke="#4d5764" stroke-width="2.6"/><path d="M342 424q-8-16 4-26M352 414q-2-16 10-22M362 410q4-12 14-12" stroke-width="2.6"/><path d="M340 508Q362 524 382 504" stroke="#7b4a28" stroke-width="5" stroke-opacity="1"/><path d="M352 524q-12 24 10 28q24-2 12-28Z" fill="#a8683c"/><path d="M348 526q14-12 30 0q-14 6-30 0Z" fill="#6e4526"/></g><g filter="url(#rough2)" stroke="#cdd7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6" fill="none" opacity=".28"><path d="M256 570q-34-10-34-40q14 2 22 16q-8-28 12-42q10 12 6 32q12-18 28-14q2 22-16 40Z"/><path d="M366 520C402 560 398 642 328 654C260 660 230 606 250 562C264 530 302 524 330 520C340 500 336 470 340 450C346 414 402 410 408 446C412 476 384 486 366 520Z"/><path d="M264 574C286 544 334 556 338 592C320 624 276 618 264 574Z"/><path d="M366 426C400 418 414 444 405 464C392 480 364 476 356 456Q354 434 366 426Z"/><path d="M396 432C432 426 460 446 462 484C453 496 444 491 440 480C428 469 408 472 393 467Z"/><path d="M446 456Q462 468 462 484C453 496 444 491 440 480Q450 470 446 456Z"/><path d="M342 424q-8-16 4-26M352 414q-2-16 10-22M362 410q4-12 14-12" stroke-width="2.6"/><path d="M352 524q-12 24 10 28q24-2 12-28Z"/><path d="M348 526q14-12 30 0q-14 6-30 0Z"/></g></g></g>
+          </svg>
+        </div></div><div class="found" id="found"></div></div>
+        <div class="cap"><span id="cap" aria-live="polite"></span><button type="button" class="back" id="sceneBack">돌아가기</button></div>
+      </section>
     <aside class="right">
       <div class="card"><h2>용의자</h2><div class="sus" id="sus"></div></div>
       <div class="card"><h2>증거 <span id="evCount">0 / 8</span></h2><ul class="evl" id="evl"></ul></div>
@@ -203,19 +254,56 @@ async function zombie(t){await wait(RM?50:400);put('zom',t);}
 const canPick=(opts,id)=>opts.some(o=>!o.grp&&!o.hide&&!o.off&&o.id===id);
 function ask(opts,prompt){ return RP.step(()=>{live();return askUI(opts,prompt);},v=>canPick(opts,v)); }
 function live(){ resumedNow=false; $('#story').setAttribute('aria-live','polite'); }
+/* 선택창 접기. 한 번 접으면 긴 목록은 다음에도 접힌 채로 떠서 이야기를 먼저 읽을 수 있다. */
+let folded=false;
+function dockHead(prompt,count,long){
+  const dock=$('#dock'); dock.innerHTML='';
+  const h=document.createElement('button'); h.type='button'; h.className='fold';
+  const set=shut=>{dock.classList.toggle('shut',shut);h.setAttribute('aria-expanded',String(!shut));h.innerHTML=`<span>${prompt}</span><b>${shut?`${count} 펼치기 ▴`:'접기 ▾'}</b>`;};
+  h.onclick=()=>{const shut=!dock.classList.contains('shut');if(shut&&long)folded=true;set(shut);scroll();};
+  set(folded&&long); dock.append(h); return dock;
+}
 function askUI(opts,prompt){
   return new Promise(r=>{
-    const dock=$('#dock'); dock.innerHTML=`<p class="ask">${prompt||'어떻게 할까?'}</p>`;
+    const cnt=opts.filter(o=>!o.hide&&!o.grp).length;
+    const inScene=opts.some(o=>o.loc), shown=cnt-opts.filter(o=>o.loc).length+(inScene?1:0);
+    const dock=dockHead(prompt||'어떻게 할까?',`선택지 ${shown}개`,shown>5);
     const box=document.createElement('div'); box.className='opts'; let done=false;
-    opts.filter(o=>!o.hide).forEach(o=>{
+    if(inScene){
+      const b=document.createElement('button');b.type='button';b.className='opt k-look';b.innerHTML=`<b>조사하기</b><small>둘러보기 · 10분</small>`;
+      b.onclick=()=>openScene(opts,id=>{if(done)return;done=true;busy();r(id);},b);box.append(b);
+    }
+    opts.filter(o=>!o.hide&&!o.loc).forEach(o=>{
       if(o.grp){const g=document.createElement('div');g.className='grp';g.textContent=o.grp;box.append(g);return;}
       const b=document.createElement('button');b.type='button';b.className='opt'+(o.k?' k-'+o.k:'');
       b.innerHTML=`<b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}`; if(o.off) b.disabled=true;
       b.onclick=()=>{if(done)return;done=true;dock.querySelectorAll('button').forEach(x=>x.disabled=true);busy();r(o.id);};box.append(b);});
-    dock.append(box);
+    dock.append(box); scroll();
   });
 }
-function busy(){$('#dock').innerHTML='<p class="ask">…</p>';}
+/* 그림에서 고르기. 고른 값은 목록에서 고른 것과 같아서 저장된 기록도 그대로 이어진다. */
+const CAP='가까이 가 보자. 단서가 있으면 흔들린다.';
+let closeScene=()=>{};
+function openScene(opts,pick,from){
+  const sc=$('#scene'),cap=$('#cap'),touch=matchMedia('(hover:none)').matches;
+  const hint=touch?'옆으로 밀어 둘러보자. 흔들리는 곳을 누른다.':CAP;
+  closeScene=focus=>{sc.hidden=true;document.removeEventListener('keydown',esc);if(focus)from.focus();};
+  const esc=e=>{if(e.key==='Escape')closeScene(true);};
+  $('#found').textContent=`단서 ${Object.keys(S.ev).length} / 8`; cap.textContent=hint;
+  sc.querySelectorAll('.spot').forEach(g=>{
+    const o=opts.find(x=>x.id===g.dataset.k), off=!o||o.off;
+    g.classList.toggle('off',!!off); g.setAttribute('aria-disabled',String(!!off)); g.setAttribute('aria-label',`${o.t}. ${o.s}`);
+    const show=()=>{cap.innerHTML=`<b>${o.t}</b> · ${o.s}`;};
+    g.onpointerenter=g.onfocus=show; g.onpointerleave=g.onblur=()=>{cap.textContent=hint;};
+    const go=()=>{if(off){show();return;}closeScene();pick(o.id);};
+    g.onclick=go; g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};
+  });
+  $('#sceneBack').onclick=()=>closeScene(true);
+  document.addEventListener('keydown',esc); sc.hidden=false;
+  const v=sc.querySelector('.view'); v.scrollLeft=(v.scrollWidth-v.clientWidth)*.3;
+  $('#sceneBack').focus({preventScroll:true});
+}
+function busy(){$('#dock').classList.remove('shut');$('#dock').innerHTML='<p class="ask">…</p>';}
 async function spend(){
   S.t+=10; const inc=Math.max(2,9-S.outfitLv*3);
   S.z=Math.min(100,S.z+inc); renderTop();
@@ -325,7 +413,7 @@ async function askDodo(){
 /* ---------- accusation ---------- */
 function accuseForm(){
   return new Promise(res=>{
-    const dock=$('#dock'); dock.innerHTML='<p class="ask">모두가 보는 런웨이 위에서 발표한다.</p>';
+    const dock=dockHead('모두가 보는 런웨이 위에서 발표한다.','지목하기',false);
     const f=document.createElement('div'); f.className='form';
     f.innerHTML=`<label for="aWho">범인</label><select id="aWho"><option value="">고르세요</option><option value="count">실베스트로 백작</option><option value="aria">아리아 콘티</option><option value="dom">도메니코</option><option value="lucio">루치오 자신</option></select>
       <label for="aHow">수법</label><select id="aHow"><option value="">고르세요</option><option value="rite">레무리아 의식 (검은 콩)</option><option value="pizza">저주받은 파인애플 피자</option><option value="mac">맥북으로 조명 시스템 해킹</option></select>
@@ -334,7 +422,7 @@ function accuseForm(){
     f.addEventListener('change',()=>{b.disabled=!($('#aWho').value&&$('#aHow').value&&$('#aWhy').value);});
     b.onclick=()=>{const v={who:$('#aWho').value,how:$('#aHow').value,why:$('#aWhy').value};dock.querySelectorAll('button,select').forEach(x=>x.disabled=true);res(v);};
     const row=document.createElement('div'); row.style.marginTop='10px'; row.append(b);
-    dock.append(f,row);
+    dock.append(f,row); scroll();
   });
 }
 const SUS_ALL={count:1,aria:1,dom:1,lucio:1};
@@ -401,7 +489,7 @@ function ending(k){
   const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='자정으로 돌아간다'; b.onclick=()=>location.reload();
   card.append(b); $('#story').append(card);
   card.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
-  const d=$('#dock'); d.innerHTML='<p class="ask">사건 종료.</p>'; const b2=b.cloneNode(true); b2.onclick=()=>location.reload(); d.append(b2);
+  const d=$('#dock'); d.classList.remove('shut'); d.innerHTML='<p class="ask">사건 종료.</p>'; const b2=b.cloneNode(true); b2.onclick=()=>location.reload(); d.append(b2);
 }
 
 /* ---------- main ---------- */
@@ -409,18 +497,17 @@ const PLACES=[['center','로툰다 중앙','쓰러진 루치오'],['oculus','오
 async function main(){
   S=fresh(); $('#story').innerHTML=''; renderTop(); renderBoard(); busy();
   await n('');
-  await n('디자이너 루치오가 쓰러졌다가 일어났다. 눈이 하얗다.');
+  await n('디자이너 루치오가 쓰러졌다. 숨은 쉬는데 깨어나지 않는다.');
+  await n('객석의 귀빈들이 하나둘 일어선다. 눈이 하얗다.');
   await n('문은 열리지 않는다.');
   await say('도도','꾸르륵. (도토리 주머니를 톡톡)');
   while(!S.over){
     if(S.z>=100) return ending('bitten');
     if(S.t>=END_T) return ending('dawn');
-    const opts=[{grp:'조사 · 10분'}];
+    const opts=[];
     PLACES.forEach(([k,t,s])=>{const once=['center','oculus','trash','room'].includes(k)&&S.done[k]; const macDone=k==='mac'&&S.ev.mac;
-      opts.push({id:'l:'+k,t,s:once||macDone?'이미 조사함':s,off:once||macDone});});
-    opts.push({grp:'심문 · 10분'});
-    Object.entries(SUS).forEach(([k,s])=>opts.push({id:'t:'+k,t:s.n,s:S.talked[k]?`${S.talked[k]}번 이야기함`:s.r}));
-    opts.push({grp:'도도 · 시간 안 듦'});
+      opts.push({id:'l:'+k,t,s:once||macDone?'이미 조사함':s,off:once||macDone,loc:true});});
+    Object.entries(SUS).forEach(([k,s])=>opts.push({id:'t:'+k,t:s.n,s:S.talked[k]?`심문 10분 · ${S.talked[k]}번 함`:'심문 · 10분'}));
     opts.push({id:'dodo',t:'도도에게 묻는다',s:`도토리 ${S.acorn}개`,k:'dodo',off:S.acorn<1});
     opts.push({id:'acc',t:'범인을 지목한다',s:'되돌릴 수 없다',k:'acc'});
     const c=await ask(opts,`${fmt(S.t)} · 무엇을 할까?`);
